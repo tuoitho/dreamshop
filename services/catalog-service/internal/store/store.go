@@ -24,14 +24,14 @@ func New(pool *pgxpool.Pool) *Store {
 }
 
 const productColumns = `
-	id, name, short_description, description, brand, category_id, category_name,
-	price_amount_minor, original_price_amount_minor, max_price_amount_minor, rating, review_count,
-	sold_count, is_new, badge, featured, emoji, image_hue, version, deleted_at, created_at, updated_at`
+	p.id, p.name, p.short_description, p.description, p.brand, p.category_id, c.name AS category_name,
+	p.price_amount_minor, p.original_price_amount_minor, p.max_price_amount_minor, p.rating, p.review_count,
+	p.sold_count, p.is_new, p.badge, p.featured, p.emoji, p.image_hue, p.version, p.deleted_at, p.created_at, p.updated_at`
 
 // GetByID loads a full product including images, videos, variants, and details.
 // Soft-deleted products are returned with Deleted set.
 func (s *Store) GetByID(ctx context.Context, id string) (*domain.Product, error) {
-	row := s.pool.QueryRow(ctx, "SELECT "+productColumns+" FROM products WHERE id = $1", id)
+	row := s.pool.QueryRow(ctx, "SELECT "+productColumns+" FROM products p JOIN categories c ON c.id = p.category_id WHERE p.id = $1", id)
 
 	var p domain.Product
 	var imageHue []int16
@@ -146,7 +146,7 @@ func (s *Store) Search(ctx context.Context, filter domain.SearchFilter) (*domain
 	filter = filter.Normalize()
 
 	where, args := buildWhere(filter)
-	countSQL := "SELECT COUNT(*) FROM products WHERE " + where
+	countSQL := "SELECT COUNT(*) FROM products p JOIN categories c ON c.id = p.category_id WHERE " + where
 	totalItems := int64(0)
 	if err := s.pool.QueryRow(ctx, countSQL, args...).Scan(&totalItems); err != nil {
 		return nil, fmt.Errorf("count products: %w", err)
@@ -157,10 +157,11 @@ func (s *Store) Search(ctx context.Context, filter domain.SearchFilter) (*domain
 	offset := fmt.Sprintf("$%d", len(args))
 
 	query := `
-		SELECT id, name, brand, category_id, category_name, price_amount_minor,
-		       original_price_amount_minor, max_price_amount_minor, rating, review_count, sold_count,
-		       is_new, badge, featured, emoji, image_hue, version
-		FROM products
+		SELECT p.id, p.name, p.brand, p.category_id, c.name AS category_name, p.price_amount_minor,
+		       p.original_price_amount_minor, p.max_price_amount_minor, p.rating, p.review_count, p.sold_count,
+		       p.is_new, p.badge, p.featured, p.emoji, p.image_hue, p.version
+		FROM products p
+		JOIN categories c ON c.id = p.category_id
 		WHERE ` + where + `
 		ORDER BY ` + orderBy(filter.Sort) + `
 		LIMIT ` + limit + ` OFFSET ` + offset
@@ -296,9 +297,9 @@ func (s *Store) loadVariantsFor(ctx context.Context, ids []string) (map[string][
 }
 
 // buildWhere produces the parameterized WHERE clause and argument slice for a
-// normalized filter. Soft-deleted products are always excluded.
+// normalized filter. Soft-deleted products and hidden categories are excluded.
 func buildWhere(filter domain.SearchFilter) (string, []any) {
-	clauses := []string{"deleted_at IS NULL"}
+	clauses := []string{"p.deleted_at IS NULL", "c.is_active = true"}
 	args := []any{}
 	next := func(a any) string {
 		args = append(args, a)
@@ -308,23 +309,23 @@ func buildWhere(filter domain.SearchFilter) (string, []any) {
 	if filter.Query != "" {
 		pattern := next("%" + filter.Query + "%")
 		clauses = append(clauses,
-			fmt.Sprintf("(name ILIKE %s OR brand ILIKE %s OR category_name ILIKE %s)",
+			fmt.Sprintf("(p.name ILIKE %s OR p.brand ILIKE %s OR c.name ILIKE %s)",
 				pattern, pattern, pattern))
 	}
 	if filter.CategoryID != "" {
-		clauses = append(clauses, "category_id = "+next(filter.CategoryID))
+		clauses = append(clauses, "p.category_id = "+next(filter.CategoryID))
 	}
 	if filter.PriceMin > 0 {
-		clauses = append(clauses, "price_amount_minor >= "+next(filter.PriceMin))
+		clauses = append(clauses, "p.price_amount_minor >= "+next(filter.PriceMin))
 	}
 	if filter.PriceMax > 0 {
-		clauses = append(clauses, "price_amount_minor <= "+next(filter.PriceMax))
+		clauses = append(clauses, "p.price_amount_minor <= "+next(filter.PriceMax))
 	}
 	if filter.OnSale {
-		clauses = append(clauses, "original_price_amount_minor > price_amount_minor")
+		clauses = append(clauses, "p.original_price_amount_minor > p.price_amount_minor")
 	}
 	if filter.RatingMin > 0 {
-		clauses = append(clauses, "rating >= "+next(filter.RatingMin))
+		clauses = append(clauses, "p.rating >= "+next(filter.RatingMin))
 	}
 
 	return strings.Join(clauses, " AND "), args
@@ -335,17 +336,17 @@ func buildWhere(filter domain.SearchFilter) (string, []any) {
 func orderBy(sortKey string) string {
 	switch sortKey {
 	case domain.SortPriceAsc:
-		return "price_amount_minor ASC, id ASC"
+		return "p.price_amount_minor ASC, p.id ASC"
 	case domain.SortPriceDesc:
-		return "price_amount_minor DESC, id ASC"
+		return "p.price_amount_minor DESC, p.id ASC"
 	case domain.SortNewest:
-		return "is_new DESC, id ASC"
+		return "p.is_new DESC, p.id ASC"
 	case domain.SortRating:
-		return "rating DESC, id ASC"
+		return "p.rating DESC, p.id ASC"
 	case domain.SortPopularity:
-		return "sold_count DESC, id ASC"
+		return "p.sold_count DESC, p.id ASC"
 	default:
-		return "sold_count DESC, id ASC"
+		return "p.sold_count DESC, p.id ASC"
 	}
 }
 

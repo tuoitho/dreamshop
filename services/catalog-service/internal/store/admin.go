@@ -31,11 +31,11 @@ func (s *Store) ListAdmin(ctx context.Context, filter domain.AdminSearchFilter) 
 	}
 
 	catRows, err := s.pool.Query(ctx, `
-		SELECT category_id, MAX(category_name) AS category_name, COUNT(*) AS active_count
-		FROM products
-		WHERE deleted_at IS NULL
-		GROUP BY category_id
-		ORDER BY category_id ASC
+		SELECT c.id, c.name, COUNT(p.id) FILTER (WHERE p.deleted_at IS NULL) AS active_count
+		FROM categories c
+		LEFT JOIN products p ON p.category_id = c.id
+		GROUP BY c.id
+		ORDER BY c.sort_order ASC, c.id ASC
 	`)
 	if err != nil {
 		return nil, fmt.Errorf("query category metrics: %w", err)
@@ -57,7 +57,7 @@ func (s *Store) ListAdmin(ctx context.Context, filter domain.AdminSearchFilter) 
 
 	where, args := buildAdminWhere(filter)
 	var totalItems int64
-	if err := s.pool.QueryRow(ctx, "SELECT COUNT(*) FROM products p WHERE "+where, args...).Scan(&totalItems); err != nil {
+	if err := s.pool.QueryRow(ctx, "SELECT COUNT(*) FROM products p JOIN categories c ON c.id = p.category_id WHERE "+where, args...).Scan(&totalItems); err != nil {
 		return nil, fmt.Errorf("count admin products: %w", err)
 	}
 
@@ -66,7 +66,7 @@ func (s *Store) ListAdmin(ctx context.Context, filter domain.AdminSearchFilter) 
 	offsetPlaceholder := fmt.Sprintf("$%d", len(args))
 
 	query := `
-		SELECT p.id, p.name, p.brand, p.category_id, p.category_name,
+		SELECT p.id, p.name, p.brand, p.category_id, c.name AS category_name,
 		       p.price_amount_minor, p.original_price_amount_minor, p.max_price_amount_minor,
 		       p.rating, p.review_count, p.sold_count, p.is_new, p.badge,
 		       p.featured, p.emoji, p.image_hue, p.version, p.deleted_at,
@@ -74,6 +74,7 @@ func (s *Store) ListAdmin(ctx context.Context, filter domain.AdminSearchFilter) 
 		       (SELECT COUNT(*)::int FROM product_variants pv WHERE pv.product_id = p.id) AS variant_count,
 		       (SELECT COUNT(*)::int FROM product_videos pvid WHERE pvid.product_id = p.id) AS video_count
 		FROM products p
+		JOIN categories c ON c.id = p.category_id
 		WHERE ` + where + `
 		ORDER BY ` + adminOrderBy(filter.Sort) + `
 		LIMIT ` + limitPlaceholder + ` OFFSET ` + offsetPlaceholder
@@ -153,7 +154,7 @@ func (s *Store) ListInventoryItems(ctx context.Context, filter domain.InventoryC
 	if q := strings.TrimSpace(filter.Query); q != "" {
 		pat := next("%" + q + "%")
 		clauses = append(clauses, fmt.Sprintf(
-			"(p.id ILIKE %s OR p.name ILIKE %s OR p.brand ILIKE %s OR p.category_name ILIKE %s OR EXISTS (SELECT 1 FROM product_variants pv WHERE pv.product_id = p.id AND (pv.sku_id ILIKE %s OR pv.label ILIKE %s)))",
+			"(p.id ILIKE %s OR p.name ILIKE %s OR p.brand ILIKE %s OR c.name ILIKE %s OR EXISTS (SELECT 1 FROM product_variants pv WHERE pv.product_id = p.id AND (pv.sku_id ILIKE %s OR pv.label ILIKE %s)))",
 			pat, pat, pat, pat, pat, pat,
 		))
 	}
@@ -162,10 +163,11 @@ func (s *Store) ListInventoryItems(ctx context.Context, filter domain.InventoryC
 	}
 
 	query := `
-		SELECT p.id, p.name, p.brand, p.category_id, p.category_name,
+		SELECT p.id, p.name, p.brand, p.category_id, c.name AS category_name,
 		       COALESCE((SELECT pi.url FROM product_images pi WHERE pi.product_id = p.id ORDER BY pi.position ASC LIMIT 1), '') AS image_url,
 		       p.emoji, p.image_hue, p.deleted_at
 		FROM products p
+		JOIN categories c ON c.id = p.category_id
 		WHERE ` + strings.Join(clauses, " AND ") + `
 		ORDER BY (p.deleted_at IS NOT NULL) ASC, p.updated_at DESC, p.id ASC
 		LIMIT 1000`
@@ -224,19 +226,24 @@ func (s *Store) Create(ctx context.Context, p *domain.Product, orphanGrace time.
 	_, err = tx.Exec(ctx, `
 		INSERT INTO products (
 			id, name, short_description, description, brand, category_id,
-			category_name, price_amount_minor, original_price_amount_minor, max_price_amount_minor,
+			price_amount_minor, original_price_amount_minor, max_price_amount_minor,
 			rating, review_count, sold_count, is_new, badge, featured, emoji, image_hue,
 			created_at, updated_at
-		) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 0, 0, 0, $11, $12, $13, $14, $15, now(), now())
+		) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 0, 0, 0, $10, $11, $12, $13, $14, now(), now())
 	`,
 		p.ID, p.Name, p.ShortDescription, p.Description, p.Brand, p.CategoryID,
-		p.CategoryName, p.PriceMinor, p.OriginalPriceMinor, maxPrice,
+		p.PriceMinor, p.OriginalPriceMinor, maxPrice,
 		p.IsNew, p.Badge, p.Featured, p.Emoji, hue,
 	)
 	if err != nil {
 		var pgErr *pgconn.PgError
-		if errors.As(err, &pgErr) && pgErr.Code == pgUniqueViolation {
-			return nil, domain.ErrProductExists
+		if errors.As(err, &pgErr) {
+			if pgErr.Code == pgUniqueViolation {
+				return nil, domain.ErrProductExists
+			}
+			if pgErr.Code == pgForeignKeyViolation {
+				return nil, domain.ErrCategoryNotFound
+			}
 		}
 		return nil, fmt.Errorf("insert product %q: %w", p.ID, err)
 	}
@@ -279,24 +286,27 @@ func (s *Store) Update(ctx context.Context, p *domain.Product, orphanGrace time.
 		    description = $4,
 		    brand = $5,
 		    category_id = $6,
-		    category_name = $7,
-		    price_amount_minor = $8,
-		    original_price_amount_minor = $9,
-		    max_price_amount_minor = $10,
-		    is_new = $11,
-		    badge = $12,
-		    featured = $13,
-		    emoji = $14,
-		    image_hue = $15,
+		    price_amount_minor = $7,
+		    original_price_amount_minor = $8,
+		    max_price_amount_minor = $9,
+		    is_new = $10,
+		    badge = $11,
+		    featured = $12,
+		    emoji = $13,
+		    image_hue = $14,
 		    version = version + 1,
 		    updated_at = now()
 		WHERE id = $1
 	`,
 		p.ID, p.Name, p.ShortDescription, p.Description, p.Brand, p.CategoryID,
-		p.CategoryName, p.PriceMinor, p.OriginalPriceMinor, maxPrice,
+		p.PriceMinor, p.OriginalPriceMinor, maxPrice,
 		p.IsNew, p.Badge, p.Featured, p.Emoji, hue,
 	)
 	if err != nil {
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.Code == pgForeignKeyViolation {
+			return nil, domain.ErrCategoryNotFound
+		}
 		return nil, fmt.Errorf("update product %q: %w", p.ID, err)
 	}
 	if tag.RowsAffected() == 0 {
@@ -637,7 +647,7 @@ func buildAdminWhere(filter domain.AdminSearchFilter) (string, []any) {
 	if filter.Query != "" {
 		pat := next("%" + filter.Query + "%")
 		clauses = append(clauses, fmt.Sprintf(
-			"(p.id ILIKE %s OR p.name ILIKE %s OR p.brand ILIKE %s OR p.category_name ILIKE %s OR EXISTS (SELECT 1 FROM product_variants pv WHERE pv.product_id = p.id AND (pv.sku_id ILIKE %s OR pv.label ILIKE %s)))",
+			"(p.id ILIKE %s OR p.name ILIKE %s OR p.brand ILIKE %s OR c.name ILIKE %s OR EXISTS (SELECT 1 FROM product_variants pv WHERE pv.product_id = p.id AND (pv.sku_id ILIKE %s OR pv.label ILIKE %s)))",
 			pat, pat, pat, pat, pat, pat,
 		))
 	}

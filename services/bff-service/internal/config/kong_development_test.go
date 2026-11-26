@@ -59,7 +59,7 @@ func TestDevelopmentKongConsolidatesTwoServicesWithStripPathFalseAndPreservesCOR
 		},
 		"storefront-api": {
 			service:   "bff-service",
-			paths:     []string{"/api/v1/storefront/products"},
+			paths:     []string{"/api/v1/storefront/products", "/api/v1/storefront/categories"},
 			protected: false,
 		},
 		"cart-api": {
@@ -93,6 +93,11 @@ func TestDevelopmentKongConsolidatesTwoServicesWithStripPathFalseAndPreservesCOR
 		"admin-products-api": {
 			service:   "bff-service",
 			paths:     []string{"/api/v1/admin/products"},
+			protected: true,
+		},
+		"admin-categories-api": {
+			service:   "bff-service",
+			paths:     []string{"/api/v1/admin/categories"},
 			protected: true,
 		},
 		"admin-inventory-api": {

@@ -21,11 +21,10 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { useAuth } from "@/hooks/use-auth"
-import { listAdminInventory } from "@/lib/api"
+import { listAdminCategories, listAdminInventory } from "@/lib/api"
 import { resolveErrorMessage } from "@/lib/error-messages"
-import { CATEGORY_PRESETS } from "@/lib/categories"
 import { formatCurrencyVnd, formatDateTime, formatNumber } from "@/lib/format"
-import type { AdminInventoryItem, AdminInventoryPage } from "@/lib/types"
+import type { AdminCategory, AdminInventoryItem, AdminInventoryPage } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { StockDialog, type StockDialogTarget } from "./stock-dialog"
 
@@ -45,6 +44,21 @@ export function InventoryPage() {
   const [loading, setLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [stockTarget, setStockTarget] = useState<StockDialogTarget | null>(null)
+  const [categories, setCategories] = useState<AdminCategory[]>([])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    void listAdminCategories({}, controller.signal)
+      .then((res) => {
+        if (!controller.signal.aborted) {
+          setCategories(res.items)
+        }
+      })
+      .catch(() => {
+        // Keep filter usable even if categories endpoint is temporarily unavailable.
+      })
+    return () => controller.abort()
+  }, [])
 
   const loadInventory = useCallback(
     async (signal?: AbortSignal) => {
@@ -371,7 +385,7 @@ export function InventoryPage() {
                 className="h-9 rounded-lg border border-input bg-card px-3 text-xs font-medium text-foreground outline-none focus-visible:border-ring"
               >
                 <option value="">Tất cả danh mục</option>
-                {CATEGORY_PRESETS.map((cat) => (
+                {categories.map((cat) => (
                   <option key={cat.id} value={cat.id}>
                     {cat.name}
                   </option>

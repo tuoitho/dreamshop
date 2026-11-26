@@ -240,6 +240,61 @@ public final class Catalog {
   static final 
     com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
       internal_static_ecommerce_catalog_v1_ReplyProductReviewResponse_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_ecommerce_catalog_v1_Category_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
+      internal_static_ecommerce_catalog_v1_Category_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_ecommerce_catalog_v1_ListStorefrontCategoriesRequest_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
+      internal_static_ecommerce_catalog_v1_ListStorefrontCategoriesRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_ecommerce_catalog_v1_ListStorefrontCategoriesResponse_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
+      internal_static_ecommerce_catalog_v1_ListStorefrontCategoriesResponse_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_ecommerce_catalog_v1_ListAdminCategoriesRequest_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
+      internal_static_ecommerce_catalog_v1_ListAdminCategoriesRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_ecommerce_catalog_v1_ListAdminCategoriesResponse_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
+      internal_static_ecommerce_catalog_v1_ListAdminCategoriesResponse_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_ecommerce_catalog_v1_CreateCategoryRequest_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
+      internal_static_ecommerce_catalog_v1_CreateCategoryRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_ecommerce_catalog_v1_CreateCategoryResponse_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
+      internal_static_ecommerce_catalog_v1_CreateCategoryResponse_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_ecommerce_catalog_v1_UpdateCategoryRequest_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
+      internal_static_ecommerce_catalog_v1_UpdateCategoryRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_ecommerce_catalog_v1_UpdateCategoryResponse_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
+      internal_static_ecommerce_catalog_v1_UpdateCategoryResponse_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_ecommerce_catalog_v1_DeleteCategoryRequest_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
+      internal_static_ecommerce_catalog_v1_DeleteCategoryRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_ecommerce_catalog_v1_DeleteCategoryResponse_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
+      internal_static_ecommerce_catalog_v1_DeleteCategoryResponse_fieldAccessorTable;
 
   public static com.google.protobuf.Descriptors.FileDescriptor
       getDescriptor() {
@@ -507,64 +562,114 @@ public final class Catalog {
       "userId\022\033\n\treview_id\030\002 \001(\tR\010reviewId\022\024\n\005r" +
       "eply\030\003 \001(\tR\005reply\"Y\n\032ReplyProductReviewR" +
       "esponse\022;\n\006review\030\001 \001(\0132#.ecommerce.cata" +
-      "log.v1.ProductReviewR\006review2\206\021\n\016Catalog" +
-      "Service\022_\n\nGetProduct\022\'.ecommerce.catalo" +
-      "g.v1.GetProductRequest\032(.ecommerce.catal" +
-      "og.v1.GetProductResponse\022k\n\016SearchProduc" +
-      "ts\022+.ecommerce.catalog.v1.SearchProducts" +
-      "Request\032,.ecommerce.catalog.v1.SearchPro" +
-      "ductsResponse\022t\n\021SoftDeleteProduct\022..eco" +
-      "mmerce.catalog.v1.SoftDeleteProductReque" +
-      "st\032/.ecommerce.catalog.v1.SoftDeleteProd" +
-      "uctResponse\022t\n\021ListAdminProducts\022..ecomm" +
-      "erce.catalog.v1.ListAdminProductsRequest" +
-      "\032/.ecommerce.catalog.v1.ListAdminProduct" +
-      "sResponse\022\214\001\n\031ListInventoryCatalogItems\022" +
-      "6.ecommerce.catalog.v1.ListInventoryCata" +
-      "logItemsRequest\0327.ecommerce.catalog.v1.L" +
-      "istInventoryCatalogItemsResponse\022n\n\017GetA" +
-      "dminProduct\022,.ecommerce.catalog.v1.GetAd" +
-      "minProductRequest\032-.ecommerce.catalog.v1" +
-      ".GetAdminProductResponse\022h\n\rCreateProduc" +
-      "t\022*.ecommerce.catalog.v1.CreateProductRe" +
-      "quest\032+.ecommerce.catalog.v1.CreateProdu" +
-      "ctResponse\022h\n\rUpdateProduct\022*.ecommerce." +
-      "catalog.v1.UpdateProductRequest\032+.ecomme" +
-      "rce.catalog.v1.UpdateProductResponse\022\211\001\n" +
-      "\030CreateProductMediaUpload\0225.ecommerce.ca" +
-      "talog.v1.CreateProductMediaUploadRequest" +
-      "\0326.ecommerce.catalog.v1.CreateProductMed" +
-      "iaUploadResponse\022w\n\022ListProductReviews\022/" +
-      ".ecommerce.catalog.v1.ListProductReviews" +
-      "Request\0320.ecommerce.catalog.v1.ListProdu" +
-      "ctReviewsResponse\022}\n\024GetReviewEligibilit" +
-      "y\0221.ecommerce.catalog.v1.GetReviewEligib" +
-      "ilityRequest\0322.ecommerce.catalog.v1.GetR" +
-      "eviewEligibilityResponse\022z\n\023CreateProduc" +
-      "tReview\0220.ecommerce.catalog.v1.CreatePro" +
-      "ductReviewRequest\0321.ecommerce.catalog.v1" +
-      ".CreateProductReviewResponse\022z\n\023UpdatePr" +
-      "oductReview\0220.ecommerce.catalog.v1.Updat" +
-      "eProductReviewRequest\0321.ecommerce.catalo" +
-      "g.v1.UpdateProductReviewResponse\022z\n\023Dele" +
-      "teProductReview\0220.ecommerce.catalog.v1.D" +
-      "eleteProductReviewRequest\0321.ecommerce.ca" +
-      "talog.v1.DeleteProductReviewResponse\022\206\001\n" +
-      "\027CreateReviewMediaUpload\0224.ecommerce.cat" +
-      "alog.v1.CreateReviewMediaUploadRequest\0325" +
-      ".ecommerce.catalog.v1.CreateReviewMediaU" +
-      "ploadResponse\022q\n\020ListAdminReviews\022-.ecom" +
-      "merce.catalog.v1.ListAdminReviewsRequest" +
-      "\032..ecommerce.catalog.v1.ListAdminReviews" +
-      "Response\022z\n\023SetReviewVisibility\0220.ecomme" +
-      "rce.catalog.v1.SetReviewVisibilityReques" +
-      "t\0321.ecommerce.catalog.v1.SetReviewVisibi" +
-      "lityResponse\022w\n\022ReplyProductReview\022/.eco" +
-      "mmerce.catalog.v1.ReplyProductReviewRequ" +
-      "est\0320.ecommerce.catalog.v1.ReplyProductR" +
-      "eviewResponseBY\n\"com.ecommerce.contracts" +
-      ".catalog.v1P\001Z1ecommerce.local/contracts" +
-      "/go/catalog/v1;catalogv1b\006proto3"
+      "log.v1.ProductReviewR\006review\"\302\002\n\010Categor" +
+      "y\022\016\n\002id\030\001 \001(\tR\002id\022\022\n\004name\030\002 \001(\tR\004name\022\024\n" +
+      "\005emoji\030\003 \001(\tR\005emoji\022 \n\013description\030\004 \001(\t" +
+      "R\013description\022\035\n\nsort_order\030\005 \001(\005R\tsortO" +
+      "rder\022\033\n\tis_active\030\006 \001(\010R\010isActive\0220\n\024act" +
+      "ive_product_count\030\007 \001(\003R\022activeProductCo" +
+      "unt\022.\n\023total_product_count\030\010 \001(\003R\021totalP" +
+      "roductCount\022\035\n\ncreated_at\030\t \001(\tR\tcreated" +
+      "At\022\035\n\nupdated_at\030\n \001(\tR\tupdatedAt\"!\n\037Lis" +
+      "tStorefrontCategoriesRequest\"X\n ListStor" +
+      "efrontCategoriesResponse\0224\n\005items\030\001 \003(\0132" +
+      "\036.ecommerce.catalog.v1.CategoryR\005items\"c" +
+      "\n\032ListAdminCategoriesRequest\022\027\n\007user_id\030" +
+      "\001 \001(\tR\006userId\022\024\n\005query\030\002 \001(\tR\005query\022\026\n\006s" +
+      "tatus\030\003 \001(\tR\006status\"\231\001\n\033ListAdminCategor" +
+      "iesResponse\0224\n\005items\030\001 \003(\0132\036.ecommerce.c" +
+      "atalog.v1.CategoryR\005items\022!\n\014active_coun" +
+      "t\030\002 \001(\003R\013activeCount\022!\n\014hidden_count\030\003 \001" +
+      "(\003R\013hiddenCount\"\310\001\n\025CreateCategoryReques" +
+      "t\022\027\n\007user_id\030\001 \001(\tR\006userId\022\016\n\002id\030\002 \001(\tR\002" +
+      "id\022\022\n\004name\030\003 \001(\tR\004name\022\024\n\005emoji\030\004 \001(\tR\005e" +
+      "moji\022 \n\013description\030\005 \001(\tR\013description\022\035" +
+      "\n\nsort_order\030\006 \001(\005R\tsortOrder\022\033\n\tis_acti" +
+      "ve\030\007 \001(\010R\010isActive\"T\n\026CreateCategoryResp" +
+      "onse\022:\n\010category\030\001 \001(\0132\036.ecommerce.catal" +
+      "og.v1.CategoryR\010category\"\310\001\n\025UpdateCateg" +
+      "oryRequest\022\027\n\007user_id\030\001 \001(\tR\006userId\022\016\n\002i" +
+      "d\030\002 \001(\tR\002id\022\022\n\004name\030\003 \001(\tR\004name\022\024\n\005emoji" +
+      "\030\004 \001(\tR\005emoji\022 \n\013description\030\005 \001(\tR\013desc" +
+      "ription\022\035\n\nsort_order\030\006 \001(\005R\tsortOrder\022\033" +
+      "\n\tis_active\030\007 \001(\010R\010isActive\"T\n\026UpdateCat" +
+      "egoryResponse\022:\n\010category\030\001 \001(\0132\036.ecomme" +
+      "rce.catalog.v1.CategoryR\010category\"@\n\025Del" +
+      "eteCategoryRequest\022\027\n\007user_id\030\001 \001(\tR\006use" +
+      "rId\022\016\n\002id\030\002 \001(\tR\002id\"(\n\026DeleteCategoryRes" +
+      "ponse\022\016\n\002id\030\001 \001(\tR\002id2\325\025\n\016CatalogService" +
+      "\022_\n\nGetProduct\022\'.ecommerce.catalog.v1.Ge" +
+      "tProductRequest\032(.ecommerce.catalog.v1.G" +
+      "etProductResponse\022k\n\016SearchProducts\022+.ec" +
+      "ommerce.catalog.v1.SearchProductsRequest" +
+      "\032,.ecommerce.catalog.v1.SearchProductsRe" +
+      "sponse\022t\n\021SoftDeleteProduct\022..ecommerce." +
+      "catalog.v1.SoftDeleteProductRequest\032/.ec" +
+      "ommerce.catalog.v1.SoftDeleteProductResp" +
+      "onse\022t\n\021ListAdminProducts\022..ecommerce.ca" +
+      "talog.v1.ListAdminProductsRequest\032/.ecom" +
+      "merce.catalog.v1.ListAdminProductsRespon" +
+      "se\022\214\001\n\031ListInventoryCatalogItems\0226.ecomm" +
+      "erce.catalog.v1.ListInventoryCatalogItem" +
+      "sRequest\0327.ecommerce.catalog.v1.ListInve" +
+      "ntoryCatalogItemsResponse\022n\n\017GetAdminPro" +
+      "duct\022,.ecommerce.catalog.v1.GetAdminProd" +
+      "uctRequest\032-.ecommerce.catalog.v1.GetAdm" +
+      "inProductResponse\022h\n\rCreateProduct\022*.eco" +
+      "mmerce.catalog.v1.CreateProductRequest\032+" +
+      ".ecommerce.catalog.v1.CreateProductRespo" +
+      "nse\022h\n\rUpdateProduct\022*.ecommerce.catalog" +
+      ".v1.UpdateProductRequest\032+.ecommerce.cat" +
+      "alog.v1.UpdateProductResponse\022\211\001\n\030Create" +
+      "ProductMediaUpload\0225.ecommerce.catalog.v" +
+      "1.CreateProductMediaUploadRequest\0326.ecom" +
+      "merce.catalog.v1.CreateProductMediaUploa" +
+      "dResponse\022w\n\022ListProductReviews\022/.ecomme" +
+      "rce.catalog.v1.ListProductReviewsRequest" +
+      "\0320.ecommerce.catalog.v1.ListProductRevie" +
+      "wsResponse\022}\n\024GetReviewEligibility\0221.eco" +
+      "mmerce.catalog.v1.GetReviewEligibilityRe" +
+      "quest\0322.ecommerce.catalog.v1.GetReviewEl" +
+      "igibilityResponse\022z\n\023CreateProductReview" +
+      "\0220.ecommerce.catalog.v1.CreateProductRev" +
+      "iewRequest\0321.ecommerce.catalog.v1.Create" +
+      "ProductReviewResponse\022z\n\023UpdateProductRe" +
+      "view\0220.ecommerce.catalog.v1.UpdateProduc" +
+      "tReviewRequest\0321.ecommerce.catalog.v1.Up" +
+      "dateProductReviewResponse\022z\n\023DeleteProdu" +
+      "ctReview\0220.ecommerce.catalog.v1.DeletePr" +
+      "oductReviewRequest\0321.ecommerce.catalog.v" +
+      "1.DeleteProductReviewResponse\022\206\001\n\027Create" +
+      "ReviewMediaUpload\0224.ecommerce.catalog.v1" +
+      ".CreateReviewMediaUploadRequest\0325.ecomme" +
+      "rce.catalog.v1.CreateReviewMediaUploadRe" +
+      "sponse\022q\n\020ListAdminReviews\022-.ecommerce.c" +
+      "atalog.v1.ListAdminReviewsRequest\032..ecom" +
+      "merce.catalog.v1.ListAdminReviewsRespons" +
+      "e\022z\n\023SetReviewVisibility\0220.ecommerce.cat" +
+      "alog.v1.SetReviewVisibilityRequest\0321.eco" +
+      "mmerce.catalog.v1.SetReviewVisibilityRes" +
+      "ponse\022w\n\022ReplyProductReview\022/.ecommerce." +
+      "catalog.v1.ReplyProductReviewRequest\0320.e" +
+      "commerce.catalog.v1.ReplyProductReviewRe" +
+      "sponse\022\211\001\n\030ListStorefrontCategories\0225.ec" +
+      "ommerce.catalog.v1.ListStorefrontCategor" +
+      "iesRequest\0326.ecommerce.catalog.v1.ListSt" +
+      "orefrontCategoriesResponse\022z\n\023ListAdminC" +
+      "ategories\0220.ecommerce.catalog.v1.ListAdm" +
+      "inCategoriesRequest\0321.ecommerce.catalog." +
+      "v1.ListAdminCategoriesResponse\022k\n\016Create" +
+      "Category\022+.ecommerce.catalog.v1.CreateCa" +
+      "tegoryRequest\032,.ecommerce.catalog.v1.Cre" +
+      "ateCategoryResponse\022k\n\016UpdateCategory\022+." +
+      "ecommerce.catalog.v1.UpdateCategoryReque" +
+      "st\032,.ecommerce.catalog.v1.UpdateCategory" +
+      "Response\022k\n\016DeleteCategory\022+.ecommerce.c" +
+      "atalog.v1.DeleteCategoryRequest\032,.ecomme" +
+      "rce.catalog.v1.DeleteCategoryResponseBY\n" +
+      "\"com.ecommerce.contracts.catalog.v1P\001Z1e" +
+      "commerce.local/contracts/go/catalog/v1;c" +
+      "atalogv1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -841,6 +946,72 @@ public final class Catalog {
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_ecommerce_catalog_v1_ReplyProductReviewResponse_descriptor,
         new java.lang.String[] { "Review", });
+    internal_static_ecommerce_catalog_v1_Category_descriptor =
+      getDescriptor().getMessageTypes().get(45);
+    internal_static_ecommerce_catalog_v1_Category_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
+        internal_static_ecommerce_catalog_v1_Category_descriptor,
+        new java.lang.String[] { "Id", "Name", "Emoji", "Description", "SortOrder", "IsActive", "ActiveProductCount", "TotalProductCount", "CreatedAt", "UpdatedAt", });
+    internal_static_ecommerce_catalog_v1_ListStorefrontCategoriesRequest_descriptor =
+      getDescriptor().getMessageTypes().get(46);
+    internal_static_ecommerce_catalog_v1_ListStorefrontCategoriesRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
+        internal_static_ecommerce_catalog_v1_ListStorefrontCategoriesRequest_descriptor,
+        new java.lang.String[] { });
+    internal_static_ecommerce_catalog_v1_ListStorefrontCategoriesResponse_descriptor =
+      getDescriptor().getMessageTypes().get(47);
+    internal_static_ecommerce_catalog_v1_ListStorefrontCategoriesResponse_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
+        internal_static_ecommerce_catalog_v1_ListStorefrontCategoriesResponse_descriptor,
+        new java.lang.String[] { "Items", });
+    internal_static_ecommerce_catalog_v1_ListAdminCategoriesRequest_descriptor =
+      getDescriptor().getMessageTypes().get(48);
+    internal_static_ecommerce_catalog_v1_ListAdminCategoriesRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
+        internal_static_ecommerce_catalog_v1_ListAdminCategoriesRequest_descriptor,
+        new java.lang.String[] { "UserId", "Query", "Status", });
+    internal_static_ecommerce_catalog_v1_ListAdminCategoriesResponse_descriptor =
+      getDescriptor().getMessageTypes().get(49);
+    internal_static_ecommerce_catalog_v1_ListAdminCategoriesResponse_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
+        internal_static_ecommerce_catalog_v1_ListAdminCategoriesResponse_descriptor,
+        new java.lang.String[] { "Items", "ActiveCount", "HiddenCount", });
+    internal_static_ecommerce_catalog_v1_CreateCategoryRequest_descriptor =
+      getDescriptor().getMessageTypes().get(50);
+    internal_static_ecommerce_catalog_v1_CreateCategoryRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
+        internal_static_ecommerce_catalog_v1_CreateCategoryRequest_descriptor,
+        new java.lang.String[] { "UserId", "Id", "Name", "Emoji", "Description", "SortOrder", "IsActive", });
+    internal_static_ecommerce_catalog_v1_CreateCategoryResponse_descriptor =
+      getDescriptor().getMessageTypes().get(51);
+    internal_static_ecommerce_catalog_v1_CreateCategoryResponse_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
+        internal_static_ecommerce_catalog_v1_CreateCategoryResponse_descriptor,
+        new java.lang.String[] { "Category", });
+    internal_static_ecommerce_catalog_v1_UpdateCategoryRequest_descriptor =
+      getDescriptor().getMessageTypes().get(52);
+    internal_static_ecommerce_catalog_v1_UpdateCategoryRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
+        internal_static_ecommerce_catalog_v1_UpdateCategoryRequest_descriptor,
+        new java.lang.String[] { "UserId", "Id", "Name", "Emoji", "Description", "SortOrder", "IsActive", });
+    internal_static_ecommerce_catalog_v1_UpdateCategoryResponse_descriptor =
+      getDescriptor().getMessageTypes().get(53);
+    internal_static_ecommerce_catalog_v1_UpdateCategoryResponse_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
+        internal_static_ecommerce_catalog_v1_UpdateCategoryResponse_descriptor,
+        new java.lang.String[] { "Category", });
+    internal_static_ecommerce_catalog_v1_DeleteCategoryRequest_descriptor =
+      getDescriptor().getMessageTypes().get(54);
+    internal_static_ecommerce_catalog_v1_DeleteCategoryRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
+        internal_static_ecommerce_catalog_v1_DeleteCategoryRequest_descriptor,
+        new java.lang.String[] { "UserId", "Id", });
+    internal_static_ecommerce_catalog_v1_DeleteCategoryResponse_descriptor =
+      getDescriptor().getMessageTypes().get(55);
+    internal_static_ecommerce_catalog_v1_DeleteCategoryResponse_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
+        internal_static_ecommerce_catalog_v1_DeleteCategoryResponse_descriptor,
+        new java.lang.String[] { "Id", });
     com.ecommerce.contracts.common.v1.Common.getDescriptor();
   }
 

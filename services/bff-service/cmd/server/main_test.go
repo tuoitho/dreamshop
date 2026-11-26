@@ -105,6 +105,21 @@ func (fakeCatalogClient) SetReviewVisibility(context.Context, *catalogv1.SetRevi
 func (fakeCatalogClient) ReplyProductReview(context.Context, *catalogv1.ReplyProductReviewRequest) (*catalogv1.ReplyProductReviewResponse, error) {
 	return &catalogv1.ReplyProductReviewResponse{}, nil
 }
+func (fakeCatalogClient) ListStorefrontCategories(context.Context) (*catalogv1.ListStorefrontCategoriesResponse, error) {
+	return &catalogv1.ListStorefrontCategoriesResponse{}, nil
+}
+func (fakeCatalogClient) ListAdminCategories(context.Context, *catalogv1.ListAdminCategoriesRequest) (*catalogv1.ListAdminCategoriesResponse, error) {
+	return &catalogv1.ListAdminCategoriesResponse{}, nil
+}
+func (fakeCatalogClient) CreateCategory(context.Context, *catalogv1.CreateCategoryRequest) (*catalogv1.Category, error) {
+	return &catalogv1.Category{}, nil
+}
+func (fakeCatalogClient) UpdateCategory(context.Context, *catalogv1.UpdateCategoryRequest) (*catalogv1.Category, error) {
+	return &catalogv1.Category{}, nil
+}
+func (fakeCatalogClient) DeleteCategory(context.Context, string, string) error {
+	return nil
+}
 
 type fakeInventoryClient struct{}
 

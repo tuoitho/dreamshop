@@ -32,7 +32,24 @@ var (
 	ErrReviewNotEligible        = errors.New("catalog: order not eligible for review")
 	ErrReviewAlreadyExists      = errors.New("catalog: review already exists")
 	ErrReviewForbidden          = errors.New("catalog: review forbidden")
+	ErrCategoryNotFound         = errors.New("catalog: category not found")
+	ErrCategoryExists           = errors.New("catalog: category already exists")
+	ErrCategoryInUse            = errors.New("catalog: category is in use")
 )
+
+// CategoryInUseError carries optional product count metadata from catalog-service.
+type CategoryInUseError struct {
+	CategoryID   string
+	ProductCount string
+}
+
+func (e *CategoryInUseError) Error() string {
+	return fmt.Sprintf("catalog: category %q is in use by %s product(s)", e.CategoryID, e.ProductCount)
+}
+
+func (e *CategoryInUseError) Unwrap() error {
+	return ErrCategoryInUse
+}
 
 // Client is the contract the BFF HTTP layer uses to talk to the catalog
 // service. Handlers depend on this interface so they can be tested with fakes.
@@ -55,6 +72,11 @@ type Client interface {
 	ListAdminReviews(ctx context.Context, req *catalogv1.ListAdminReviewsRequest) (*catalogv1.ListAdminReviewsResponse, error)
 	SetReviewVisibility(ctx context.Context, req *catalogv1.SetReviewVisibilityRequest) (*catalogv1.SetReviewVisibilityResponse, error)
 	ReplyProductReview(ctx context.Context, req *catalogv1.ReplyProductReviewRequest) (*catalogv1.ReplyProductReviewResponse, error)
+	ListStorefrontCategories(ctx context.Context) (*catalogv1.ListStorefrontCategoriesResponse, error)
+	ListAdminCategories(ctx context.Context, req *catalogv1.ListAdminCategoriesRequest) (*catalogv1.ListAdminCategoriesResponse, error)
+	CreateCategory(ctx context.Context, req *catalogv1.CreateCategoryRequest) (*catalogv1.Category, error)
+	UpdateCategory(ctx context.Context, req *catalogv1.UpdateCategoryRequest) (*catalogv1.Category, error)
+	DeleteCategory(ctx context.Context, userID, id string) error
 }
 
 type client struct {
@@ -284,9 +306,68 @@ func (c *client) ReplyProductReview(ctx context.Context, req *catalogv1.ReplyPro
 	return resp, nil
 }
 
+func (c *client) ListStorefrontCategories(ctx context.Context) (*catalogv1.ListStorefrontCategoriesResponse, error) {
+	ctx, cancel := c.withTimeout(ctx)
+	defer cancel()
+
+	resp, err := c.svc.ListStorefrontCategories(ctx, &catalogv1.ListStorefrontCategoriesRequest{})
+	if err != nil {
+		return nil, classifyCatalogError(err, "")
+	}
+	return resp, nil
+}
+
+func (c *client) ListAdminCategories(ctx context.Context, req *catalogv1.ListAdminCategoriesRequest) (*catalogv1.ListAdminCategoriesResponse, error) {
+	ctx, cancel := c.withTimeout(ctx)
+	defer cancel()
+
+	resp, err := c.svc.ListAdminCategories(ctx, req)
+	if err != nil {
+		return nil, classifyCatalogError(err, "")
+	}
+	return resp, nil
+}
+
+func (c *client) CreateCategory(ctx context.Context, req *catalogv1.CreateCategoryRequest) (*catalogv1.Category, error) {
+	ctx, cancel := c.withTimeout(ctx)
+	defer cancel()
+
+	resp, err := c.svc.CreateCategory(ctx, req)
+	if err != nil {
+		return nil, classifyCatalogError(err, req.GetId())
+	}
+	return resp.GetCategory(), nil
+}
+
+func (c *client) UpdateCategory(ctx context.Context, req *catalogv1.UpdateCategoryRequest) (*catalogv1.Category, error) {
+	ctx, cancel := c.withTimeout(ctx)
+	defer cancel()
+
+	resp, err := c.svc.UpdateCategory(ctx, req)
+	if err != nil {
+		return nil, classifyCatalogError(err, req.GetId())
+	}
+	return resp.GetCategory(), nil
+}
+
+func (c *client) DeleteCategory(ctx context.Context, userID, id string) error {
+	ctx, cancel := c.withTimeout(ctx)
+	defer cancel()
+
+	_, err := c.svc.DeleteCategory(ctx, &catalogv1.DeleteCategoryRequest{
+		UserId: userID,
+		Id:     id,
+	})
+	if err != nil {
+		return classifyCatalogError(err, id)
+	}
+	return nil
+}
+
 func classifyCatalogError(err error, id string) error {
-	switch catalogErrorReason(err) {
-	case "PRODUCT_PERMISSION_DENIED", "REVIEW_PERMISSION_DENIED":
+	reason, meta := catalogErrorInfo(err)
+	switch reason {
+	case "PRODUCT_PERMISSION_DENIED", "REVIEW_PERMISSION_DENIED", "CATEGORY_PERMISSION_DENIED":
 		return fmt.Errorf("%w: %v", ErrPermissionDenied, err)
 	case "AUTHORIZATION_UNAVAILABLE":
 		return fmt.Errorf("%w: %v", ErrAuthorizationUnavailable, err)
@@ -306,6 +387,19 @@ func classifyCatalogError(err error, id string) error {
 		return fmt.Errorf("%w: %v", ErrReviewAlreadyExists, err)
 	case "REVIEW_FORBIDDEN":
 		return fmt.Errorf("%w: %v", ErrReviewForbidden, err)
+	case "CATEGORY_NOT_FOUND":
+		return fmt.Errorf("%w: %v", ErrCategoryNotFound, err)
+	case "CATEGORY_ID_EXISTS":
+		return fmt.Errorf("%w: %v", ErrCategoryExists, err)
+	case "CATEGORY_IN_USE":
+		catID := id
+		if v := meta["category_id"]; v != "" {
+			catID = v
+		}
+		return &CategoryInUseError{
+			CategoryID:   catID,
+			ProductCount: meta["product_count"],
+		}
 	}
 	if status.Code(err) == codes.NotFound {
 		if id != "" {
@@ -316,14 +410,14 @@ func classifyCatalogError(err error, id string) error {
 	return err
 }
 
-func catalogErrorReason(err error) string {
+func catalogErrorInfo(err error) (string, map[string]string) {
 	for _, detail := range status.Convert(err).Details() {
 		info, ok := detail.(*errdetails.ErrorInfo)
 		if ok && info.GetDomain() == "ecommerce.catalog.v1" {
-			return info.GetReason()
+			return info.GetReason(), info.GetMetadata()
 		}
 	}
-	return ""
+	return "", nil
 }
 
 func (c *client) withTimeout(ctx context.Context) (context.Context, context.CancelFunc) {

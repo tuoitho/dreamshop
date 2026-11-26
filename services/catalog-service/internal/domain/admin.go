@@ -298,10 +298,7 @@ func validateCommonFields(p *Product) (*Product, error) {
 	if !productIDRegex.MatchString(p.CategoryID) {
 		return nil, &ValidationError{Field: "category_id", Message: "must match ^[a-z0-9][a-z0-9-]{1,63}$"}
 	}
-	p.CategoryName = strings.TrimSpace(p.CategoryName)
-	if err := validateLength("category_name", p.CategoryName, 1, 100); err != nil {
-		return nil, err
-	}
+	p.CategoryName = ""
 	p.Badge = strings.TrimSpace(p.Badge)
 	if utf8.RuneCountInString(p.Badge) > 40 {
 		return nil, &ValidationError{Field: "badge", Message: "must not exceed 40 characters"}

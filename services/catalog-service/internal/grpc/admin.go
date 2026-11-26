@@ -153,6 +153,9 @@ func (s *Server) CreateProduct(ctx context.Context, req *catalogv1.CreateProduct
 		if errors.Is(err, domain.ErrProductExists) {
 			return nil, statusWithReason(codes.AlreadyExists, "product id already exists", reasonProductExists)
 		}
+		if errors.Is(err, domain.ErrCategoryNotFound) {
+			return nil, categoryNotFoundError(prepared.CategoryID)
+		}
 		if errors.Is(err, domain.ErrSkuConflict) {
 			return nil, statusWithReason(codes.AlreadyExists, "variant sku_id already exists", reasonSkuExists)
 		}
@@ -207,6 +210,9 @@ func (s *Server) UpdateProduct(ctx context.Context, req *catalogv1.UpdateProduct
 	if err != nil {
 		if errors.Is(err, domain.ErrProductNotFound) {
 			return nil, notFoundError(prepared.ID)
+		}
+		if errors.Is(err, domain.ErrCategoryNotFound) {
+			return nil, categoryNotFoundError(prepared.CategoryID)
 		}
 		if errors.Is(err, domain.ErrSkuConflict) {
 			return nil, statusWithReason(codes.AlreadyExists, "variant sku_id already exists", reasonSkuExists)

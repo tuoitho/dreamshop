@@ -36,11 +36,10 @@ import {
   updateAdminProduct,
 } from "@/lib/api"
 import { resolveErrorMessage } from "@/lib/error-messages"
-import { CATEGORY_PRESETS } from "@/lib/categories"
 import { formatCurrencyVnd, formatNumber } from "@/lib/format"
 import { ALLOWED_VIDEO_MIME_TYPES, uploadProductMediaFile } from "@/lib/media-upload"
 import type {
-  AdminCategoryMetric,
+  AdminCategory,
   AdminProductMutationPayload,
   AdminProductVariantPayload,
   AdminStockSnapshot,
@@ -55,7 +54,6 @@ const productFormSchema = z.object({
   name: z.string().trim().min(1, "Vui lòng nhập tên sản phẩm."),
   brand: z.string().trim().min(1, "Vui lòng nhập thương hiệu."),
   categoryId: z.string().trim().min(1, "Vui lòng chọn danh mục."),
-  categoryName: z.string().trim().min(1, "Vui lòng nhập tên danh mục."),
   shortDescription: z.string(),
   description: z.string(),
   badge: z.string(),
@@ -96,19 +94,18 @@ interface ProductDrawerProps {
   onOpenChange: (open: boolean) => void
   productId: string | null
   canUpdateInventory: boolean
-  categories?: AdminCategoryMetric[]
+  categories?: AdminCategory[]
   onSaved: () => void
 }
 
 const DEFAULT_VALUES: ProductFormValues = {
   name: "",
   brand: "",
-  categoryId: CATEGORY_PRESETS[0].id,
-  categoryName: CATEGORY_PRESETS[0].name,
+  categoryId: "",
   shortDescription: "",
   description: "",
   badge: "",
-  emoji: CATEGORY_PRESETS[0].emoji,
+  emoji: "📦",
   isNew: false,
   featured: false,
   detailsText: "",
@@ -161,31 +158,31 @@ export function ProductDrawer({
   const watchedIsNew = watch("isNew")
   const watchedFeatured = watch("featured")
   const watchedCategoryId = watch("categoryId")
-  const watchedCategoryName = watch("categoryName")
+  const [fallbackCategoryName, setFallbackCategoryName] = useState("")
 
   const categoryOptions = (() => {
-    const map = new Map<string, { id: string; name: string; emoji: string }>()
-    for (const preset of CATEGORY_PRESETS) {
-      map.set(preset.id, preset)
-    }
+    const map = new Map<string, { id: string; name: string; emoji: string; isActive: boolean }>()
     for (const cat of categories ?? []) {
-      if (!map.has(cat.categoryId)) {
-        map.set(cat.categoryId, {
-          id: cat.categoryId,
-          name: cat.categoryName || cat.categoryId,
-          emoji: "📦",
-        })
-      }
+      map.set(cat.id, {
+        id: cat.id,
+        name: cat.name || cat.id,
+        emoji: cat.emoji || "📦",
+        isActive: cat.isActive,
+      })
     }
     if (watchedCategoryId && !map.has(watchedCategoryId)) {
       map.set(watchedCategoryId, {
         id: watchedCategoryId,
-        name: watchedCategoryName || watchedCategoryId,
+        name: fallbackCategoryName || watchedCategoryId,
         emoji: "📦",
+        isActive: false,
       })
     }
     return Array.from(map.values())
   })()
+
+  const defaultCategory =
+    categoryOptions.find((cat) => cat.isActive) ?? categoryOptions[0] ?? null
 
   useEffect(() => {
     if (!open) {
@@ -195,10 +192,15 @@ export function ProductDrawer({
     setServerError(null)
     setPendingStockRetry(null)
     setPreviewMediaIndex(null)
+    setFallbackCategoryName("")
     rowCounterRef.current = 1
 
     if (!productId) {
-      reset(DEFAULT_VALUES)
+      reset({
+        ...DEFAULT_VALUES,
+        categoryId: defaultCategory?.id ?? "",
+        emoji: defaultCategory?.emoji ?? "📦",
+      })
       setMediaList([])
       setVariants([makeDefaultVariantRow("var-0")])
       setImageHue([165, 35])
@@ -211,11 +213,11 @@ export function ProductDrawer({
       try {
         const detail = await getAdminProduct(productId, controller.signal)
         if (controller.signal.aborted) return
+        setFallbackCategoryName(detail.categoryName || detail.categoryId)
         reset({
           name: detail.name,
           brand: detail.brand,
           categoryId: detail.categoryId,
-          categoryName: detail.categoryName,
           shortDescription: detail.shortDescription ?? "",
           description: detail.description ?? "",
           badge: detail.badge ?? "",
@@ -259,11 +261,17 @@ export function ProductDrawer({
     return () => controller.abort()
   }, [open, productId, reset])
 
+  useEffect(() => {
+    if (open && !productId && !watchedCategoryId && defaultCategory) {
+      setValue("categoryId", defaultCategory.id, { shouldValidate: true })
+      setValue("emoji", defaultCategory.emoji)
+    }
+  }, [open, productId, watchedCategoryId, defaultCategory, setValue])
+
   const handleCategoryChange = (nextCategoryId: string) => {
     setValue("categoryId", nextCategoryId, { shouldValidate: true })
     const selected = categoryOptions.find((item) => item.id === nextCategoryId)
     if (selected) {
-      setValue("categoryName", selected.name, { shouldValidate: true })
       setValue("emoji", selected.emoji)
     }
   }
@@ -454,7 +462,6 @@ export function ProductDrawer({
       name: values.name.trim(),
       brand: values.brand.trim(),
       categoryId: values.categoryId.trim(),
-      categoryName: values.categoryName.trim(),
       shortDescription: values.shortDescription.trim(),
       description: values.description.trim(),
       images: mediaList.filter((m) => m.kind === "IMAGE").map((m) => m.url),
@@ -662,12 +669,21 @@ export function ProductDrawer({
                       onChange={(e) => handleCategoryChange(e.target.value)}
                       className="flex h-9 w-full rounded-lg border border-input bg-card px-3 py-1.5 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
                     >
+                      {categoryOptions.length === 0 && (
+                        <option value="">Chưa có danh mục</option>
+                      )}
                       {categoryOptions.map((cat) => (
                         <option key={cat.id} value={cat.id}>
                           {cat.emoji} {cat.name}
+                          {!cat.isActive ? " (Đang ẩn)" : ""}
                         </option>
                       ))}
                     </select>
+                    {errors.categoryId && (
+                      <p className="text-xs font-medium text-red-700">
+                        {errors.categoryId.message}
+                      </p>
+                    )}
                   </div>
 
                   <div className="space-y-1.5 sm:col-span-2">

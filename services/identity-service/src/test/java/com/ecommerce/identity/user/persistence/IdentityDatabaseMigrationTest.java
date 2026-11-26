@@ -56,7 +56,9 @@ class IdentityDatabaseMigrationTest extends PostgresIntegrationTestSupport {
                 .query(String.class).list())
                 .containsExactly("address.create", "address.delete", "address.set-default",
                         "address.update", "address.view", "cart.clear", "cart.item.add",
-                        "cart.item.remove", "cart.item.update", "cart.view", "favorite.manage",
+                        "cart.item.remove", "cart.item.update", "cart.view",
+                        "category.create", "category.delete", "category.update", "category.view",
+                        "favorite.manage",
                         "inventory.update", "inventory.view", "order.admin.update",
                         "order.admin.view", "order.cancel", "order.create",
                         "order.view", "product.create", "product.delete",
@@ -68,7 +70,8 @@ class IdentityDatabaseMigrationTest extends PostgresIntegrationTestSupport {
                 where parent_name = 'ADMIN'
                 order by child_name
                 """).query(String.class).list())
-                .contains("inventory.update", "inventory.view", "product.create",
+                .contains("category.create", "category.delete", "category.update", "category.view",
+                        "inventory.update", "inventory.view", "product.create",
                         "product.delete", "product.update", "product.view",
                         "review.admin.moderate", "review.admin.view")
                 .doesNotContain("cart.clear", "cart.item.add", "cart.item.remove",

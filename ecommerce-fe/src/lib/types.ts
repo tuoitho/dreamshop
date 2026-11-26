@@ -69,6 +69,15 @@ export interface HealthResponse {
   components?: Record<string, unknown>
 }
 
+export interface StorefrontCategory {
+  id: string
+  name: string
+  emoji: string
+  description: string
+  sortOrder: number
+  activeProductCount: number
+}
+
 export type ProductAvailabilityStatus =
   | "AVAILABLE"
   | "LIMITED"

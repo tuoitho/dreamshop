@@ -3,9 +3,15 @@ import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { MemoryRouter } from "react-router-dom"
 import { ApiClientError, searchProducts } from "@/lib/api"
-import type { ProductSummary, SearchProductsResult } from "@/lib/types"
+import type { ProductSummary, SearchProductsResult, StorefrontCategory } from "@/lib/types"
 import { CartProvider } from "@/context/cart-provider"
+import { CategoriesContext } from "@/context/categories-context"
 import SearchPage from "./search-page"
+
+const LIVE_CATEGORIES: StorefrontCategory[] = [
+  { id: "dien-thoai", name: "Điện thoại", emoji: "📱", description: "Smartphone chính hãng", sortOrder: 10, activeProductCount: 1 },
+  { id: "laptop", name: "Laptop", emoji: "💻", description: "Laptop văn phòng", sortOrder: 20, activeProductCount: 1 },
+]
 
 vi.mock("@/lib/api", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/api")>()
@@ -50,9 +56,13 @@ const PRODUCT: ProductSummary = {
 function renderSearch(initialEntry = "/tim-kiem") {
   return render(
     <MemoryRouter initialEntries={[initialEntry]}>
-      <CartProvider>
-        <SearchPage />
-      </CartProvider>
+      <CategoriesContext
+        value={{ categories: LIVE_CATEGORIES, loading: false, error: null, reload: vi.fn() }}
+      >
+        <CartProvider>
+          <SearchPage />
+        </CartProvider>
+      </CategoriesContext>
     </MemoryRouter>
   )
 }

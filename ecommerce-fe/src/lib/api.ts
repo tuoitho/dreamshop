@@ -267,6 +267,19 @@ export async function getProduct(id: string, signal?: AbortSignal): Promise<Prod
   }
 }
 
+export async function listStorefrontCategories(
+  signal?: AbortSignal
+): Promise<import("./types").StorefrontCategory[]> {
+  try {
+    const { data } = await http.get<
+      ApiResponse<{ items: import("./types").StorefrontCategory[] }>
+    >("/storefront/categories", { signal })
+    return data.data.items
+  } catch (error) {
+    throw toClientError(error)
+  }
+}
+
 export async function login(payload: LoginRequest): Promise<LoginResponse & { message?: string }> {
   try {
     const { data } = await http.post<ApiResponse<LoginResponse>>("/auth/login", payload)

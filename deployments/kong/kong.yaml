@@ -32,7 +32,9 @@ services:
     url: http://host.docker.internal:8081
     routes:
       - name: storefront-api
-        paths: ["/api/v1/storefront/products"]
+        paths:
+          - "/api/v1/storefront/products"
+          - "/api/v1/storefront/categories"
         strip_path: false
         plugins:
           - name: request-transformer
@@ -91,6 +93,15 @@ services:
                   - X-User-Roles
       - name: admin-products-api
         paths: ["/api/v1/admin/products"]
+        strip_path: false
+        plugins:
+          - name: caller-context
+            config:
+              jwks_uri: http://host.docker.internal:8080/.well-known/jwks.json
+              issuer: http://localhost:8080
+              audience: ecommerce-api
+      - name: admin-categories-api
+        paths: ["/api/v1/admin/categories"]
         strip_path: false
         plugins:
           - name: caller-context

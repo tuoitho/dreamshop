@@ -26,6 +26,10 @@ const (
 	productViewPermission          = "product.view"
 	productCreatePermission        = "product.create"
 	productUpdatePermission        = "product.update"
+	categoryViewPermission         = "category.view"
+	categoryCreatePermission       = "category.create"
+	categoryUpdatePermission       = "category.update"
+	categoryDeletePermission       = "category.delete"
 	inventoryViewPermission        = "inventory.view"
 	inventoryUpdatePermission      = "inventory.update"
 	reviewCreatePermission         = "review.create"
@@ -37,6 +41,10 @@ const (
 	reasonMediaAlreadyAttached     = "MEDIA_ALREADY_ATTACHED"
 	reasonMediaStorageUnavailable  = "MEDIA_STORAGE_UNAVAILABLE"
 	reasonProductPermissionDenied  = "PRODUCT_PERMISSION_DENIED"
+	reasonCategoryNotFound         = "CATEGORY_NOT_FOUND"
+	reasonCategoryExists           = "CATEGORY_ID_EXISTS"
+	reasonCategoryInUse            = "CATEGORY_IN_USE"
+	reasonCategoryPermissionDenied = "CATEGORY_PERMISSION_DENIED"
 	reasonReviewNotFound           = "REVIEW_NOT_FOUND"
 	reasonReviewNotEligible        = "REVIEW_NOT_ELIGIBLE"
 	reasonReviewAlreadyExists      = "REVIEW_ALREADY_EXISTS"
@@ -87,11 +95,19 @@ func WithReviewRepository(reviewRepo domain.ReviewRepository) ServerOption {
 	}
 }
 
+// WithCategoryRepository configures the persistence repository for category RPCs.
+func WithCategoryRepository(categoryRepo domain.CategoryRepository) ServerOption {
+	return func(s *Server) {
+		s.categoryRepo = categoryRepo
+	}
+}
+
 // Server implements catalogv1.CatalogServiceServer over a domain.Repository.
 type Server struct {
 	catalogv1.UnimplementedCatalogServiceServer
 	repo          domain.Repository
 	reviewRepo    domain.ReviewRepository
+	categoryRepo  domain.CategoryRepository
 	authorization authorizationClient
 	mediaSigner   MediaSigner
 	presignTTL    time.Duration
@@ -108,6 +124,9 @@ func NewServer(repo domain.Repository, authorization authorizationClient, opts .
 	}
 	if rr, ok := repo.(domain.ReviewRepository); ok {
 		srv.reviewRepo = rr
+	}
+	if cr, ok := repo.(domain.CategoryRepository); ok {
+		srv.categoryRepo = cr
 	}
 	for _, opt := range opts {
 		if opt != nil {

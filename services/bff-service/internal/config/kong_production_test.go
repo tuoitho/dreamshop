@@ -141,7 +141,7 @@ func TestProductionKongConsolidatesServicesWithStripPathFalseAndServesSPA(t *tes
 		},
 		"storefront-api": {
 			service:   "bff-service",
-			paths:     []string{"/api/v1/storefront/products"},
+			paths:     []string{"/api/v1/storefront/products", "/api/v1/storefront/categories"},
 			methods:   []string{"GET"},
 			protected: false,
 		},
@@ -181,6 +181,12 @@ func TestProductionKongConsolidatesServicesWithStripPathFalseAndServesSPA(t *tes
 		"admin-products-api": {
 			service:   "bff-service",
 			paths:     []string{"/api/v1/admin/products"},
+			methods:   []string{"GET", "POST", "PUT", "PATCH", "DELETE"},
+			protected: true,
+		},
+		"admin-categories-api": {
+			service:   "bff-service",
+			paths:     []string{"/api/v1/admin/categories"},
 			methods:   []string{"GET", "POST", "PUT", "PATCH", "DELETE"},
 			protected: true,
 		},

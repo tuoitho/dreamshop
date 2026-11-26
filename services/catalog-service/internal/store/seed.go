@@ -53,12 +53,12 @@ func insertProduct(ctx context.Context, tx pgx.Tx, p *domain.Product) error {
 	tag, err := tx.Exec(ctx, `
 		INSERT INTO products (
 			id, name, short_description, description, brand, category_id,
-			category_name, price_amount_minor, original_price_amount_minor, max_price_amount_minor,
+			price_amount_minor, original_price_amount_minor, max_price_amount_minor,
 			rating, review_count, sold_count, is_new, badge, featured, emoji, image_hue
-		) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
+		) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
 		ON CONFLICT (id) DO NOTHING`,
 		p.ID, p.Name, p.ShortDescription, p.Description, p.Brand, p.CategoryID,
-		p.CategoryName, p.PriceMinor, p.OriginalPriceMinor, maxPrice, p.Rating, p.ReviewCount,
+		p.PriceMinor, p.OriginalPriceMinor, maxPrice, p.Rating, p.ReviewCount,
 		p.SoldCount, p.IsNew, p.Badge, p.Featured, p.Emoji, toInt16Hue(p.ImageHue),
 	)
 	if err != nil {

@@ -37,6 +37,11 @@ const (
 	CatalogService_ListAdminReviews_FullMethodName          = "/ecommerce.catalog.v1.CatalogService/ListAdminReviews"
 	CatalogService_SetReviewVisibility_FullMethodName       = "/ecommerce.catalog.v1.CatalogService/SetReviewVisibility"
 	CatalogService_ReplyProductReview_FullMethodName        = "/ecommerce.catalog.v1.CatalogService/ReplyProductReview"
+	CatalogService_ListStorefrontCategories_FullMethodName  = "/ecommerce.catalog.v1.CatalogService/ListStorefrontCategories"
+	CatalogService_ListAdminCategories_FullMethodName       = "/ecommerce.catalog.v1.CatalogService/ListAdminCategories"
+	CatalogService_CreateCategory_FullMethodName            = "/ecommerce.catalog.v1.CatalogService/CreateCategory"
+	CatalogService_UpdateCategory_FullMethodName            = "/ecommerce.catalog.v1.CatalogService/UpdateCategory"
+	CatalogService_DeleteCategory_FullMethodName            = "/ecommerce.catalog.v1.CatalogService/DeleteCategory"
 )
 
 // CatalogServiceClient is the client API for CatalogService service.
@@ -61,6 +66,11 @@ type CatalogServiceClient interface {
 	ListAdminReviews(ctx context.Context, in *ListAdminReviewsRequest, opts ...grpc.CallOption) (*ListAdminReviewsResponse, error)
 	SetReviewVisibility(ctx context.Context, in *SetReviewVisibilityRequest, opts ...grpc.CallOption) (*SetReviewVisibilityResponse, error)
 	ReplyProductReview(ctx context.Context, in *ReplyProductReviewRequest, opts ...grpc.CallOption) (*ReplyProductReviewResponse, error)
+	ListStorefrontCategories(ctx context.Context, in *ListStorefrontCategoriesRequest, opts ...grpc.CallOption) (*ListStorefrontCategoriesResponse, error)
+	ListAdminCategories(ctx context.Context, in *ListAdminCategoriesRequest, opts ...grpc.CallOption) (*ListAdminCategoriesResponse, error)
+	CreateCategory(ctx context.Context, in *CreateCategoryRequest, opts ...grpc.CallOption) (*CreateCategoryResponse, error)
+	UpdateCategory(ctx context.Context, in *UpdateCategoryRequest, opts ...grpc.CallOption) (*UpdateCategoryResponse, error)
+	DeleteCategory(ctx context.Context, in *DeleteCategoryRequest, opts ...grpc.CallOption) (*DeleteCategoryResponse, error)
 }
 
 type catalogServiceClient struct {
@@ -251,6 +261,56 @@ func (c *catalogServiceClient) ReplyProductReview(ctx context.Context, in *Reply
 	return out, nil
 }
 
+func (c *catalogServiceClient) ListStorefrontCategories(ctx context.Context, in *ListStorefrontCategoriesRequest, opts ...grpc.CallOption) (*ListStorefrontCategoriesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListStorefrontCategoriesResponse)
+	err := c.cc.Invoke(ctx, CatalogService_ListStorefrontCategories_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *catalogServiceClient) ListAdminCategories(ctx context.Context, in *ListAdminCategoriesRequest, opts ...grpc.CallOption) (*ListAdminCategoriesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListAdminCategoriesResponse)
+	err := c.cc.Invoke(ctx, CatalogService_ListAdminCategories_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *catalogServiceClient) CreateCategory(ctx context.Context, in *CreateCategoryRequest, opts ...grpc.CallOption) (*CreateCategoryResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateCategoryResponse)
+	err := c.cc.Invoke(ctx, CatalogService_CreateCategory_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *catalogServiceClient) UpdateCategory(ctx context.Context, in *UpdateCategoryRequest, opts ...grpc.CallOption) (*UpdateCategoryResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateCategoryResponse)
+	err := c.cc.Invoke(ctx, CatalogService_UpdateCategory_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *catalogServiceClient) DeleteCategory(ctx context.Context, in *DeleteCategoryRequest, opts ...grpc.CallOption) (*DeleteCategoryResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeleteCategoryResponse)
+	err := c.cc.Invoke(ctx, CatalogService_DeleteCategory_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // CatalogServiceServer is the server API for CatalogService service.
 // All implementations must embed UnimplementedCatalogServiceServer
 // for forward compatibility.
@@ -273,6 +333,11 @@ type CatalogServiceServer interface {
 	ListAdminReviews(context.Context, *ListAdminReviewsRequest) (*ListAdminReviewsResponse, error)
 	SetReviewVisibility(context.Context, *SetReviewVisibilityRequest) (*SetReviewVisibilityResponse, error)
 	ReplyProductReview(context.Context, *ReplyProductReviewRequest) (*ReplyProductReviewResponse, error)
+	ListStorefrontCategories(context.Context, *ListStorefrontCategoriesRequest) (*ListStorefrontCategoriesResponse, error)
+	ListAdminCategories(context.Context, *ListAdminCategoriesRequest) (*ListAdminCategoriesResponse, error)
+	CreateCategory(context.Context, *CreateCategoryRequest) (*CreateCategoryResponse, error)
+	UpdateCategory(context.Context, *UpdateCategoryRequest) (*UpdateCategoryResponse, error)
+	DeleteCategory(context.Context, *DeleteCategoryRequest) (*DeleteCategoryResponse, error)
 	mustEmbedUnimplementedCatalogServiceServer()
 }
 
@@ -336,6 +401,21 @@ func (UnimplementedCatalogServiceServer) SetReviewVisibility(context.Context, *S
 }
 func (UnimplementedCatalogServiceServer) ReplyProductReview(context.Context, *ReplyProductReviewRequest) (*ReplyProductReviewResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ReplyProductReview not implemented")
+}
+func (UnimplementedCatalogServiceServer) ListStorefrontCategories(context.Context, *ListStorefrontCategoriesRequest) (*ListStorefrontCategoriesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListStorefrontCategories not implemented")
+}
+func (UnimplementedCatalogServiceServer) ListAdminCategories(context.Context, *ListAdminCategoriesRequest) (*ListAdminCategoriesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListAdminCategories not implemented")
+}
+func (UnimplementedCatalogServiceServer) CreateCategory(context.Context, *CreateCategoryRequest) (*CreateCategoryResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CreateCategory not implemented")
+}
+func (UnimplementedCatalogServiceServer) UpdateCategory(context.Context, *UpdateCategoryRequest) (*UpdateCategoryResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateCategory not implemented")
+}
+func (UnimplementedCatalogServiceServer) DeleteCategory(context.Context, *DeleteCategoryRequest) (*DeleteCategoryResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeleteCategory not implemented")
 }
 func (UnimplementedCatalogServiceServer) mustEmbedUnimplementedCatalogServiceServer() {}
 func (UnimplementedCatalogServiceServer) testEmbeddedByValue()                        {}
@@ -682,6 +762,96 @@ func _CatalogService_ReplyProductReview_Handler(srv interface{}, ctx context.Con
 	return interceptor(ctx, in, info, handler)
 }
 
+func _CatalogService_ListStorefrontCategories_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListStorefrontCategoriesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CatalogServiceServer).ListStorefrontCategories(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CatalogService_ListStorefrontCategories_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CatalogServiceServer).ListStorefrontCategories(ctx, req.(*ListStorefrontCategoriesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CatalogService_ListAdminCategories_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListAdminCategoriesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CatalogServiceServer).ListAdminCategories(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CatalogService_ListAdminCategories_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CatalogServiceServer).ListAdminCategories(ctx, req.(*ListAdminCategoriesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CatalogService_CreateCategory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateCategoryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CatalogServiceServer).CreateCategory(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CatalogService_CreateCategory_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CatalogServiceServer).CreateCategory(ctx, req.(*CreateCategoryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CatalogService_UpdateCategory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateCategoryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CatalogServiceServer).UpdateCategory(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CatalogService_UpdateCategory_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CatalogServiceServer).UpdateCategory(ctx, req.(*UpdateCategoryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CatalogService_DeleteCategory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteCategoryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CatalogServiceServer).DeleteCategory(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CatalogService_DeleteCategory_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CatalogServiceServer).DeleteCategory(ctx, req.(*DeleteCategoryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // CatalogService_ServiceDesc is the grpc.ServiceDesc for CatalogService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -760,6 +930,26 @@ var CatalogService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ReplyProductReview",
 			Handler:    _CatalogService_ReplyProductReview_Handler,
+		},
+		{
+			MethodName: "ListStorefrontCategories",
+			Handler:    _CatalogService_ListStorefrontCategories_Handler,
+		},
+		{
+			MethodName: "ListAdminCategories",
+			Handler:    _CatalogService_ListAdminCategories_Handler,
+		},
+		{
+			MethodName: "CreateCategory",
+			Handler:    _CatalogService_CreateCategory_Handler,
+		},
+		{
+			MethodName: "UpdateCategory",
+			Handler:    _CatalogService_UpdateCategory_Handler,
+		},
+		{
+			MethodName: "DeleteCategory",
+			Handler:    _CatalogService_DeleteCategory_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

@@ -13,6 +13,7 @@ import (
 	"strings"
 	"testing"
 
+	"ecommerce.local/bff-service/internal/catalog"
 	orderclient "ecommerce.local/bff-service/internal/order"
 	cartv1 "ecommerce.local/contracts/go/cart/v1"
 	catalogv1 "ecommerce.local/contracts/go/catalog/v1"
@@ -365,9 +366,53 @@ func TestContractSnapshotsBFFStorefrontDomain(t *testing.T) {
 
 	mux := http.NewServeMux()
 	NewProductsHandler(cat, inv).Register(mux)
+	NewCategoriesHandler(cat).Register(mux)
 	NewReviewsHandler(cat).Register(mux)
 	NewCartHandler(cartClient).Register(mux)
 	NewFavoritesHandler(cartClient).Register(mux)
+
+	cat.listStorefrontCatFn = func(_ context.Context) (*catalogv1.ListStorefrontCategoriesResponse, error) {
+		return &catalogv1.ListStorefrontCategoriesResponse{
+			Items: []*catalogv1.Category{
+				{
+					Id:                 "dien-thoai",
+					Name:               "Điện thoại",
+					Emoji:              "📱",
+					Description:        "Smartphone chính hãng",
+					SortOrder:          10,
+					IsActive:           true,
+					ActiveProductCount: 2,
+				},
+				{
+					Id:                 "laptop",
+					Name:               "Laptop",
+					Emoji:              "💻",
+					Description:        "Laptop văn phòng & gaming",
+					SortOrder:          20,
+					IsActive:           true,
+					ActiveProductCount: 2,
+				},
+				{
+					Id:                 "tai-nghe",
+					Name:               "Tai nghe",
+					Emoji:              "🎧",
+					Description:        "Tai nghe không dây, chụp tai",
+					SortOrder:          30,
+					IsActive:           true,
+					ActiveProductCount: 2,
+				},
+				{
+					Id:                 "dong-ho",
+					Name:               "Đồng hồ",
+					Emoji:              "⌚",
+					Description:        "Đồng hồ thông minh & cơ",
+					SortOrder:          40,
+					IsActive:           true,
+					ActiveProductCount: 2,
+				},
+			},
+		}, nil
+	}
 
 	sampleReviewFixture := &catalogv1.ProductReview{
 		Id:               "rev-101",
@@ -473,6 +518,17 @@ func TestContractSnapshotsBFFStorefrontDomain(t *testing.T) {
 		}
 		assertOrRecordContractSnapshot(t, snapshotPath, "bff-storefront", "storefront_products_200",
 			"bff-service", "GET /api/v1/storefront/products", nil, rec)
+	})
+
+	t.Run("storefront_categories_200", func(t *testing.T) {
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/storefront/categories", nil)
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, req)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("expected 200, got %d: %s", rec.Code, rec.Body.String())
+		}
+		assertOrRecordContractSnapshot(t, snapshotPath, "bff-storefront", "storefront_categories_200",
+			"bff-service", "GET /api/v1/storefront/categories", nil, rec)
 	})
 
 	t.Run("storefront_product_detail_200", func(t *testing.T) {
@@ -898,9 +954,72 @@ func TestContractSnapshotsBFFAdminDomain(t *testing.T) {
 
 	mux := http.NewServeMux()
 	NewAdminProductsHandler(cat, inv).Register(mux)
+	NewAdminCategoriesHandler(cat).Register(mux)
 	NewAdminInventoryHandler(cat, inv).Register(mux)
 	NewAdminOrdersHandler(ord).Register(mux)
 	NewAdminReviewsHandler(cat).Register(mux)
+
+	adminCategoryFixture := &catalogv1.Category{
+		Id:                 "dien-thoai",
+		Name:               "Điện thoại",
+		Emoji:              "📱",
+		Description:        "Smartphone chính hãng",
+		SortOrder:          10,
+		IsActive:           true,
+		ActiveProductCount: 2,
+		TotalProductCount:  2,
+		CreatedAt:          "2026-11-26T05:00:00Z",
+		UpdatedAt:          "2026-11-26T05:00:00Z",
+	}
+	hiddenCategoryFixture := &catalogv1.Category{
+		Id:                 "phu-kien",
+		Name:               "Phụ kiện",
+		Emoji:              "🔌",
+		Description:        "Cáp sạc, củ sạc nhanh",
+		SortOrder:          90,
+		IsActive:           false,
+		ActiveProductCount: 0,
+		TotalProductCount:  0,
+		CreatedAt:          "2026-11-26T05:10:00Z",
+		UpdatedAt:          "2026-11-26T05:10:00Z",
+	}
+	cat.listAdminCatFn = func(_ context.Context, _ *catalogv1.ListAdminCategoriesRequest) (*catalogv1.ListAdminCategoriesResponse, error) {
+		return &catalogv1.ListAdminCategoriesResponse{
+			Items:       []*catalogv1.Category{adminCategoryFixture, hiddenCategoryFixture},
+			ActiveCount: 1,
+			HiddenCount: 1,
+		}, nil
+	}
+	cat.createCategoryFn = func(_ context.Context, req *catalogv1.CreateCategoryRequest) (*catalogv1.Category, error) {
+		return &catalogv1.Category{
+			Id:                 "thiet-bi-am-thanh",
+			Name:               req.GetName(),
+			Emoji:              req.GetEmoji(),
+			Description:        req.GetDescription(),
+			SortOrder:          req.GetSortOrder(),
+			IsActive:           req.GetIsActive(),
+			ActiveProductCount: 0,
+			TotalProductCount:  0,
+			CreatedAt:          "2026-11-27T04:00:00Z",
+			UpdatedAt:          "2026-11-27T04:00:00Z",
+		}, nil
+	}
+	cat.updateCategoryFn = func(_ context.Context, req *catalogv1.UpdateCategoryRequest) (*catalogv1.Category, error) {
+		cp := *adminCategoryFixture
+		cp.Name = req.GetName()
+		cp.Emoji = req.GetEmoji()
+		cp.Description = req.GetDescription()
+		cp.SortOrder = req.GetSortOrder()
+		cp.IsActive = req.GetIsActive()
+		cp.UpdatedAt = "2026-11-27T04:05:00Z"
+		return &cp, nil
+	}
+	cat.deleteCategoryFn = func(_ context.Context, _, id string) error {
+		if id == "dien-thoai" {
+			return &catalog.CategoryInUseError{CategoryID: id, ProductCount: "2"}
+		}
+		return nil
+	}
 
 	adminReviewFixture := &catalogv1.ProductReview{
 		Id:               "rev-101",
@@ -1118,5 +1237,84 @@ func TestContractSnapshotsBFFAdminDomain(t *testing.T) {
 		}
 		assertOrRecordContractSnapshot(t, snapshotPath, "bff-admin", "admin_review_reply_200",
 			"bff-service", "PUT /api/v1/admin/reviews/{id}/reply", replyReq, rec)
+	})
+
+	t.Run("admin_categories_list_200", func(t *testing.T) {
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/admin/categories", nil)
+		req.Header.Set("X-User-Id", "admin-1")
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, req)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("expected 200, got %d: %s", rec.Code, rec.Body.String())
+		}
+		assertOrRecordContractSnapshot(t, snapshotPath, "bff-admin", "admin_categories_list_200",
+			"bff-service", "GET /api/v1/admin/categories", nil, rec)
+	})
+
+	t.Run("admin_category_create_201", func(t *testing.T) {
+		createReq := map[string]any{
+			"id":          "thiet-bi-am-thanh",
+			"name":        "Thiết bị âm thanh",
+			"emoji":       "🔊",
+			"description": "Loa Bluetooth, soundbar",
+			"sortOrder":   25,
+			"isActive":    true,
+		}
+		rawReq, _ := json.Marshal(createReq)
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/admin/categories", strings.NewReader(string(rawReq)))
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("X-User-Id", "admin-1")
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, req)
+		if rec.Code != http.StatusCreated {
+			t.Fatalf("expected 201, got %d: %s", rec.Code, rec.Body.String())
+		}
+		assertOrRecordContractSnapshot(t, snapshotPath, "bff-admin", "admin_category_create_201",
+			"bff-service", "POST /api/v1/admin/categories", createReq, rec)
+	})
+
+	t.Run("admin_category_update_200", func(t *testing.T) {
+		updateReq := map[string]any{
+			"name":        "Smartphone Chính Hãng",
+			"emoji":       "📱",
+			"description": "Điện thoại flagship",
+			"sortOrder":   10,
+			"isActive":    true,
+		}
+		rawReq, _ := json.Marshal(updateReq)
+		req := httptest.NewRequest(http.MethodPut, "/api/v1/admin/categories/dien-thoai", strings.NewReader(string(rawReq)))
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("X-User-Id", "admin-1")
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, req)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("expected 200, got %d: %s", rec.Code, rec.Body.String())
+		}
+		assertOrRecordContractSnapshot(t, snapshotPath, "bff-admin", "admin_category_update_200",
+			"bff-service", "PUT /api/v1/admin/categories/{id}", updateReq, rec)
+	})
+
+	t.Run("admin_category_delete_200", func(t *testing.T) {
+		req := httptest.NewRequest(http.MethodDelete, "/api/v1/admin/categories/phu-kien", nil)
+		req.Header.Set("X-User-Id", "admin-1")
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, req)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("expected 200, got %d: %s", rec.Code, rec.Body.String())
+		}
+		assertOrRecordContractSnapshot(t, snapshotPath, "bff-admin", "admin_category_delete_200",
+			"bff-service", "DELETE /api/v1/admin/categories/{id}", nil, rec)
+	})
+
+	t.Run("admin_category_delete_in_use_409", func(t *testing.T) {
+		req := httptest.NewRequest(http.MethodDelete, "/api/v1/admin/categories/dien-thoai", nil)
+		req.Header.Set("X-User-Id", "admin-1")
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, req)
+		if rec.Code != http.StatusConflict {
+			t.Fatalf("expected 409, got %d: %s", rec.Code, rec.Body.String())
+		}
+		assertOrRecordContractSnapshot(t, snapshotPath, "bff-admin", "admin_category_delete_in_use_409",
+			"bff-service", "DELETE /api/v1/admin/categories/{id}", nil, rec)
 	})
 }

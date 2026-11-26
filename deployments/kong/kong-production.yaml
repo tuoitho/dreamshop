@@ -52,7 +52,9 @@ services:
     url: http://bff-service:8080
     routes:
       - name: storefront-api
-        paths: ["/api/v1/storefront/products"]
+        paths:
+          - "/api/v1/storefront/products"
+          - "/api/v1/storefront/categories"
         methods: ["GET"]
         strip_path: false
         plugins:
@@ -117,6 +119,16 @@ services:
                   - X-User-Roles
       - name: admin-products-api
         paths: ["/api/v1/admin/products"]
+        methods: ["GET", "POST", "PUT", "PATCH", "DELETE"]
+        strip_path: false
+        plugins:
+          - name: caller-context
+            config:
+              jwks_uri: http://identity-service:8080/.well-known/jwks.json
+              issuer: http://identity-service:8080
+              audience: ecommerce-api
+      - name: admin-categories-api
+        paths: ["/api/v1/admin/categories"]
         methods: ["GET", "POST", "PUT", "PATCH", "DELETE"]
         strip_path: false
         plugins:

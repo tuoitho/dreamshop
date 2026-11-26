@@ -91,6 +91,24 @@ describe("InventoryPage & StockDialog", () => {
   })
 
   it("renders SKU stock rows with skuId, variantLabel, price, soft-deleted badge, and filters by Sắp hết", async () => {
+    vi.spyOn(api, "listAdminCategories").mockResolvedValue({
+      items: [
+        {
+          id: "dien-thoai",
+          name: "Điện thoại",
+          emoji: "📱",
+          description: "",
+          sortOrder: 10,
+          isActive: true,
+          activeProductCount: 1,
+          totalProductCount: 1,
+          createdAt: "",
+          updatedAt: "",
+        },
+      ],
+      activeCount: 1,
+      hiddenCount: 0,
+    })
     const listSpy = vi.spyOn(api, "listAdminInventory").mockResolvedValue(sampleInventoryPage)
 
     render(
@@ -118,6 +136,11 @@ describe("InventoryPage & StockDialog", () => {
   })
 
   it("surfaces inline 409 STOCK_BELOW_RESERVED conflict on setSkuStock and submits adjustSkuStock (+/-)", async () => {
+    vi.spyOn(api, "listAdminCategories").mockResolvedValue({
+      items: [],
+      activeCount: 0,
+      hiddenCount: 0,
+    })
     vi.spyOn(api, "listAdminInventory").mockResolvedValue(sampleInventoryPage)
     const setStockSpy = vi
       .spyOn(api, "setSkuStock")

@@ -1,8 +1,9 @@
 import { Link } from "react-router-dom"
 import { BrandLogo } from "@/components/layout/brand-logo"
-import { categories } from "@/data/products"
+import { useCategories } from "@/hooks/use-categories"
 
 export function SiteFooter() {
+  const { categories } = useCategories()
   return (
     <footer className="bg-surface-ink text-[#d8e6d5]">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:py-16">

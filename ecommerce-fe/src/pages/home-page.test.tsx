@@ -4,8 +4,14 @@ import userEvent from "@testing-library/user-event"
 import { MemoryRouter } from "react-router-dom"
 import { ApiClientError, searchProducts } from "@/lib/api"
 import { AuthContext, type AuthContextValue } from "@/context/auth-context"
-import type { ProductSummary, SearchProductsResult } from "@/lib/types"
+import { CategoriesContext } from "@/context/categories-context"
+import type { ProductSummary, SearchProductsResult, StorefrontCategory } from "@/lib/types"
 import HomePage from "./home-page"
+
+const LIVE_CATEGORIES: StorefrontCategory[] = [
+  { id: "dien-thoai", name: "Điện thoại", emoji: "📱", description: "Smartphone chính hãng", sortOrder: 10, activeProductCount: 1 },
+  { id: "laptop", name: "Laptop", emoji: "💻", description: "Laptop văn phòng", sortOrder: 20, activeProductCount: 1 },
+]
 
 vi.mock("@/lib/api", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/api")>()
@@ -77,7 +83,11 @@ function renderHome(isAuthenticated = false) {
   return render(
     <MemoryRouter>
       <AuthContext value={makeAuth(isAuthenticated)}>
-        <HomePage />
+        <CategoriesContext
+          value={{ categories: LIVE_CATEGORIES, loading: false, error: null, reload: vi.fn() }}
+        >
+          <HomePage />
+        </CategoriesContext>
       </AuthContext>
     </MemoryRouter>
   )

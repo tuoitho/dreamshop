@@ -48,6 +48,11 @@ type fakeCatalogClient struct {
 	listAdminRevFn     func(ctx context.Context, req *catalogv1.ListAdminReviewsRequest) (*catalogv1.ListAdminReviewsResponse, error)
 	setRevVisFn        func(ctx context.Context, req *catalogv1.SetReviewVisibilityRequest) (*catalogv1.SetReviewVisibilityResponse, error)
 	replyReviewFn      func(ctx context.Context, req *catalogv1.ReplyProductReviewRequest) (*catalogv1.ReplyProductReviewResponse, error)
+	listStorefrontCatFn func(ctx context.Context) (*catalogv1.ListStorefrontCategoriesResponse, error)
+	listAdminCatFn      func(ctx context.Context, req *catalogv1.ListAdminCategoriesRequest) (*catalogv1.ListAdminCategoriesResponse, error)
+	createCategoryFn    func(ctx context.Context, req *catalogv1.CreateCategoryRequest) (*catalogv1.Category, error)
+	updateCategoryFn    func(ctx context.Context, req *catalogv1.UpdateCategoryRequest) (*catalogv1.Category, error)
+	deleteCategoryFn    func(ctx context.Context, userID, id string) error
 	searchCalls        int
 	lastSearch         *catalogv1.SearchProductsRequest
 }
@@ -178,6 +183,41 @@ func (f *fakeCatalogClient) ReplyProductReview(ctx context.Context, req *catalog
 		return f.replyReviewFn(ctx, req)
 	}
 	return nil, errors.New("unexpected ReplyProductReview call")
+}
+
+func (f *fakeCatalogClient) ListStorefrontCategories(ctx context.Context) (*catalogv1.ListStorefrontCategoriesResponse, error) {
+	if f.listStorefrontCatFn != nil {
+		return f.listStorefrontCatFn(ctx)
+	}
+	return &catalogv1.ListStorefrontCategoriesResponse{}, nil
+}
+
+func (f *fakeCatalogClient) ListAdminCategories(ctx context.Context, req *catalogv1.ListAdminCategoriesRequest) (*catalogv1.ListAdminCategoriesResponse, error) {
+	if f.listAdminCatFn != nil {
+		return f.listAdminCatFn(ctx, req)
+	}
+	return &catalogv1.ListAdminCategoriesResponse{}, nil
+}
+
+func (f *fakeCatalogClient) CreateCategory(ctx context.Context, req *catalogv1.CreateCategoryRequest) (*catalogv1.Category, error) {
+	if f.createCategoryFn != nil {
+		return f.createCategoryFn(ctx, req)
+	}
+	return nil, errors.New("unexpected CreateCategory call")
+}
+
+func (f *fakeCatalogClient) UpdateCategory(ctx context.Context, req *catalogv1.UpdateCategoryRequest) (*catalogv1.Category, error) {
+	if f.updateCategoryFn != nil {
+		return f.updateCategoryFn(ctx, req)
+	}
+	return nil, errors.New("unexpected UpdateCategory call")
+}
+
+func (f *fakeCatalogClient) DeleteCategory(ctx context.Context, userID, id string) error {
+	if f.deleteCategoryFn != nil {
+		return f.deleteCategoryFn(ctx, userID, id)
+	}
+	return errors.New("unexpected DeleteCategory call")
 }
 
 func money(amount int64) *commonv1.Money {

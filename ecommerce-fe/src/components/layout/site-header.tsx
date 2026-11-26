@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type FormEvent } from "react"
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react"
 import { Link, useLocation, useNavigate } from "react-router-dom"
 import { DropdownMenu } from "radix-ui"
 import { Heart, LogOut, Menu, Package, Search, ShoppingCart, User, UserPlus, X } from "lucide-react"
 import { useCart } from "@/hooks/use-cart"
+import { useCategories } from "@/hooks/use-categories"
 import { useFavorites } from "@/hooks/use-favorites"
 import { useAuth } from "@/hooks/use-auth"
 import { Button } from "@/components/ui/button"
@@ -10,14 +11,7 @@ import { Input } from "@/components/ui/input"
 import { BrandLogo } from "@/components/layout/brand-logo"
 import { cn } from "@/lib/utils"
 
-const NAV_LINKS = [
-  { label: "Trang chủ", to: "/" },
-  { label: "Điện thoại", to: "/tim-kiem?danh-muc=dien-thoai" },
-  { label: "Laptop", to: "/tim-kiem?danh-muc=laptop" },
-  { label: "Tai nghe", to: "/tim-kiem?danh-muc=tai-nghe" },
-  { label: "Đồng hồ", to: "/tim-kiem?danh-muc=dong-ho" },
-  { label: "Khuyến mãi", to: "/tim-kiem?giam-gia=1" },
-]
+const MAX_HEADER_CATEGORIES = 4
 
 function isNavLinkActive(linkTo: string, pathname: string, search: string): boolean {
   if (linkTo === "/") {
@@ -41,10 +35,22 @@ function isNavLinkActive(linkTo: string, pathname: string, search: string): bool
 
 export function SiteHeader() {
   const { totalQuantity, forbidden: cartForbidden } = useCart()
+  const { categories } = useCategories()
   const { totalCount: favoriteCount, forbidden: favoritesForbidden } = useFavorites()
   const { isAuthenticated, user, logout } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
+  const navLinks = useMemo(
+    () => [
+      { label: "Trang chủ", to: "/" },
+      ...categories.slice(0, MAX_HEADER_CATEGORIES).map((category) => ({
+        label: category.name,
+        to: `/tim-kiem?danh-muc=${encodeURIComponent(category.id)}`,
+      })),
+      { label: "Khuyến mãi", to: "/tim-kiem?giam-gia=1" },
+    ],
+    [categories]
+  )
   const urlQuery =
     location.pathname === "/tim-kiem"
       ? new URLSearchParams(location.search).get("q") ?? ""
@@ -232,7 +238,7 @@ export function SiteHeader() {
 
       <nav className="hidden border-t border-border/60 bg-background/90 lg:block">
         <div className="mx-auto flex max-w-7xl items-center gap-2 px-4">
-          {NAV_LINKS.map((link) => {
+          {navLinks.map((link) => {
             const active = isNavLinkActive(link.to, location.pathname, location.search)
             return (
               <Link
@@ -267,7 +273,7 @@ export function SiteHeader() {
             </Button>
           </div>
           <div className="grid gap-1 px-2 pb-2">
-            {NAV_LINKS.map((link) => {
+            {navLinks.map((link) => {
               const active = isNavLinkActive(link.to, location.pathname, location.search)
               return (
                 <Link

@@ -64,6 +64,39 @@ export interface AdminCategoryMetric {
   activeProductCount: number
 }
 
+export interface AdminCategory {
+  id: string
+  name: string
+  emoji: string
+  description: string
+  sortOrder: number
+  isActive: boolean
+  activeProductCount: number
+  totalProductCount: number
+  createdAt: string
+  updatedAt: string
+}
+
+export interface AdminCategoriesPage {
+  items: AdminCategory[]
+  activeCount: number
+  hiddenCount: number
+}
+
+export interface ListAdminCategoriesParams {
+  q?: string
+  status?: "all" | "active" | "hidden"
+}
+
+export interface AdminCategoryMutationPayload {
+  id?: string
+  name: string
+  emoji: string
+  description: string
+  sortOrder: number
+  isActive: boolean
+}
+
 export interface AdminProductSummary {
   id: string
   name: string
@@ -136,7 +169,6 @@ export interface AdminProductMutationPayload {
   description: string
   brand: string
   categoryId: string
-  categoryName: string
   images: string[]
   videos: string[]
   isNew: boolean

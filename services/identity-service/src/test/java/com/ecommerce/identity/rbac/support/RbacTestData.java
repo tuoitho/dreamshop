@@ -31,6 +31,10 @@ public final class RbacTestData {
                     ('product.create', 'PERMISSION', 'Create catalog products', true, now(), now()),
                     ('product.update', 'PERMISSION', 'Update catalog products', true, now(), now()),
                     ('product.delete', 'PERMISSION', 'Soft delete or restore catalog products', true, now(), now()),
+                    ('category.view', 'PERMISSION', 'View catalog categories in the admin console', true, now(), now()),
+                    ('category.create', 'PERMISSION', 'Create catalog categories', true, now(), now()),
+                    ('category.update', 'PERMISSION', 'Update catalog categories, display order, and visibility', true, now(), now()),
+                    ('category.delete', 'PERMISSION', 'Delete unused catalog categories', true, now(), now()),
                     ('inventory.view', 'PERMISSION', 'View inventory stock levels', true, now(), now()),
                     ('inventory.update', 'PERMISSION', 'Adjust and set inventory stock quantities', true, now(), now()),
                     ('user.view', 'PERMISSION', 'View users', true, now(), now()),
@@ -62,6 +66,10 @@ public final class RbacTestData {
                     ('ADMIN', 'product.create'),
                     ('ADMIN', 'product.update'),
                     ('ADMIN', 'product.delete'),
+                    ('ADMIN', 'category.view'),
+                    ('ADMIN', 'category.create'),
+                    ('ADMIN', 'category.update'),
+                    ('ADMIN', 'category.delete'),
                     ('ADMIN', 'inventory.view'),
                     ('ADMIN', 'inventory.update')
                 """);

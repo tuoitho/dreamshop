@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { useSearchParams } from "react-router-dom"
 import { SlidersHorizontal, X } from "lucide-react"
-import { categories } from "@/data/products"
+import { useCategories } from "@/hooks/use-categories"
 import { searchProducts, toErrorInfo } from "@/lib/api"
 import type { ProductSort, SearchProductsParams, SearchProductsResult } from "@/lib/types"
 import { ProductCard } from "@/components/product-card"
@@ -49,6 +49,7 @@ function parsePriceRange(value: string): PriceRange | null {
 
 export default function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams()
+  const { categories } = useCategories()
   const [showFilters, setShowFilters] = useState(false)
   const [sliderValue, setSliderValue] = useState<number[]>([0, 10000000])
 
@@ -150,7 +151,9 @@ export default function SearchPage() {
 
   const categoryName =
     selectedCategory !== "all"
-      ? categories.find((c) => c.id === selectedCategory)?.name
+      ? categories.find((c) => c.id === selectedCategory)?.name ??
+        result?.items.find((p) => p.categoryId === selectedCategory)?.categoryName ??
+        null
       : null
 
   const headingTitle = rawQuery

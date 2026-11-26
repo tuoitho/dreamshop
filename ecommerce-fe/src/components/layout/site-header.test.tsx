@@ -4,9 +4,17 @@ import userEvent from "@testing-library/user-event"
 import { MemoryRouter, Route, Routes, useLocation, type InitialEntry } from "react-router-dom"
 import { AuthContext, type AuthContextValue } from "@/context/auth-context"
 import { CartContext, type CartContextValue } from "@/context/cart-context"
+import { CategoriesContext, type CategoriesContextValue } from "@/context/categories-context"
 import { FavoritesContext, type FavoritesContextValue } from "@/context/favorites-context"
-import type { CurrentUser } from "@/lib/types"
+import type { CurrentUser, StorefrontCategory } from "@/lib/types"
 import { SiteHeader } from "./site-header"
+
+const SAMPLE_CATEGORIES: StorefrontCategory[] = [
+  { id: "dien-thoai", name: "Điện thoại", emoji: "📱", description: "Smartphone chính hãng", sortOrder: 10, activeProductCount: 2 },
+  { id: "laptop", name: "Laptop", emoji: "💻", description: "Laptop văn phòng", sortOrder: 20, activeProductCount: 2 },
+  { id: "tai-nghe", name: "Tai nghe", emoji: "🎧", description: "Tai nghe không dây", sortOrder: 30, activeProductCount: 2 },
+  { id: "dong-ho", name: "Đồng hồ", emoji: "⌚", description: "Đồng hồ thông minh", sortOrder: 40, activeProductCount: 2 },
+]
 
 const USER: CurrentUser = {
   userId: "user-1",
@@ -85,21 +93,30 @@ function renderHeader(
     ...favoritesOverrides,
   }
 
+  const categoriesValue: CategoriesContextValue = {
+    categories: SAMPLE_CATEGORIES,
+    loading: false,
+    error: null,
+    reload: vi.fn(),
+  }
+
   return {
     authValue,
     favoritesValue,
     ...render(
       <AuthContext value={authValue}>
-        <CartContext value={makeCartValue(cartOverrides)}>
-          <FavoritesContext value={favoritesValue}>
-            <MemoryRouter initialEntries={initialEntries}>
-              <SiteHeader />
-              <Routes>
-                <Route path="*" element={<LocationProbe />} />
-              </Routes>
-            </MemoryRouter>
-          </FavoritesContext>
-        </CartContext>
+        <CategoriesContext value={categoriesValue}>
+          <CartContext value={makeCartValue(cartOverrides)}>
+            <FavoritesContext value={favoritesValue}>
+              <MemoryRouter initialEntries={initialEntries}>
+                <SiteHeader />
+                <Routes>
+                  <Route path="*" element={<LocationProbe />} />
+                </Routes>
+              </MemoryRouter>
+            </FavoritesContext>
+          </CartContext>
+        </CategoriesContext>
       </AuthContext>
     ),
   }

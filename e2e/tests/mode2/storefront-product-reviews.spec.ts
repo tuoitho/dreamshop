@@ -112,6 +112,11 @@ test.describe("Mode 2 (Shape-Locked Mock): Storefront Product Reviews & Photo Up
       },
       {
         method: "GET",
+        path: "/api/v1/storefront/categories",
+        handle: () => ({ snapshot: "storefront_categories_200" }),
+      },
+      {
+        method: "GET",
         path: "/api/v1/storefront/products/dt-1",
         handle: () => ({ snapshot: "storefront_product_detail_200" }),
       },

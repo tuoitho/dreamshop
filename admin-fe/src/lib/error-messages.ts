@@ -36,9 +36,14 @@ const ADMIN_ERROR_CODE_MESSAGES: Record<string, string> = {
   SELF_DISABLE_NOT_ALLOWED: "Không thể tự vô hiệu hóa tài khoản quản trị của chính mình.",
   LAST_SUPER_ADMIN_REQUIRED: "Hệ thống phải có ít nhất một tài khoản Super Admin đang hoạt động.",
 
-  // Products, Media & Inventory
+  // Products, Categories, Media & Inventory
   PRODUCT_NOT_FOUND: "Không tìm thấy sản phẩm.",
   PRODUCT_ID_EXISTS: "Mã sản phẩm này đã tồn tại.",
+  CATEGORY_NOT_FOUND: "Không tìm thấy danh mục sản phẩm.",
+  CATEGORY_ID_EXISTS: "Mã slug danh mục này đã tồn tại.",
+  CATEGORY_IN_USE:
+    "Không thể xóa danh mục vì vẫn còn sản phẩm thuộc danh mục này. Vui lòng chuyển sản phẩm hoặc ẩn danh mục.",
+  CATEGORY_PERMISSION_DENIED: "Bạn không có quyền quản trị danh mục sản phẩm.",
   SKU_ALREADY_EXISTS: "Mã SKU phân loại này đã tồn tại ở sản phẩm khác.",
   SKU_NOT_FOUND: "Không tìm thấy phân loại SKU trên sản phẩm này.",
   MEDIA_ALREADY_ATTACHED: "Một hoặc nhiều tệp ảnh đã được gắn cho sản phẩm khác.",
@@ -102,6 +107,14 @@ function normalizeError(error: unknown): NormalizedErrorShape {
 export function resolveErrorMessage(error: unknown, options: ResolveErrorOptions = {}): string {
   const normalized = normalizeError(error)
   const trimmedMessage = normalized.message.trim()
+
+  if (normalized.code === "CATEGORY_IN_USE") {
+    const count = normalized.errors?.productCount?.trim() || normalized.errors?.product_count?.trim()
+    if (count) {
+      return `Không thể xóa danh mục vì đang có ${count} sản phẩm gắn với danh mục này. Vui lòng chuyển sản phẩm sang danh mục khác hoặc ẩn danh mục.`
+    }
+    return ADMIN_ERROR_CODE_MESSAGES.CATEGORY_IN_USE
+  }
 
   if (normalized.code === "VARIANT_HAS_RESERVED_STOCK") {
     const skuId = normalized.errors?.skuId?.trim() || normalized.errors?.sku_id?.trim()

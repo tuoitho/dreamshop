@@ -573,6 +573,161 @@ public final class CatalogServiceGrpc {
     return getReplyProductReviewMethod;
   }
 
+  private static volatile io.grpc.MethodDescriptor<com.ecommerce.contracts.catalog.v1.ListStorefrontCategoriesRequest,
+      com.ecommerce.contracts.catalog.v1.ListStorefrontCategoriesResponse> getListStorefrontCategoriesMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "ListStorefrontCategories",
+      requestType = com.ecommerce.contracts.catalog.v1.ListStorefrontCategoriesRequest.class,
+      responseType = com.ecommerce.contracts.catalog.v1.ListStorefrontCategoriesResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<com.ecommerce.contracts.catalog.v1.ListStorefrontCategoriesRequest,
+      com.ecommerce.contracts.catalog.v1.ListStorefrontCategoriesResponse> getListStorefrontCategoriesMethod() {
+    io.grpc.MethodDescriptor<com.ecommerce.contracts.catalog.v1.ListStorefrontCategoriesRequest, com.ecommerce.contracts.catalog.v1.ListStorefrontCategoriesResponse> getListStorefrontCategoriesMethod;
+    if ((getListStorefrontCategoriesMethod = CatalogServiceGrpc.getListStorefrontCategoriesMethod) == null) {
+      synchronized (CatalogServiceGrpc.class) {
+        if ((getListStorefrontCategoriesMethod = CatalogServiceGrpc.getListStorefrontCategoriesMethod) == null) {
+          CatalogServiceGrpc.getListStorefrontCategoriesMethod = getListStorefrontCategoriesMethod =
+              io.grpc.MethodDescriptor.<com.ecommerce.contracts.catalog.v1.ListStorefrontCategoriesRequest, com.ecommerce.contracts.catalog.v1.ListStorefrontCategoriesResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "ListStorefrontCategories"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.ecommerce.contracts.catalog.v1.ListStorefrontCategoriesRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.ecommerce.contracts.catalog.v1.ListStorefrontCategoriesResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new CatalogServiceMethodDescriptorSupplier("ListStorefrontCategories"))
+              .build();
+        }
+      }
+    }
+    return getListStorefrontCategoriesMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<com.ecommerce.contracts.catalog.v1.ListAdminCategoriesRequest,
+      com.ecommerce.contracts.catalog.v1.ListAdminCategoriesResponse> getListAdminCategoriesMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "ListAdminCategories",
+      requestType = com.ecommerce.contracts.catalog.v1.ListAdminCategoriesRequest.class,
+      responseType = com.ecommerce.contracts.catalog.v1.ListAdminCategoriesResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<com.ecommerce.contracts.catalog.v1.ListAdminCategoriesRequest,
+      com.ecommerce.contracts.catalog.v1.ListAdminCategoriesResponse> getListAdminCategoriesMethod() {
+    io.grpc.MethodDescriptor<com.ecommerce.contracts.catalog.v1.ListAdminCategoriesRequest, com.ecommerce.contracts.catalog.v1.ListAdminCategoriesResponse> getListAdminCategoriesMethod;
+    if ((getListAdminCategoriesMethod = CatalogServiceGrpc.getListAdminCategoriesMethod) == null) {
+      synchronized (CatalogServiceGrpc.class) {
+        if ((getListAdminCategoriesMethod = CatalogServiceGrpc.getListAdminCategoriesMethod) == null) {
+          CatalogServiceGrpc.getListAdminCategoriesMethod = getListAdminCategoriesMethod =
+              io.grpc.MethodDescriptor.<com.ecommerce.contracts.catalog.v1.ListAdminCategoriesRequest, com.ecommerce.contracts.catalog.v1.ListAdminCategoriesResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "ListAdminCategories"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.ecommerce.contracts.catalog.v1.ListAdminCategoriesRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.ecommerce.contracts.catalog.v1.ListAdminCategoriesResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new CatalogServiceMethodDescriptorSupplier("ListAdminCategories"))
+              .build();
+        }
+      }
+    }
+    return getListAdminCategoriesMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<com.ecommerce.contracts.catalog.v1.CreateCategoryRequest,
+      com.ecommerce.contracts.catalog.v1.CreateCategoryResponse> getCreateCategoryMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "CreateCategory",
+      requestType = com.ecommerce.contracts.catalog.v1.CreateCategoryRequest.class,
+      responseType = com.ecommerce.contracts.catalog.v1.CreateCategoryResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<com.ecommerce.contracts.catalog.v1.CreateCategoryRequest,
+      com.ecommerce.contracts.catalog.v1.CreateCategoryResponse> getCreateCategoryMethod() {
+    io.grpc.MethodDescriptor<com.ecommerce.contracts.catalog.v1.CreateCategoryRequest, com.ecommerce.contracts.catalog.v1.CreateCategoryResponse> getCreateCategoryMethod;
+    if ((getCreateCategoryMethod = CatalogServiceGrpc.getCreateCategoryMethod) == null) {
+      synchronized (CatalogServiceGrpc.class) {
+        if ((getCreateCategoryMethod = CatalogServiceGrpc.getCreateCategoryMethod) == null) {
+          CatalogServiceGrpc.getCreateCategoryMethod = getCreateCategoryMethod =
+              io.grpc.MethodDescriptor.<com.ecommerce.contracts.catalog.v1.CreateCategoryRequest, com.ecommerce.contracts.catalog.v1.CreateCategoryResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "CreateCategory"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.ecommerce.contracts.catalog.v1.CreateCategoryRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.ecommerce.contracts.catalog.v1.CreateCategoryResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new CatalogServiceMethodDescriptorSupplier("CreateCategory"))
+              .build();
+        }
+      }
+    }
+    return getCreateCategoryMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<com.ecommerce.contracts.catalog.v1.UpdateCategoryRequest,
+      com.ecommerce.contracts.catalog.v1.UpdateCategoryResponse> getUpdateCategoryMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "UpdateCategory",
+      requestType = com.ecommerce.contracts.catalog.v1.UpdateCategoryRequest.class,
+      responseType = com.ecommerce.contracts.catalog.v1.UpdateCategoryResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<com.ecommerce.contracts.catalog.v1.UpdateCategoryRequest,
+      com.ecommerce.contracts.catalog.v1.UpdateCategoryResponse> getUpdateCategoryMethod() {
+    io.grpc.MethodDescriptor<com.ecommerce.contracts.catalog.v1.UpdateCategoryRequest, com.ecommerce.contracts.catalog.v1.UpdateCategoryResponse> getUpdateCategoryMethod;
+    if ((getUpdateCategoryMethod = CatalogServiceGrpc.getUpdateCategoryMethod) == null) {
+      synchronized (CatalogServiceGrpc.class) {
+        if ((getUpdateCategoryMethod = CatalogServiceGrpc.getUpdateCategoryMethod) == null) {
+          CatalogServiceGrpc.getUpdateCategoryMethod = getUpdateCategoryMethod =
+              io.grpc.MethodDescriptor.<com.ecommerce.contracts.catalog.v1.UpdateCategoryRequest, com.ecommerce.contracts.catalog.v1.UpdateCategoryResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "UpdateCategory"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.ecommerce.contracts.catalog.v1.UpdateCategoryRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.ecommerce.contracts.catalog.v1.UpdateCategoryResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new CatalogServiceMethodDescriptorSupplier("UpdateCategory"))
+              .build();
+        }
+      }
+    }
+    return getUpdateCategoryMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<com.ecommerce.contracts.catalog.v1.DeleteCategoryRequest,
+      com.ecommerce.contracts.catalog.v1.DeleteCategoryResponse> getDeleteCategoryMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "DeleteCategory",
+      requestType = com.ecommerce.contracts.catalog.v1.DeleteCategoryRequest.class,
+      responseType = com.ecommerce.contracts.catalog.v1.DeleteCategoryResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<com.ecommerce.contracts.catalog.v1.DeleteCategoryRequest,
+      com.ecommerce.contracts.catalog.v1.DeleteCategoryResponse> getDeleteCategoryMethod() {
+    io.grpc.MethodDescriptor<com.ecommerce.contracts.catalog.v1.DeleteCategoryRequest, com.ecommerce.contracts.catalog.v1.DeleteCategoryResponse> getDeleteCategoryMethod;
+    if ((getDeleteCategoryMethod = CatalogServiceGrpc.getDeleteCategoryMethod) == null) {
+      synchronized (CatalogServiceGrpc.class) {
+        if ((getDeleteCategoryMethod = CatalogServiceGrpc.getDeleteCategoryMethod) == null) {
+          CatalogServiceGrpc.getDeleteCategoryMethod = getDeleteCategoryMethod =
+              io.grpc.MethodDescriptor.<com.ecommerce.contracts.catalog.v1.DeleteCategoryRequest, com.ecommerce.contracts.catalog.v1.DeleteCategoryResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "DeleteCategory"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.ecommerce.contracts.catalog.v1.DeleteCategoryRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.ecommerce.contracts.catalog.v1.DeleteCategoryResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new CatalogServiceMethodDescriptorSupplier("DeleteCategory"))
+              .build();
+        }
+      }
+    }
+    return getDeleteCategoryMethod;
+  }
+
   /**
    * Creates a new async stub that supports all call types for the service
    */
@@ -746,6 +901,41 @@ public final class CatalogServiceGrpc {
         io.grpc.stub.StreamObserver<com.ecommerce.contracts.catalog.v1.ReplyProductReviewResponse> responseObserver) {
       io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getReplyProductReviewMethod(), responseObserver);
     }
+
+    /**
+     */
+    default void listStorefrontCategories(com.ecommerce.contracts.catalog.v1.ListStorefrontCategoriesRequest request,
+        io.grpc.stub.StreamObserver<com.ecommerce.contracts.catalog.v1.ListStorefrontCategoriesResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getListStorefrontCategoriesMethod(), responseObserver);
+    }
+
+    /**
+     */
+    default void listAdminCategories(com.ecommerce.contracts.catalog.v1.ListAdminCategoriesRequest request,
+        io.grpc.stub.StreamObserver<com.ecommerce.contracts.catalog.v1.ListAdminCategoriesResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getListAdminCategoriesMethod(), responseObserver);
+    }
+
+    /**
+     */
+    default void createCategory(com.ecommerce.contracts.catalog.v1.CreateCategoryRequest request,
+        io.grpc.stub.StreamObserver<com.ecommerce.contracts.catalog.v1.CreateCategoryResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getCreateCategoryMethod(), responseObserver);
+    }
+
+    /**
+     */
+    default void updateCategory(com.ecommerce.contracts.catalog.v1.UpdateCategoryRequest request,
+        io.grpc.stub.StreamObserver<com.ecommerce.contracts.catalog.v1.UpdateCategoryResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getUpdateCategoryMethod(), responseObserver);
+    }
+
+    /**
+     */
+    default void deleteCategory(com.ecommerce.contracts.catalog.v1.DeleteCategoryRequest request,
+        io.grpc.stub.StreamObserver<com.ecommerce.contracts.catalog.v1.DeleteCategoryResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getDeleteCategoryMethod(), responseObserver);
+    }
   }
 
   /**
@@ -918,6 +1108,46 @@ public final class CatalogServiceGrpc {
       io.grpc.stub.ClientCalls.asyncUnaryCall(
           getChannel().newCall(getReplyProductReviewMethod(), getCallOptions()), request, responseObserver);
     }
+
+    /**
+     */
+    public void listStorefrontCategories(com.ecommerce.contracts.catalog.v1.ListStorefrontCategoriesRequest request,
+        io.grpc.stub.StreamObserver<com.ecommerce.contracts.catalog.v1.ListStorefrontCategoriesResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getListStorefrontCategoriesMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     */
+    public void listAdminCategories(com.ecommerce.contracts.catalog.v1.ListAdminCategoriesRequest request,
+        io.grpc.stub.StreamObserver<com.ecommerce.contracts.catalog.v1.ListAdminCategoriesResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getListAdminCategoriesMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     */
+    public void createCategory(com.ecommerce.contracts.catalog.v1.CreateCategoryRequest request,
+        io.grpc.stub.StreamObserver<com.ecommerce.contracts.catalog.v1.CreateCategoryResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getCreateCategoryMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     */
+    public void updateCategory(com.ecommerce.contracts.catalog.v1.UpdateCategoryRequest request,
+        io.grpc.stub.StreamObserver<com.ecommerce.contracts.catalog.v1.UpdateCategoryResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getUpdateCategoryMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     */
+    public void deleteCategory(com.ecommerce.contracts.catalog.v1.DeleteCategoryRequest request,
+        io.grpc.stub.StreamObserver<com.ecommerce.contracts.catalog.v1.DeleteCategoryResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getDeleteCategoryMethod(), getCallOptions()), request, responseObserver);
+    }
   }
 
   /**
@@ -1060,6 +1290,41 @@ public final class CatalogServiceGrpc {
     public com.ecommerce.contracts.catalog.v1.ReplyProductReviewResponse replyProductReview(com.ecommerce.contracts.catalog.v1.ReplyProductReviewRequest request) {
       return io.grpc.stub.ClientCalls.blockingUnaryCall(
           getChannel(), getReplyProductReviewMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public com.ecommerce.contracts.catalog.v1.ListStorefrontCategoriesResponse listStorefrontCategories(com.ecommerce.contracts.catalog.v1.ListStorefrontCategoriesRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getListStorefrontCategoriesMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public com.ecommerce.contracts.catalog.v1.ListAdminCategoriesResponse listAdminCategories(com.ecommerce.contracts.catalog.v1.ListAdminCategoriesRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getListAdminCategoriesMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public com.ecommerce.contracts.catalog.v1.CreateCategoryResponse createCategory(com.ecommerce.contracts.catalog.v1.CreateCategoryRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getCreateCategoryMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public com.ecommerce.contracts.catalog.v1.UpdateCategoryResponse updateCategory(com.ecommerce.contracts.catalog.v1.UpdateCategoryRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getUpdateCategoryMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public com.ecommerce.contracts.catalog.v1.DeleteCategoryResponse deleteCategory(com.ecommerce.contracts.catalog.v1.DeleteCategoryRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getDeleteCategoryMethod(), getCallOptions(), request);
     }
   }
 
@@ -1222,6 +1487,46 @@ public final class CatalogServiceGrpc {
       return io.grpc.stub.ClientCalls.futureUnaryCall(
           getChannel().newCall(getReplyProductReviewMethod(), getCallOptions()), request);
     }
+
+    /**
+     */
+    public com.google.common.util.concurrent.ListenableFuture<com.ecommerce.contracts.catalog.v1.ListStorefrontCategoriesResponse> listStorefrontCategories(
+        com.ecommerce.contracts.catalog.v1.ListStorefrontCategoriesRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getListStorefrontCategoriesMethod(), getCallOptions()), request);
+    }
+
+    /**
+     */
+    public com.google.common.util.concurrent.ListenableFuture<com.ecommerce.contracts.catalog.v1.ListAdminCategoriesResponse> listAdminCategories(
+        com.ecommerce.contracts.catalog.v1.ListAdminCategoriesRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getListAdminCategoriesMethod(), getCallOptions()), request);
+    }
+
+    /**
+     */
+    public com.google.common.util.concurrent.ListenableFuture<com.ecommerce.contracts.catalog.v1.CreateCategoryResponse> createCategory(
+        com.ecommerce.contracts.catalog.v1.CreateCategoryRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getCreateCategoryMethod(), getCallOptions()), request);
+    }
+
+    /**
+     */
+    public com.google.common.util.concurrent.ListenableFuture<com.ecommerce.contracts.catalog.v1.UpdateCategoryResponse> updateCategory(
+        com.ecommerce.contracts.catalog.v1.UpdateCategoryRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getUpdateCategoryMethod(), getCallOptions()), request);
+    }
+
+    /**
+     */
+    public com.google.common.util.concurrent.ListenableFuture<com.ecommerce.contracts.catalog.v1.DeleteCategoryResponse> deleteCategory(
+        com.ecommerce.contracts.catalog.v1.DeleteCategoryRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getDeleteCategoryMethod(), getCallOptions()), request);
+    }
   }
 
   private static final int METHODID_GET_PRODUCT = 0;
@@ -1242,6 +1547,11 @@ public final class CatalogServiceGrpc {
   private static final int METHODID_LIST_ADMIN_REVIEWS = 15;
   private static final int METHODID_SET_REVIEW_VISIBILITY = 16;
   private static final int METHODID_REPLY_PRODUCT_REVIEW = 17;
+  private static final int METHODID_LIST_STOREFRONT_CATEGORIES = 18;
+  private static final int METHODID_LIST_ADMIN_CATEGORIES = 19;
+  private static final int METHODID_CREATE_CATEGORY = 20;
+  private static final int METHODID_UPDATE_CATEGORY = 21;
+  private static final int METHODID_DELETE_CATEGORY = 22;
 
   private static final class MethodHandlers<Req, Resp> implements
       io.grpc.stub.ServerCalls.UnaryMethod<Req, Resp>,
@@ -1331,6 +1641,26 @@ public final class CatalogServiceGrpc {
         case METHODID_REPLY_PRODUCT_REVIEW:
           serviceImpl.replyProductReview((com.ecommerce.contracts.catalog.v1.ReplyProductReviewRequest) request,
               (io.grpc.stub.StreamObserver<com.ecommerce.contracts.catalog.v1.ReplyProductReviewResponse>) responseObserver);
+          break;
+        case METHODID_LIST_STOREFRONT_CATEGORIES:
+          serviceImpl.listStorefrontCategories((com.ecommerce.contracts.catalog.v1.ListStorefrontCategoriesRequest) request,
+              (io.grpc.stub.StreamObserver<com.ecommerce.contracts.catalog.v1.ListStorefrontCategoriesResponse>) responseObserver);
+          break;
+        case METHODID_LIST_ADMIN_CATEGORIES:
+          serviceImpl.listAdminCategories((com.ecommerce.contracts.catalog.v1.ListAdminCategoriesRequest) request,
+              (io.grpc.stub.StreamObserver<com.ecommerce.contracts.catalog.v1.ListAdminCategoriesResponse>) responseObserver);
+          break;
+        case METHODID_CREATE_CATEGORY:
+          serviceImpl.createCategory((com.ecommerce.contracts.catalog.v1.CreateCategoryRequest) request,
+              (io.grpc.stub.StreamObserver<com.ecommerce.contracts.catalog.v1.CreateCategoryResponse>) responseObserver);
+          break;
+        case METHODID_UPDATE_CATEGORY:
+          serviceImpl.updateCategory((com.ecommerce.contracts.catalog.v1.UpdateCategoryRequest) request,
+              (io.grpc.stub.StreamObserver<com.ecommerce.contracts.catalog.v1.UpdateCategoryResponse>) responseObserver);
+          break;
+        case METHODID_DELETE_CATEGORY:
+          serviceImpl.deleteCategory((com.ecommerce.contracts.catalog.v1.DeleteCategoryRequest) request,
+              (io.grpc.stub.StreamObserver<com.ecommerce.contracts.catalog.v1.DeleteCategoryResponse>) responseObserver);
           break;
         default:
           throw new AssertionError();
@@ -1476,6 +1806,41 @@ public final class CatalogServiceGrpc {
               com.ecommerce.contracts.catalog.v1.ReplyProductReviewRequest,
               com.ecommerce.contracts.catalog.v1.ReplyProductReviewResponse>(
                 service, METHODID_REPLY_PRODUCT_REVIEW)))
+        .addMethod(
+          getListStorefrontCategoriesMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              com.ecommerce.contracts.catalog.v1.ListStorefrontCategoriesRequest,
+              com.ecommerce.contracts.catalog.v1.ListStorefrontCategoriesResponse>(
+                service, METHODID_LIST_STOREFRONT_CATEGORIES)))
+        .addMethod(
+          getListAdminCategoriesMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              com.ecommerce.contracts.catalog.v1.ListAdminCategoriesRequest,
+              com.ecommerce.contracts.catalog.v1.ListAdminCategoriesResponse>(
+                service, METHODID_LIST_ADMIN_CATEGORIES)))
+        .addMethod(
+          getCreateCategoryMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              com.ecommerce.contracts.catalog.v1.CreateCategoryRequest,
+              com.ecommerce.contracts.catalog.v1.CreateCategoryResponse>(
+                service, METHODID_CREATE_CATEGORY)))
+        .addMethod(
+          getUpdateCategoryMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              com.ecommerce.contracts.catalog.v1.UpdateCategoryRequest,
+              com.ecommerce.contracts.catalog.v1.UpdateCategoryResponse>(
+                service, METHODID_UPDATE_CATEGORY)))
+        .addMethod(
+          getDeleteCategoryMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              com.ecommerce.contracts.catalog.v1.DeleteCategoryRequest,
+              com.ecommerce.contracts.catalog.v1.DeleteCategoryResponse>(
+                service, METHODID_DELETE_CATEGORY)))
         .build();
   }
 
@@ -1542,6 +1907,11 @@ public final class CatalogServiceGrpc {
               .addMethod(getListAdminReviewsMethod())
               .addMethod(getSetReviewVisibilityMethod())
               .addMethod(getReplyProductReviewMethod())
+              .addMethod(getListStorefrontCategoriesMethod())
+              .addMethod(getListAdminCategoriesMethod())
+              .addMethod(getCreateCategoryMethod())
+              .addMethod(getUpdateCategoryMethod())
+              .addMethod(getDeleteCategoryMethod())
               .build();
         }
       }

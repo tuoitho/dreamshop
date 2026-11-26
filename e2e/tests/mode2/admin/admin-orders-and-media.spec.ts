@@ -122,6 +122,12 @@ function buildAdminRoutes(
     },
     {
       method: "GET",
+      path: "/api/v1/admin/categories",
+      auth: "bearer",
+      handle: () => ({ snapshot: "admin_categories_list_200" }),
+    },
+    {
+      method: "GET",
       path: "/api/v1/admin/inventory",
       auth: "bearer",
       handle: () => ({ snapshot: "admin_inventory_list_200" }),

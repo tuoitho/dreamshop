@@ -8,7 +8,7 @@
       "responseBody": {
         "code": "UNAUTHORIZED",
         "message": "Authentication is required.",
-        "traceId": "55ad273fcd9b43d9"
+        "traceId": "c6f86a5462a88905"
       }
     },
     "cart_get_200": {
@@ -332,6 +332,50 @@
           }
         },
         "message": "Review updated."
+      }
+    },
+    "storefront_categories_200": {
+      "service": "bff-service",
+      "endpoint": "GET /api/v1/storefront/categories",
+      "status": 200,
+      "responseBody": {
+        "data": {
+          "items": [
+            {
+              "activeProductCount": 2,
+              "description": "Smartphone chính hãng",
+              "emoji": "📱",
+              "id": "dien-thoai",
+              "name": "Điện thoại",
+              "sortOrder": 10
+            },
+            {
+              "activeProductCount": 2,
+              "description": "Laptop văn phòng \u0026 gaming",
+              "emoji": "💻",
+              "id": "laptop",
+              "name": "Laptop",
+              "sortOrder": 20
+            },
+            {
+              "activeProductCount": 2,
+              "description": "Tai nghe không dây, chụp tai",
+              "emoji": "🎧",
+              "id": "tai-nghe",
+              "name": "Tai nghe",
+              "sortOrder": 30
+            },
+            {
+              "activeProductCount": 2,
+              "description": "Đồng hồ thông minh \u0026 cơ",
+              "emoji": "⌚",
+              "id": "dong-ho",
+              "name": "Đồng hồ",
+              "sortOrder": 40
+            }
+          ]
+        },
+        "message": "Categories retrieved."
       }
     },
     "storefront_product_detail_200": {

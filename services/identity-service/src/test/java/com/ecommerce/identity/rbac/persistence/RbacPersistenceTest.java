@@ -153,10 +153,30 @@ class RbacPersistenceTest extends PostgresIntegrationTestSupport {
     }
 
     @Test
+    void grantsCategoryPermissionsToAdminAndSuperAdminButNotCustomer() {
+        List<String> categoryPermissions = List.of(
+                "category.view", "category.create", "category.update", "category.delete");
+
+        repository.assignRole(USER_ID, "CUSTOMER", Instant.now());
+        assertThat(repository.findAllowedPermissions(USER_ID, categoryPermissions)).isEmpty();
+
+        jdbcTemplate.update("delete from auth_assignments where user_id = ?", USER_ID);
+        repository.assignRole(USER_ID, "ADMIN", Instant.now());
+        assertThat(repository.findAllowedPermissions(USER_ID, categoryPermissions))
+                .containsExactlyInAnyOrderElementsOf(categoryPermissions);
+
+        jdbcTemplate.update("delete from auth_assignments where user_id = ?", USER_ID);
+        repository.assignRole(USER_ID, "SUPER_ADMIN", Instant.now());
+        assertThat(repository.findAllowedPermissions(USER_ID, categoryPermissions))
+                .containsExactlyInAnyOrderElementsOf(categoryPermissions);
+    }
+
+    @Test
     void findsAllEffectivePermissionsForActiveRolesAndReturnsEmptyWhenDisabled() {
         repository.assignRole(USER_ID, "ADMIN", Instant.now());
         assertThat(repository.findAllEffectivePermissions(USER_ID))
                 .contains("product.view", "product.create", "product.update", "product.delete",
+                        "category.view", "category.create", "category.update", "category.delete",
                         "inventory.view", "inventory.update", "user.view", "rbac.view")
                 .doesNotContain("favorite.manage");
 

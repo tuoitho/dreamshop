@@ -71,6 +71,11 @@ function buildStorefrontRoutes(page: Page): ContractRoute[] {
     },
     {
       method: "GET",
+      path: "/api/v1/storefront/categories",
+      handle: () => ({ snapshot: "storefront_categories_200" }),
+    },
+    {
+      method: "GET",
       path: "/api/v1/cart",
       auth: "bearer",
       unauthenticatedSnapshot: "bff_unauthenticated_401",
@@ -122,6 +127,8 @@ test.describe("Mode 2 (Shape-Locked Mock): Storefront Auth & Catalog", () => {
     await homePage.expectLoaded()
     await homePage.expectProductVisible("Điện thoại Nova X")
     await homePage.expectProductVisible("Laptop AeroBook Pro 14")
+    await expect(page.getByRole("link", { name: "Điện thoại", exact: true }).first()).toBeVisible()
+    await expect(page.getByRole("link", { name: "Đồng hồ", exact: true }).first()).toBeVisible()
 
     await assertNoTokenInWebStorage(page)
 

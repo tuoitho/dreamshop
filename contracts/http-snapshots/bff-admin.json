@@ -1,6 +1,123 @@
 {
   "domain": "bff-admin",
   "snapshots": {
+    "admin_categories_list_200": {
+      "service": "bff-service",
+      "endpoint": "GET /api/v1/admin/categories",
+      "status": 200,
+      "responseBody": {
+        "data": {
+          "activeCount": 1,
+          "hiddenCount": 1,
+          "items": [
+            {
+              "activeProductCount": 2,
+              "createdAt": "2026-11-26T05:00:00Z",
+              "description": "Smartphone chính hãng",
+              "emoji": "📱",
+              "id": "dien-thoai",
+              "isActive": true,
+              "name": "Điện thoại",
+              "sortOrder": 10,
+              "totalProductCount": 2,
+              "updatedAt": "2026-11-26T05:00:00Z"
+            },
+            {
+              "activeProductCount": 0,
+              "createdAt": "2026-11-26T05:10:00Z",
+              "description": "Cáp sạc, củ sạc nhanh",
+              "emoji": "🔌",
+              "id": "phu-kien",
+              "isActive": false,
+              "name": "Phụ kiện",
+              "sortOrder": 90,
+              "totalProductCount": 0,
+              "updatedAt": "2026-11-26T05:10:00Z"
+            }
+          ]
+        },
+        "message": "Admin categories retrieved."
+      }
+    },
+    "admin_category_create_201": {
+      "service": "bff-service",
+      "endpoint": "POST /api/v1/admin/categories",
+      "status": 201,
+      "requestBody": {
+        "description": "Loa Bluetooth, soundbar",
+        "emoji": "🔊",
+        "id": "thiet-bi-am-thanh",
+        "isActive": true,
+        "name": "Thiết bị âm thanh",
+        "sortOrder": 25
+      },
+      "responseBody": {
+        "data": {
+          "activeProductCount": 0,
+          "createdAt": "2026-11-27T04:00:00Z",
+          "description": "Loa Bluetooth, soundbar",
+          "emoji": "🔊",
+          "id": "thiet-bi-am-thanh",
+          "isActive": true,
+          "name": "Thiết bị âm thanh",
+          "sortOrder": 25,
+          "totalProductCount": 0,
+          "updatedAt": "2026-11-27T04:00:00Z"
+        },
+        "message": "Category created."
+      }
+    },
+    "admin_category_delete_200": {
+      "service": "bff-service",
+      "endpoint": "DELETE /api/v1/admin/categories/{id}",
+      "status": 200,
+      "responseBody": {
+        "data": {
+          "id": "phu-kien"
+        },
+        "message": "Category deleted."
+      }
+    },
+    "admin_category_delete_in_use_409": {
+      "service": "bff-service",
+      "endpoint": "DELETE /api/v1/admin/categories/{id}",
+      "status": 409,
+      "responseBody": {
+        "code": "CATEGORY_IN_USE",
+        "errors": {
+          "productCount": "2"
+        },
+        "message": "Cannot delete a category while products are still assigned to it.",
+        "traceId": "a7fec3f93849b8c1"
+      }
+    },
+    "admin_category_update_200": {
+      "service": "bff-service",
+      "endpoint": "PUT /api/v1/admin/categories/{id}",
+      "status": 200,
+      "requestBody": {
+        "description": "Điện thoại flagship",
+        "emoji": "📱",
+        "isActive": true,
+        "name": "Smartphone Chính Hãng",
+        "sortOrder": 10
+      },
+      "responseBody": {
+        "data": {
+          "activeProductCount": 2,
+          "createdAt": "2026-11-26T05:00:00Z",
+          "description": "Điện thoại flagship",
+          "emoji": "📱",
+          "id": "dien-thoai",
+          "isActive": true,
+          "name": "Smartphone Chính Hãng",
+          "sortOrder": 10,
+          "totalProductCount": 2,
+          "updatedAt": "2026-11-27T04:05:00Z"
+        },
+        "message": "Category updated."
+      }
+    },
     "admin_inventory_list_200": {
       "service": "bff-service",
       "endpoint": "GET /api/v1/admin/inventory",

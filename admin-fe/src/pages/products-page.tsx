@@ -31,11 +31,10 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { useAuth } from "@/hooks/use-auth"
-import { listAdminProducts, toggleAdminProductDeleted } from "@/lib/api"
+import { listAdminCategories, listAdminProducts, toggleAdminProductDeleted } from "@/lib/api"
 import { resolveErrorMessage } from "@/lib/error-messages"
-import { CATEGORY_PRESETS } from "@/lib/categories"
 import { formatCurrencyVnd, formatNumber } from "@/lib/format"
-import type { AdminProductSummary, AdminProductsPage } from "@/lib/types"
+import type { AdminCategory, AdminProductSummary, AdminProductsPage } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { ProductDetailSheet } from "./product-detail-sheet"
 import { ProductDrawer } from "./product-drawer"
@@ -63,19 +62,44 @@ export function ProductsPage() {
   const [detailSheetOpen, setDetailSheetOpen] = useState(false)
   const [viewingProductId, setViewingProductId] = useState<string | null>(null)
   const [mutatingId, setMutatingId] = useState<string | null>(null)
+  const [adminCategories, setAdminCategories] = useState<AdminCategory[]>([])
 
-  const filterCategories = useMemo(() => {
-    const map = new Map<string, string>()
-    for (const preset of CATEGORY_PRESETS) {
-      map.set(preset.id, preset.name)
+  useEffect(() => {
+    const controller = new AbortController()
+    void listAdminCategories({}, controller.signal)
+      .then((res) => {
+        if (!controller.signal.aborted) {
+          setAdminCategories(res.items)
+        }
+      })
+      .catch(() => {
+        // Fall back to category metrics returned by listAdminProducts.
+      })
+    return () => controller.abort()
+  }, [])
+
+  const resolvedCategories = useMemo<AdminCategory[]>(() => {
+    if (adminCategories.length > 0) {
+      return adminCategories
     }
-    for (const cat of data?.categories ?? []) {
-      if (!map.has(cat.categoryId)) {
-        map.set(cat.categoryId, cat.categoryName || cat.categoryId)
-      }
-    }
-    return Array.from(map.entries()).map(([id, name]) => ({ id, name }))
-  }, [data?.categories])
+    return (data?.categories ?? []).map((cat, idx) => ({
+      id: cat.categoryId,
+      name: cat.categoryName || cat.categoryId,
+      emoji: "📦",
+      description: "",
+      sortOrder: (idx + 1) * 10,
+      isActive: true,
+      activeProductCount: cat.activeProductCount,
+      totalProductCount: cat.activeProductCount,
+      createdAt: "",
+      updatedAt: "",
+    }))
+  }, [adminCategories, data?.categories])
+
+  const filterCategories = useMemo(
+    () => resolvedCategories.map((cat) => ({ id: cat.id, name: cat.name })),
+    [resolvedCategories]
+  )
 
   const loadProducts = useCallback(
     async (signal?: AbortSignal) => {
@@ -546,7 +570,7 @@ export function ProductsPage() {
         onOpenChange={setDrawerOpen}
         productId={editingProductId}
         canUpdateInventory={canUpdateInventory}
-        categories={data?.categories}
+        categories={resolvedCategories}
         onSaved={() => void loadProducts()}
       />
     </div>

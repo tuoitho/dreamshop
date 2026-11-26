@@ -19,6 +19,10 @@ public final class RbacPermissions {
     public static final String PRODUCT_CREATE = "product.create";
     public static final String PRODUCT_UPDATE = "product.update";
     public static final String PRODUCT_DELETE = "product.delete";
+    public static final String CATEGORY_VIEW = "category.view";
+    public static final String CATEGORY_CREATE = "category.create";
+    public static final String CATEGORY_UPDATE = "category.update";
+    public static final String CATEGORY_DELETE = "category.delete";
     public static final String INVENTORY_VIEW = "inventory.view";
     public static final String INVENTORY_UPDATE = "inventory.update";
 

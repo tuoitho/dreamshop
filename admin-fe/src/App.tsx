@@ -4,6 +4,7 @@ import { Toaster } from "sonner"
 import { AdminShell } from "@/components/layout/admin-shell"
 import { AuthProvider } from "@/context/auth-provider"
 import { useAuth } from "@/hooks/use-auth"
+import { CategoriesPage } from "@/pages/categories-page"
 import { InventoryPage } from "@/pages/inventory-page"
 import { LoginPage } from "@/pages/login-page"
 import { OrdersPage } from "@/pages/orders-page"
@@ -51,6 +52,14 @@ export function App() {
                 element={
                   <PermissionGate permission="product.view">
                     <ProductsPage />
+                  </PermissionGate>
+                }
+              />
+              <Route
+                path="categories"
+                element={
+                  <PermissionGate permission="category.view">
+                    <CategoriesPage />
                   </PermissionGate>
                 }
               />

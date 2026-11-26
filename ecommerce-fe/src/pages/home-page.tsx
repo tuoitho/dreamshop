@@ -9,8 +9,8 @@ import {
   Sparkles,
   Truck,
 } from "lucide-react"
-import { categories } from "@/data/products"
 import { AuthContext } from "@/context/auth-context"
+import { useCategories } from "@/hooks/use-categories"
 import { searchProducts, toErrorInfo } from "@/lib/api"
 import type { ProductSummary } from "@/lib/types"
 import { ProductCard } from "@/components/product-card"
@@ -41,6 +41,7 @@ function SectionOrnament() {
 export default function HomePage() {
   const auth = useContext(AuthContext)
   const isAuthenticated = auth?.isAuthenticated ?? false
+  const { categories } = useCategories()
 
   const [activeCategory, setActiveCategory] = useState<string>("all")
   const [items, setItems] = useState<ProductSummary[]>([])

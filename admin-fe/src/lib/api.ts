@@ -2,6 +2,9 @@ import axios, { AxiosError, type InternalAxiosRequestConfig } from "axios"
 import { toast } from "sonner"
 import type {
   AccountStatus,
+  AdminCategoriesPage,
+  AdminCategory,
+  AdminCategoryMutationPayload,
   AdminInventoryPage,
   AdminOrderPage,
   AdminOrderView,
@@ -15,6 +18,7 @@ import type {
   ApiError,
   ApiResponse,
   CurrentUser,
+  ListAdminCategoriesParams,
   ListAdminInventoryParams,
   ListAdminOrdersParams,
   ListAdminProductsParams,
@@ -291,6 +295,60 @@ export async function presignProductMediaUpload(
     const { data } = await http.post<ApiResponse<MediaPresignData>>(
       "/admin/products/media/presign",
       payload
+    )
+    return data.data
+  } catch (error) {
+    throw toClientError(error)
+  }
+}
+
+// --- Admin Categories ---
+
+export async function listAdminCategories(
+  params: ListAdminCategoriesParams = {},
+  signal?: AbortSignal
+): Promise<AdminCategoriesPage> {
+  try {
+    const { data } = await http.get<ApiResponse<AdminCategoriesPage>>("/admin/categories", {
+      params,
+      signal,
+    })
+    return data.data
+  } catch (error) {
+    throw toClientError(error)
+  }
+}
+
+export async function createAdminCategory(
+  payload: AdminCategoryMutationPayload
+): Promise<AdminCategory> {
+  try {
+    const { data } = await http.post<ApiResponse<AdminCategory>>("/admin/categories", payload)
+    return data.data
+  } catch (error) {
+    throw toClientError(error)
+  }
+}
+
+export async function updateAdminCategory(
+  id: string,
+  payload: Omit<AdminCategoryMutationPayload, "id">
+): Promise<AdminCategory> {
+  try {
+    const { data } = await http.put<ApiResponse<AdminCategory>>(
+      `/admin/categories/${encodeURIComponent(id)}`,
+      payload
+    )
+    return data.data
+  } catch (error) {
+    throw toClientError(error)
+  }
+}
+
+export async function deleteAdminCategory(id: string): Promise<{ id: string }> {
+  try {
+    const { data } = await http.delete<ApiResponse<{ id: string }>>(
+      `/admin/categories/${encodeURIComponent(id)}`
     )
     return data.data
   } catch (error) {

@@ -530,6 +530,8 @@ func (h *AdminProductsHandler) writeAdminCatalogError(w http.ResponseWriter, r *
 		writeError(w, r, http.StatusServiceUnavailable, "MEDIA_STORAGE_UNAVAILABLE", "Media storage service is unavailable.", nil)
 	case errors.Is(err, catalog.ErrProductNotFound):
 		writeError(w, r, http.StatusNotFound, "PRODUCT_NOT_FOUND", "Product not found.", nil)
+	case errors.Is(err, catalog.ErrCategoryNotFound):
+		writeError(w, r, http.StatusBadRequest, "CATEGORY_NOT_FOUND", "Selected category does not exist.", map[string]string{"categoryId": "Category does not exist."})
 	case errors.Is(err, catalog.ErrProductExists):
 		writeError(w, r, http.StatusConflict, "PRODUCT_ID_EXISTS", "A product with this ID already exists.", nil)
 	case errors.Is(err, catalog.ErrSkuConflict):

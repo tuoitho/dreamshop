@@ -133,7 +133,41 @@ describe("ProductsPage & ProductDrawer", () => {
     vi.restoreAllMocks()
   })
 
+  function mockAdminCategories() {
+    return vi.spyOn(api, "listAdminCategories").mockResolvedValue({
+      items: [
+        {
+          id: "dien-thoai",
+          name: "Điện thoại",
+          emoji: "📱",
+          description: "Smartphone chính hãng",
+          sortOrder: 10,
+          isActive: true,
+          activeProductCount: 2,
+          totalProductCount: 2,
+          createdAt: "2026-10-20T00:00:00Z",
+          updatedAt: "2026-10-20T00:00:00Z",
+        },
+        {
+          id: "laptop",
+          name: "Laptop",
+          emoji: "💻",
+          description: "Laptop văn phòng",
+          sortOrder: 20,
+          isActive: true,
+          activeProductCount: 1,
+          totalProductCount: 1,
+          createdAt: "2026-10-20T00:00:00Z",
+          updatedAt: "2026-10-20T00:00:00Z",
+        },
+      ],
+      activeCount: 2,
+      hiddenCount: 0,
+    })
+  }
+
   it("renders TanStack Table rows with range price prefix and filters by status tab and search query", async () => {
+    mockAdminCategories()
     const listSpy = vi.spyOn(api, "listAdminProducts").mockResolvedValue(samplePage)
 
     render(
@@ -184,6 +218,7 @@ describe("ProductsPage & ProductDrawer", () => {
   })
 
   it("uploads image & video via MinIO presigned PUT, omits root price, and writes SKU initial stock", async () => {
+    mockAdminCategories()
     vi.spyOn(api, "listAdminProducts").mockResolvedValue(samplePage)
     const uploadSpy = vi
       .spyOn(mediaUpload, "uploadProductMediaFile")
@@ -284,9 +319,11 @@ describe("ProductsPage & ProductDrawer", () => {
     const submittedPayload = createSpy.mock.calls[0]![0]
     expect(submittedPayload).not.toHaveProperty("price")
     expect(submittedPayload).not.toHaveProperty("originalPrice")
+    expect(submittedPayload).not.toHaveProperty("categoryName")
     expect(submittedPayload).toMatchObject({
       name: "Bàn phím cơ Keychron Q1",
       brand: "Keychron",
+      categoryId: "dien-thoai",
       images: ["http://localhost:9000/product-media/images/new-1.webp"],
       videos: ["http://localhost:9000/product-media/videos/demo.mp4"],
       variants: [{ label: "Tiêu chuẩn", price: 4290000 }],
@@ -297,6 +334,7 @@ describe("ProductsPage & ProductDrawer", () => {
   })
 
   it("rejects zero variant price and originalPrice below price before calling createAdminProduct", async () => {
+    mockAdminCategories()
     vi.spyOn(api, "listAdminProducts").mockResolvedValue(samplePage)
     const createSpy = vi.spyOn(api, "createAdminProduct")
 
@@ -329,6 +367,7 @@ describe("ProductsPage & ProductDrawer", () => {
   })
 
   it("creates multi-variant product with per-variant pricing and representative range summary without color pickers", async () => {
+    mockAdminCategories()
     vi.spyOn(api, "listAdminProducts").mockResolvedValue(samplePage)
     const createSpy = vi.spyOn(api, "createAdminProduct").mockResolvedValue({
       ...sampleDetail,
@@ -406,6 +445,7 @@ describe("ProductsPage & ProductDrawer", () => {
   })
 
   it("retries only failed SKU stock writes when multi-SKU initial stock partially fails", async () => {
+    mockAdminCategories()
     vi.spyOn(api, "listAdminProducts").mockResolvedValue(samplePage)
     const createSpy = vi.spyOn(api, "createAdminProduct").mockResolvedValue({
       ...sampleDetail,
@@ -478,6 +518,7 @@ describe("ProductsPage & ProductDrawer", () => {
   })
 
   it("preserves existing skuId on edit, disables deleting reserved variants, and toggles soft-delete", async () => {
+    mockAdminCategories()
     vi.spyOn(api, "listAdminProducts").mockResolvedValue(samplePage)
     vi.spyOn(api, "getAdminProduct").mockResolvedValue(sampleDetail)
     const updateSpy = vi.spyOn(api, "updateAdminProduct").mockResolvedValue(sampleDetail)
@@ -543,6 +584,7 @@ describe("ProductsPage & ProductDrawer", () => {
   })
 
   it("opens admin product detail sheet with SKU pricing & stock table and interactive media lightbox", async () => {
+    mockAdminCategories()
     vi.spyOn(api, "listAdminProducts").mockResolvedValue(samplePage)
     vi.spyOn(api, "getAdminProduct").mockResolvedValue(sampleDetail)
 
