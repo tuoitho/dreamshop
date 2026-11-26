@@ -1,7 +1,7 @@
 # Category Management & Full-Stack Frontend Synchronization Design
 
 Date: 2026-11-27
-Status: Approved (Approach B — Autonomous Execution Authorized)
+Status: Approved (Approach B)
 Mode Lock: **Mode 2: Shape-Locked Mock E2E** (`contracts/http-snapshots/*.json` + `make verify SERVICE=e2e`)
 
 ## 1. Intent & Why
@@ -23,7 +23,7 @@ This design promotes **Category** into a first-class normalized entity owned by 
 | **B. Flat 1-level categories + dedicated `category.*` RBAC *(Selected)*** | Same normalized `categories` model and full-stack sync as A, plus dedicated `category.view`, `category.create`, `category.update`, `category.delete` permissions in `identity-service`. | Clean separation of RBAC responsibilities aligned with `product.*`, `inventory.*`, `order.admin.*`, `review.admin.*`; requires provider-first rollout (`identity-service` before `catalog-service`). |
 | **C. Hierarchical parent–child categories** | Self-referencing `parent_id`, recursive filtering, mega-menu tree UI. | High UX and query complexity unnecessary for current single-level storefront layout. |
 
-**Decision:** Selected **Approach B** per user confirmation. Backward-compatibility shims for legacy `products.category_name` input are intentionally omitted; DB schema is normalized directly.
+**Decision:** Approach B provides clean RBAC separation for category administration alongside `product.*`, `inventory.*`, `order.admin.*`, and `review.admin.*`, while normalizing `catalog_db` directly without legacy `products.category_name` shims.
 
 ## 3. Recorded Decisions & Domain Rules
 

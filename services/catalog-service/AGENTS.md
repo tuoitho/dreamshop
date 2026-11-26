@@ -27,6 +27,7 @@ Catalog implementation code or read its persistence/cache directly.
 - Do not infer stock availability from catalog data; Inventory owns that fact.
 - Do not embed order workflow or role hierarchy storage in catalog logic;
   evaluate `product.view`, `product.create`, `product.update`, `product.delete`,
+  `category.view`, `category.create`, `category.update`, `category.delete`,
   and `inventory.view` (for `ListInventoryCatalogItems`) authorization via
   Identity's private gRPC boundary (`127.0.0.1:50054`, default `500ms` timeout)
   before reading admin projections or mutating catalog/media state.
@@ -48,7 +49,7 @@ semantics.
 - `internal/authorization/`: private gRPC client to Identity authorization.
 - `internal/media/`: S3 SigV4 MinIO presigner/object remover and background orphan sweeper (`ADR-012`).
 - `internal/domain/`: catalog search, filtering, per-variant SKU pricing & representative price derivation, media validation, and product rules.
-- `internal/store/`: PostgreSQL migrations (`products`, `product_variants` keyed on `sku_id`, `product_images`, `product_videos`, `product_media_assets`), seed data, and repository adapter.
+- `internal/store/`: PostgreSQL migrations (`categories`, `products`, `product_variants` keyed on `sku_id`, `product_images`, `product_videos`, `product_media_assets`, `product_reviews`, `review_eligibilities`), seed data, and repository adapter.
 - `internal/grpc/`: `CatalogServiceServer` gRPC handler implementation.
 - `internal/http/`: health and HTTP transport concerns.
 

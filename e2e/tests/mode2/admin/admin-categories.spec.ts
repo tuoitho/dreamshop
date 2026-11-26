@@ -58,7 +58,6 @@ test.describe("Mode 2 (Shape-Locked Mock): Admin Category Management", () => {
       "category.create",
       "category.update",
       "category.delete",
-      "product.view",
     ]
 
     const baseList = structuredClone(

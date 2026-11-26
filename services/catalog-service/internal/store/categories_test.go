@@ -70,6 +70,32 @@ func TestCategoryLifecycleAndProductSync(t *testing.T) {
 	if err != nil || searchRes.TotalItems != 2 {
 		t.Fatalf("Search by renamed category: err=%v total=%d", err, searchRes.TotalItems)
 	}
+	invItems, err := repo.ListInventoryItems(ctx, domain.InventoryCatalogFilter{CategoryID: "dien-thoai"})
+	if err != nil || len(invItems) != 2 || invItems[0].CategoryName != "Smartphone Chính Hãng" {
+		t.Fatalf("ListInventoryItems after rename: err=%v len=%d first=%+v", err, len(invItems), invItems)
+	}
+
+	// Unknown category_id on Create/Update violates FK and maps to ErrCategoryNotFound.
+	if _, err := repo.Create(ctx, &domain.Product{
+		ID:         "bad-cat-prod",
+		Name:       "Bad Category Product",
+		Brand:      "Brand",
+		CategoryID: "khong-ton-tai",
+		PriceMinor: 100000,
+		Variants:   []domain.ProductVariant{{SkuID: "bad-cat-prod-v1", Label: "Default", PriceMinor: 100000}},
+	}, 0); !errors.Is(err, domain.ErrCategoryNotFound) {
+		t.Fatalf("Create with unknown category_id expected ErrCategoryNotFound, got %v", err)
+	}
+	if _, err := repo.Update(ctx, &domain.Product{
+		ID:         "dt-1",
+		Name:       p.Name,
+		Brand:      p.Brand,
+		CategoryID: "khong-ton-tai",
+		PriceMinor: p.PriceMinor,
+		Variants:   p.Variants,
+	}, 0); !errors.Is(err, domain.ErrCategoryNotFound) {
+		t.Fatalf("Update with unknown category_id expected ErrCategoryNotFound, got %v", err)
+	}
 
 	// 4. Hide dien-thoai -> excluded from ListStorefrontCategories AND storefront Search,
 	// while GetByID and ListAdmin still see its products.
@@ -100,6 +126,9 @@ func TestCategoryLifecycleAndProductSync(t *testing.T) {
 	adminRes, err := repo.ListAdmin(ctx, domain.AdminSearchFilter{CategoryID: "dien-thoai"})
 	if err != nil || adminRes.TotalItems != 2 {
 		t.Fatalf("ListAdmin should still return products in hidden category, got err=%v total=%d", err, adminRes.TotalItems)
+	}
+	if adminRes.Items[0].CategoryName != "Smartphone Chính Hãng" {
+		t.Fatalf("ListAdmin item CategoryName = %q, want Smartphone Chính Hãng", adminRes.Items[0].CategoryName)
 	}
 
 	// 5. Delete category in use -> ErrCategoryInUse with count=2.

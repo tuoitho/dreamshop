@@ -204,3 +204,32 @@ func TestAdminCategoriesCRUDAndErrors(t *testing.T) {
 		t.Fatalf("delete ok expected 200, got %d: %s", delOkRec.Code, delOkRec.Body.String())
 	}
 }
+
+func TestAdminProductMutationMapsCategoryNotFoundTo400(t *testing.T) {
+	client := &fakeCatalogClient{
+		createProductFn: func(_ context.Context, _ *catalogv1.CreateProductRequest) (*catalogv1.GetProductResponse, error) {
+			return nil, catalog.ErrCategoryNotFound
+		},
+	}
+	mux := http.NewServeMux()
+	NewAdminProductsHandler(client).Register(mux)
+
+	payload := `{"name":"Test Phone","brand":"Nova","categoryId":"missing-cat","variants":[{"label":"Standard","price":1000000}]}`
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/admin/products", strings.NewReader(payload))
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("X-User-Id", "admin-1")
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400, got %d: %s", rec.Code, rec.Body.String())
+	}
+	body := decodeBody(t, rec)
+	if body["code"] != "CATEGORY_NOT_FOUND" {
+		t.Fatalf("expected code CATEGORY_NOT_FOUND, got %v", body["code"])
+	}
+	errsMap := body["errors"].(map[string]any)
+	if errsMap["categoryId"] == "" {
+		t.Fatalf("expected errors.categoryId to be populated, got %#v", errsMap)
+	}
+}
