@@ -26,14 +26,6 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
 import {
@@ -515,18 +507,18 @@ export function CategoriesPage() {
         </CardContent>
       </Card>
 
-      <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
-        <SheetContent className="sm:max-w-[520px]">
-          <SheetHeader>
-            <SheetTitle>
+      <Dialog open={drawerOpen} onOpenChange={setDrawerOpen}>
+        <DialogContent className="flex max-h-[90vh] w-[calc(100vw-2rem)] max-w-xl flex-col gap-0 overflow-hidden p-0">
+          <DialogHeader className="border-b border-border px-6 py-4 pr-12">
+            <DialogTitle>
               {editingCategory ? "Chỉnh sửa danh mục" : "Thêm danh mục mới"}
-            </SheetTitle>
-            <SheetDescription>
+            </DialogTitle>
+            <DialogDescription>
               {editingCategory
                 ? `Cập nhật tên, mô tả, thứ tự và trạng thái hiển thị cho mã ${editingCategory.id}. Thay đổi tên sẽ đồng bộ ngay sang mọi sản phẩm thuộc danh mục này.`
                 : "Tạo danh mục sản phẩm mới để hiển thị trên trang chủ, thanh điều hướng và bộ lọc Storefront."}
-            </SheetDescription>
-          </SheetHeader>
+            </DialogDescription>
+          </DialogHeader>
 
           <form
             onSubmit={handleSubmit(onSubmit)}
@@ -662,7 +654,7 @@ export function CategoriesPage() {
               </div>
             </div>
 
-            <SheetFooter className="border-t border-border px-6 py-4">
+            <DialogFooter className="border-t border-border bg-muted/20 px-6 py-4">
               <Button
                 type="button"
                 variant="outline"
@@ -675,10 +667,10 @@ export function CategoriesPage() {
                 {isSubmitting && <Loader2 className="size-4 animate-spin" />}
                 Lưu danh mục
               </Button>
-            </SheetFooter>
+            </DialogFooter>
           </form>
-        </SheetContent>
-      </Sheet>
+        </DialogContent>
+      </Dialog>
 
       <Dialog
         open={Boolean(deletingTarget)}

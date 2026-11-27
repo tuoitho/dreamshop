@@ -20,13 +20,13 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet"
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import {
@@ -537,16 +537,16 @@ export function ProductDrawer({
 
   return (
     <>
-      <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent className="sm:max-w-[680px]">
-          <SheetHeader>
-            <SheetTitle>{isEdit ? "Chỉnh sửa sản phẩm" : "Thêm sản phẩm mới"}</SheetTitle>
-            <SheetDescription>
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="flex max-h-[90vh] w-[calc(100vw-2rem)] max-w-4xl flex-col gap-0 overflow-hidden p-0">
+          <DialogHeader className="border-b border-border px-6 py-4 pr-12">
+            <DialogTitle>{isEdit ? "Chỉnh sửa sản phẩm" : "Thêm sản phẩm mới"}</DialogTitle>
+            <DialogDescription>
               {isEdit
                 ? `Cập nhật thông tin thương mại, bảng giá SKU và tài nguyên media cho mã ${productId}.`
                 : "Khởi tạo sản phẩm mới cùng bảng phân loại SKU, giá bán riêng và tài nguyên S3/MinIO."}
-            </SheetDescription>
-          </SheetHeader>
+            </DialogDescription>
+          </DialogHeader>
 
           {pendingStockRetry ? (
             <div className="flex flex-1 flex-col justify-between p-6">
@@ -1009,18 +1009,18 @@ export function ProductDrawer({
                 </div>
               </div>
 
-              <SheetFooter>
+              <DialogFooter className="border-t border-border bg-muted/20 px-6 py-4">
                 <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                   Hủy
                 </Button>
                 <Button type="submit" disabled={isSubmitting || uploadingCount > 0}>
                   {isSubmitting ? "Đang lưu…" : "Lưu sản phẩm"}
                 </Button>
-              </SheetFooter>
+              </DialogFooter>
             </form>
           )}
-        </SheetContent>
-      </Sheet>
+        </DialogContent>
+      </Dialog>
 
       <MediaLightboxDialog
         items={mediaList}

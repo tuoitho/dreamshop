@@ -127,8 +127,10 @@ test.describe("Mode 2 (Shape-Locked Mock): Storefront Auth & Catalog", () => {
     await homePage.expectLoaded()
     await homePage.expectProductVisible("Điện thoại Nova X")
     await homePage.expectProductVisible("Laptop AeroBook Pro 14")
-    await expect(page.getByRole("link", { name: "Điện thoại", exact: true }).first()).toBeVisible()
-    await expect(page.getByRole("link", { name: "Đồng hồ", exact: true }).first()).toBeVisible()
+    await page.getByTestId("header-categories-trigger").click()
+    await expect(page.getByRole("menuitem", { name: /Điện thoại/ })).toBeVisible()
+    await expect(page.getByRole("menuitem", { name: /Đồng hồ/ })).toBeVisible()
+    await page.keyboard.press("Escape")
 
     await assertNoTokenInWebStorage(page)
 

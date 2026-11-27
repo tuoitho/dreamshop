@@ -1,7 +1,20 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react"
 import { Link, useLocation, useNavigate } from "react-router-dom"
 import { DropdownMenu } from "radix-ui"
-import { Heart, LogOut, Menu, Package, Search, ShoppingCart, User, UserPlus, X } from "lucide-react"
+import {
+  ArrowRight,
+  ChevronDown,
+  Heart,
+  LayoutGrid,
+  LogOut,
+  Menu,
+  Package,
+  Search,
+  ShoppingCart,
+  User,
+  UserPlus,
+  X,
+} from "lucide-react"
 import { useCart } from "@/hooks/use-cart"
 import { useCategories } from "@/hooks/use-categories"
 import { useFavorites } from "@/hooks/use-favorites"
@@ -11,7 +24,12 @@ import { Input } from "@/components/ui/input"
 import { BrandLogo } from "@/components/layout/brand-logo"
 import { cn } from "@/lib/utils"
 
-const MAX_HEADER_CATEGORIES = 4
+const TOP_NAV_LINKS = [
+  { label: "Trang chủ", to: "/" },
+  { label: "Hàng mới về", to: "/tim-kiem?sap-xep=moi-nhat" },
+  { label: "Bán chạy", to: "/tim-kiem?sap-xep=pho-bien" },
+  { label: "Khuyến mãi", to: "/tim-kiem?giam-gia=1" },
+] as const
 
 function isNavLinkActive(linkTo: string, pathname: string, search: string): boolean {
   if (linkTo === "/") {
@@ -27,8 +45,15 @@ function isNavLinkActive(linkTo: string, pathname: string, search: string): bool
   if (targetCategory) {
     return currentParams.get("danh-muc") === targetCategory
   }
+  if (currentParams.get("danh-muc")) {
+    return false
+  }
   if (targetParams.get("giam-gia") === "1") {
-    return currentParams.get("giam-gia") === "1" && !currentParams.get("danh-muc")
+    return currentParams.get("giam-gia") === "1"
+  }
+  const targetSort = targetParams.get("sap-xep")
+  if (targetSort) {
+    return currentParams.get("sap-xep") === targetSort && currentParams.get("giam-gia") !== "1"
   }
   return false
 }
@@ -40,16 +65,16 @@ export function SiteHeader() {
   const { isAuthenticated, user, logout } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  const navLinks = useMemo(
-    () => [
-      { label: "Trang chủ", to: "/" },
-      ...categories.slice(0, MAX_HEADER_CATEGORIES).map((category) => ({
-        label: category.name,
-        to: `/tim-kiem?danh-muc=${encodeURIComponent(category.id)}`,
-      })),
-      { label: "Khuyến mãi", to: "/tim-kiem?giam-gia=1" },
-    ],
-    [categories]
+  const activeCategoryId = useMemo(
+    () =>
+      location.pathname === "/tim-kiem"
+        ? new URLSearchParams(location.search).get("danh-muc") ?? ""
+        : "",
+    [location.pathname, location.search]
+  )
+  const activeCategory = useMemo(
+    () => categories.find((cat) => cat.id === activeCategoryId) ?? null,
+    [categories, activeCategoryId]
   )
   const urlQuery =
     location.pathname === "/tim-kiem"
@@ -236,9 +261,105 @@ export function SiteHeader() {
         </nav>
       </div>
 
-      <nav className="hidden border-t border-border/60 bg-background/90 lg:block">
-        <div className="mx-auto flex max-w-7xl items-center gap-2 px-4">
-          {navLinks.map((link) => {
+      <nav aria-label="Điều hướng chính" className="hidden border-t border-border/60 bg-background/90 lg:block">
+        <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-1.5">
+          <DropdownMenu.Root>
+            <DropdownMenu.Trigger asChild>
+              <button
+                type="button"
+                data-testid="header-categories-trigger"
+                aria-current={activeCategoryId ? "page" : undefined}
+                className={cn(
+                  "inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+                  activeCategoryId
+                    ? "border-primary/40 bg-primary/10 font-semibold text-primary"
+                    : "border-border/80 bg-card text-foreground hover:border-primary/40 hover:text-primary"
+                )}
+              >
+                <LayoutGrid className="size-4" />
+                <span>{activeCategory ? `Danh mục: ${activeCategory.name}` : "Danh mục"}</span>
+                <ChevronDown className="size-3.5 text-muted-foreground" />
+              </button>
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Portal>
+              <DropdownMenu.Content
+                align="start"
+                sideOffset={8}
+                className="z-50 w-[560px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-border bg-popover p-2 text-popover-foreground shadow-xl"
+              >
+                <div className="px-3 pt-1.5 pb-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                  Danh mục sản phẩm
+                </div>
+                {categories.length > 0 ? (
+                  <div className="grid max-h-[60vh] grid-cols-2 gap-1 overflow-y-auto">
+                    {categories.map((category) => {
+                      const isSelected = activeCategoryId === category.id
+                      return (
+                        <DropdownMenu.Item
+                          key={category.id}
+                          asChild
+                          className={cn(
+                            "flex cursor-pointer select-none items-start gap-3 rounded-xl px-3 py-2.5 outline-none transition-colors focus:bg-muted data-[highlighted]:bg-muted",
+                            isSelected && "bg-primary/10 text-primary"
+                          )}
+                        >
+                          <Link
+                            to={`/tim-kiem?danh-muc=${encodeURIComponent(category.id)}`}
+                            aria-current={isSelected ? "page" : undefined}
+                          >
+                            <span
+                              aria-hidden="true"
+                              className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-surface-warm text-base"
+                            >
+                              {category.emoji || "📦"}
+                            </span>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center justify-between gap-2">
+                                <span
+                                  className={cn(
+                                    "truncate text-sm font-medium",
+                                    isSelected ? "font-semibold text-primary" : "text-foreground"
+                                  )}
+                                >
+                                  {category.name}
+                                </span>
+                                <span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
+                                  {category.activeProductCount}
+                                </span>
+                              </div>
+                              {category.description && (
+                                <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
+                                  {category.description}
+                                </p>
+                              )}
+                            </div>
+                          </Link>
+                        </DropdownMenu.Item>
+                      )
+                    })}
+                  </div>
+                ) : (
+                  <div className="px-3 py-6 text-center text-xs text-muted-foreground">
+                    Chưa có danh mục nào.
+                  </div>
+                )}
+                <DropdownMenu.Separator className="my-2 h-px bg-border" />
+                <DropdownMenu.Item
+                  asChild
+                  className="flex cursor-pointer select-none items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold text-primary outline-none transition-colors hover:bg-primary/5 focus:bg-primary/10 data-[highlighted]:bg-primary/10"
+                >
+                  <Link to="/tim-kiem">
+                    <span>Xem tất cả sản phẩm</span>
+                    <ArrowRight className="size-3.5" />
+                  </Link>
+                </DropdownMenu.Item>
+              </DropdownMenu.Content>
+            </DropdownMenu.Portal>
+          </DropdownMenu.Root>
+
+          <span aria-hidden="true" className="mx-1 h-4 w-px bg-border/80" />
+
+          {TOP_NAV_LINKS.map((link) => {
             const active = isNavLinkActive(link.to, location.pathname, location.search)
             return (
               <Link
@@ -246,7 +367,7 @@ export function SiteHeader() {
                 to={link.to}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative px-3 py-2.5 text-sm font-medium transition-colors hover:text-primary",
+                  "relative px-3 py-2 text-sm font-medium transition-colors hover:text-primary",
                   active
                     ? "font-semibold text-primary after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary"
                     : "text-muted-foreground"
@@ -262,7 +383,7 @@ export function SiteHeader() {
       {menuOpen && (
         <div ref={menuRef} className="border-t bg-background lg:hidden">
           <div className="flex items-center justify-between px-4 py-2">
-            <span className="text-sm font-semibold">Danh mục</span>
+            <span className="text-sm font-semibold">Khám phá</span>
             <Button
               variant="ghost"
               size="icon"
@@ -273,7 +394,7 @@ export function SiteHeader() {
             </Button>
           </div>
           <div className="grid gap-1 px-2 pb-2">
-            {navLinks.map((link) => {
+            {TOP_NAV_LINKS.map((link) => {
               const active = isNavLinkActive(link.to, location.pathname, location.search)
               return (
                 <Link
@@ -282,7 +403,7 @@ export function SiteHeader() {
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "rounded-lg px-3 py-2 text-sm font-medium hover:bg-muted hover:text-foreground",
-                    active ? "bg-primary/10 text-primary font-semibold" : "text-muted-foreground"
+                    active ? "bg-primary/10 font-semibold text-primary" : "text-muted-foreground"
                   )}
                   onClick={() => setMenuOpen(false)}
                 >
@@ -291,6 +412,33 @@ export function SiteHeader() {
               )
             })}
           </div>
+          {categories.length > 0 && (
+            <div className="border-t px-2 py-2.5">
+              <div className="px-3 pb-1.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                Danh mục
+              </div>
+              <div className="grid grid-cols-2 gap-1">
+                {categories.map((category) => {
+                  const active = activeCategoryId === category.id
+                  return (
+                    <Link
+                      key={category.id}
+                      to={`/tim-kiem?danh-muc=${encodeURIComponent(category.id)}`}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium hover:bg-muted hover:text-foreground",
+                        active ? "bg-primary/10 font-semibold text-primary" : "text-muted-foreground"
+                      )}
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      <span aria-hidden="true">{category.emoji || "📦"}</span>
+                      <span className="truncate">{category.name}</span>
+                    </Link>
+                  )
+                })}
+              </div>
+            </div>
+          )}
           <div className="grid gap-1 border-t px-2 py-3">
             {isAuthenticated ? (
               <>

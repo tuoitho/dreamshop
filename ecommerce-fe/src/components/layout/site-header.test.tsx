@@ -222,23 +222,31 @@ describe("SiteHeader", () => {
     const menuButton = screen.getByRole("button", { name: "Mở menu" })
     await userEvent.click(menuButton)
 
-    expect(screen.getByText("Danh mục")).toBeInTheDocument()
+    expect(screen.getByText("Khám phá")).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Đăng nhập tài khoản" })).toHaveAttribute("href", "/login")
     expect(screen.getByRole("link", { name: "Tạo tài khoản mới" })).toHaveAttribute("href", "/register")
 
     await userEvent.click(menuButton)
-    expect(screen.queryByText("Danh mục")).not.toBeInTheDocument()
+    expect(screen.queryByText("Khám phá")).not.toBeInTheDocument()
   })
 
-  it("syncs search input with URL ?q= and marks active category link with aria-current", () => {
+  it("syncs search input with URL ?q= and opens categories dropdown showing active category with aria-current", async () => {
     renderHeader(
       { isAuthenticated: false, user: null },
       ["/tim-kiem?danh-muc=dien-thoai&q=iPhone%2015"],
     )
 
     expect(screen.getByRole("searchbox", { name: "Tìm kiếm sản phẩm" })).toHaveValue("iPhone 15")
-    expect(screen.getByRole("link", { name: "Điện thoại" })).toHaveAttribute("aria-current", "page")
-    expect(screen.getByRole("link", { name: "Laptop" })).not.toHaveAttribute("aria-current")
+    const trigger = screen.getByTestId("header-categories-trigger")
+    expect(trigger).toHaveAttribute("aria-current", "page")
+    expect(trigger).toHaveTextContent("Danh mục: Điện thoại")
+
+    await userEvent.click(trigger)
+    const phoneItem = await screen.findByRole("menuitem", { name: /Điện thoại/ })
+    const laptopItem = screen.getByRole("menuitem", { name: /Laptop/ })
+    expect(phoneItem).toHaveAttribute("aria-current", "page")
+    expect(laptopItem).not.toHaveAttribute("aria-current")
+    expect(screen.getByRole("menuitem", { name: /Xem tất cả sản phẩm/ })).toHaveAttribute("href", "/tim-kiem")
   })
 
   it("renders favorites icon badge and menu links for customers and hides them when forbidden", async () => {

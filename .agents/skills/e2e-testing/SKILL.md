@@ -131,12 +131,28 @@ Bám đúng `docs/steering/api-contracts.md` và root `AGENTS.md`:
 
 ## 7. Visual Evidence, Report & Xử lý Lỗi
 
-1. **Desktop-only (`1440x900`):** Chỉ chạy Playwright và chụp ảnh ở viewport desktop `1440x900` trừ khi người dùng yêu cầu rõ viewport mobile. Lưu ảnh đánh số vào `reports/<feature>/imgs/` (`01-<step>-desktop.png`, `02-...png`).
-2. **Báo cáo (`reports/<feature>/report.md`):** Ghi đủ:
-   - Execution Mode (`Mode 2: Shape-Locked Mock E2E` hoặc `Mode 1: Live E2E via Kong`),
+1. **Viewport & Khung chụp (`1440x900`, ưu tiên `fullPage: true`):**
+   - Chạy Playwright và chụp ảnh ở viewport desktop **`1440x900`** (không chụp mobile trừ khi người dùng yêu cầu rõ).
+   - Dùng **`fullPage: true`** cho mọi trang dài (danh sách, chi tiết sản phẩm/đơn hàng, trang có bảng/review/section phía dưới) để ảnh ghi lại đủ nội dung cuộn thay vì bị cắt ở chiều cao 900px.
+   - Chỉ dùng `fullPage: false` khi chụp **modal, dialog hoặc drawer cố định theo viewport** (tránh làm lệch overlay/backdrop).
+
+2. **Chụp chi tiết theo từng mốc thao tác (không chỉ chụp 1 ảnh chốt cuối luồng):**
+   - Lưu ảnh đánh số tuần tự vào `e2e/reports/<feature>/imgs/` theo quy ước `01-<step-slug>-desktop.png`, `02-<step-slug>-desktop.png`, ...
+   - Chụp đủ các mốc trạng thái UI quan trọng mà kịch bản E2E thực sự đi qua để người review có thể kiểm tra toàn bộ hành trình mà không cần tự mở trình duyệt thao tác lại:
+     - **Trạng thái ban đầu / điều kiện biên:** danh sách ban đầu, empty state, màn hình bị chặn bởi RBAC/auth gate hoặc redirect đăng nhập.
+     - **Điều hướng / lọc / xem chi tiết:** kết quả sau filter/search/tab hoặc panel chi tiết trước khi tác động.
+     - **Tương tác form / modal / drawer:** form tạo/sửa đang mở (đã điền dữ liệu hoặc sau khi upload preview ảnh qua MinIO presigned `PUT`), dialog xác nhận xóa/ẩn/hoàn tiền.
+     - **Nhánh lỗi & validation:** lỗi form (`400`), sai thông tin đăng nhập (`401`), thiếu quyền (`403`), xung đột nghiệp vụ (`409`) kèm alert/toast hiển thị trên UI.
+     - **Kết quả sau từng mutation & sau `page.reload()`:** trạng thái UI đã cập nhật sau tạo/sửa/xóa/chuyển trạng thái và sau khi reload (chứng minh khôi phục phiên bằng `HttpOnly` cookie + state bền vững).
+   - Tránh chụp lặp nhiều ảnh giống hệt nhau khi UI không đổi.
+
+3. **Báo cáo (`e2e/reports/<feature>/report.md` — bắt buộc với mọi feature có E2E):**
+   - Execution Mode (`Mode 2: Shape-Locked Mock E2E` hoặc `Mode 1: Live E2E via Kong`) và App Surface (`ecommerce-fe` / `admin-fe`, desktop `1440x900`),
    - Commands đã chạy (kèm `--repeat-each=3` nếu có) & exit code thực tế,
    - Bảng **Contract Shape Verification Matrix** (Endpoint, Owning Service: `bff-service` | `identity-service`, Snapshot File & Key, Auth Boundary, Request/Response Assertions),
-   - Link ảnh tương đối (`./imgs/*.png`) và ghi rõ giới hạn phạm vi chứng minh của mode đã chạy.
-3. **Phân loại khi test fail:**
+   - Mục **Scenario Walkthrough & Visual Evidence** nhúng đầy đủ mọi ảnh (`./imgs/<NN>-<step>-desktop.png`) theo đúng thứ tự thao tác, mỗi ảnh kèm 1–2 dòng mô tả thao tác và điều kiện đã xác minh,
+   - Ghi rõ giới hạn phạm vi chứng minh của mode đã chạy.
+
+4. **Phân loại khi test fail:**
    - Lỗi implementation / wiring trong spec → debug theo `debugging-services`, sửa tại owning surface, chạy lại `make verify SERVICE=<surface>` và E2E.
    - Lỗi do contract sai/breaking → dừng ngay và chuyển sang `contract-change`.

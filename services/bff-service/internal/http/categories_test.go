@@ -228,8 +228,11 @@ func TestAdminProductMutationMapsCategoryNotFoundTo400(t *testing.T) {
 	if body["code"] != "CATEGORY_NOT_FOUND" {
 		t.Fatalf("expected code CATEGORY_NOT_FOUND, got %v", body["code"])
 	}
-	errsMap := body["errors"].(map[string]any)
-	if errsMap["categoryId"] == "" {
-		t.Fatalf("expected errors.categoryId to be populated, got %#v", errsMap)
+	errsMap, ok := body["errors"].(map[string]any)
+	if !ok {
+		t.Fatalf("expected errors object, got %#v", body["errors"])
+	}
+	if msg, ok := errsMap["categoryId"].(string); !ok || msg == "" {
+		t.Fatalf("expected non-empty string errors.categoryId, got %#v", errsMap)
 	}
 }
