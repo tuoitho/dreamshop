@@ -60,7 +60,8 @@ test.describe("Mode 2 (Shape-Locked Mock): Admin Review Moderation", () => {
     )
 
     const state = {
-      reply: String(baseList.data.items[0].adminReply ?? ""),
+      reply: "",
+      repliedAt: "",
       hidden: false,
       hiddenReason: "",
     }
@@ -90,11 +91,15 @@ test.describe("Mode 2 (Shape-Locked Mock): Admin Review Moderation", () => {
         auth: "bearer",
         handle: () => {
           const body = structuredClone(baseList)
-          body.data.items[0].adminReply = state.reply
+          if (state.reply) {
+            body.data.items[0].adminReply = state.reply
+            body.data.items[0].adminRepliedAt = state.repliedAt
+            body.data.unrepliedCount = 0
+          }
           body.data.items[0].hidden = state.hidden
           if (state.hidden) {
             body.data.items[0].hiddenReason = state.hiddenReason
-            body.data.visibleCount = 0
+            body.data.visibleCount = 1
             body.data.hiddenCount = 2
           }
           return { snapshot: "admin_reviews_list_200", body }
@@ -108,6 +113,7 @@ test.describe("Mode 2 (Shape-Locked Mock): Admin Review Moderation", () => {
         handle: ({ body }) => {
           const payload = (body ?? {}) as { reply?: string }
           state.reply = payload.reply ?? ""
+          state.repliedAt = "2026-11-26T06:30:00Z"
           const resp = structuredClone(
             snapshots.snapshots.admin_review_reply_200.responseBody as {
               data: Record<string, unknown>
@@ -115,6 +121,7 @@ test.describe("Mode 2 (Shape-Locked Mock): Admin Review Moderation", () => {
             }
           )
           resp.data.adminReply = state.reply
+          resp.data.adminRepliedAt = state.repliedAt
           return { snapshot: "admin_review_reply_200", body: resp }
         },
       },
@@ -155,9 +162,15 @@ test.describe("Mode 2 (Shape-Locked Mock): Admin Review Moderation", () => {
     await page.goto("/reviews")
     await expect(page.getByTestId("admin-review-row-rev-101")).toBeVisible()
 
-    // Reply on rev-101
+    // Already-replied review rev-103 is locked (no reply / edit reply button)
+    const row103 = page.getByTestId("admin-review-row-rev-103")
+    await expect(row103.getByText("Đã phản hồi")).toBeVisible()
+    await expect(row103.getByRole("button", { name: /Phản hồi/i })).toHaveCount(0)
+
+    // Reply once on unreplied rev-101 -> button disappears and becomes "Đã phản hồi"
     const row101 = page.getByTestId("admin-review-row-rev-101")
-    await row101.getByRole("button", { name: "Sửa phản hồi" }).click()
+    await page.getByTestId("reply-review-rev-101").click()
+    await expect(page.getByRole("button", { name: "Lưu phản hồi" })).toBeDisabled()
     const replyBox = page.getByLabel(/Nội dung phản hồi/)
     await replyBox.fill("DreamShop cảm ơn đánh giá chi tiết của bạn!")
     const replyResp = page.waitForResponse(
@@ -166,6 +179,8 @@ test.describe("Mode 2 (Shape-Locked Mock): Admin Review Moderation", () => {
     await page.getByRole("button", { name: "Lưu phản hồi" }).click()
     await replyResp
     await expect(row101.getByText("DreamShop cảm ơn đánh giá chi tiết của bạn!")).toBeVisible()
+    await expect(row101.getByText("Đã phản hồi")).toBeVisible()
+    await expect(page.getByTestId("reply-review-rev-101")).toHaveCount(0)
 
     // Hide rev-101 with reason
     await row101.getByRole("button", { name: "Ẩn", exact: true }).click()
@@ -182,10 +197,11 @@ test.describe("Mode 2 (Shape-Locked Mock): Admin Review Moderation", () => {
     await expect(
       page.getByTestId("admin-review-row-rev-101").getByText("DreamShop cảm ơn đánh giá chi tiết của bạn!")
     ).toBeVisible()
+    await expect(page.getByTestId("reply-review-rev-101")).toHaveCount(0)
 
     await page.screenshot({
       path: path.join(IMGS_DIR, "01-admin-reviews-moderation-desktop.png"),
-      fullPage: false,
+      fullPage: true,
     })
   })
 })

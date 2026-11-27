@@ -211,6 +211,60 @@ func TestAdminReviewRPCsRequirePermissions(t *testing.T) {
 	if err != nil || replyResp.GetReview().GetAdminReply() != "Cam on ban" {
 		t.Fatalf("unexpected ReplyProductReview result: resp=%+v err=%v", replyResp, err)
 	}
+
+	// Blank reply rejected before repository call
+	if _, err := srvAdmin.ReplyProductReview(context.Background(), &catalogv1.ReplyProductReviewRequest{UserId: "a-1", ReviewId: "rev-1", Reply: "   "}); status.Code(err) != codes.InvalidArgument {
+		t.Fatalf("expected InvalidArgument for blank admin reply, got %v", err)
+	}
+
+	// Already replied maps to FailedPrecondition + REVIEW_ALREADY_REPLIED
+	rr.replyErr = domain.ErrReviewAlreadyReplied
+	if _, err := srvAdmin.ReplyProductReview(context.Background(), &catalogv1.ReplyProductReviewRequest{UserId: "a-1", ReviewId: "rev-1", Reply: "Lan 2"}); status.Code(err) != codes.FailedPrecondition || extractReason(t, err) != reasonReviewAlreadyReplied {
+		t.Fatalf("expected REVIEW_ALREADY_REPLIED, got %v", err)
+	}
+}
+
+func TestUpdateProductReviewEditLimitAndProtoField(t *testing.T) {
+	rr := &fakeReviewRepo{
+		updateReview: &domain.ProductReview{
+			ID:        "rev-1",
+			ProductID: "dt-1",
+			UserID:    "u-1",
+			Rating:    4,
+			Comment:   "Edited once",
+			EditCount: 1,
+		},
+		updateSum: &domain.ReviewRatingSummary{
+			AverageRating: 4,
+			TotalReviews:  1,
+			Breakdown:     domain.EmptyRatingBreakdown(),
+		},
+	}
+	srv := NewServer(nil, &stubPermAuth{allowed: map[string]bool{reviewCreatePermission: true}}, WithReviewRepository(rr))
+
+	resp, err := srv.UpdateProductReview(context.Background(), &catalogv1.UpdateProductReviewRequest{
+		UserId:   "u-1",
+		ReviewId: "rev-1",
+		Rating:   4,
+		Comment:  "Edited once",
+	})
+	if err != nil {
+		t.Fatalf("unexpected update error: %v", err)
+	}
+	if resp.GetReview().GetEditCount() != 1 {
+		t.Fatalf("expected EditCount=1 in proto response, got %d", resp.GetReview().GetEditCount())
+	}
+
+	rr.updateErr = domain.ErrReviewEditLimitReached
+	_, err = srv.UpdateProductReview(context.Background(), &catalogv1.UpdateProductReviewRequest{
+		UserId:   "u-1",
+		ReviewId: "rev-1",
+		Rating:   3,
+		Comment:  "Second edit",
+	})
+	if status.Code(err) != codes.FailedPrecondition || extractReason(t, err) != reasonReviewEditLimitReached {
+		t.Fatalf("expected REVIEW_EDIT_LIMIT_REACHED, got %v", err)
+	}
 }
 
 type stubMediaRepo struct {

@@ -7,7 +7,6 @@ import {
   Loader2,
   MessageSquareReply,
   Star,
-  Trash2,
   X,
 } from "lucide-react"
 import { toast } from "sonner"
@@ -18,7 +17,6 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { useAuth } from "@/hooks/use-auth"
 import {
   createProductReview,
-  deleteProductReview,
   getReviewEligibility,
   listProductReviews,
   updateProductReview,
@@ -76,7 +74,7 @@ function StarRow({
           className={cn(
             cls,
             i < Math.round(rating)
-              ? "fill-amber-400 text-amber-400"
+              ? "fill-gold text-gold"
               : "text-muted-foreground/30"
           )}
         />
@@ -117,7 +115,6 @@ export function ProductReviewsSection({
   const [formImages, setFormImages] = useState<string[]>([])
   const [uploading, setUploading] = useState(false)
   const [submitting, setSubmitting] = useState(false)
-  const [deletingId, setDeletingId] = useState<string | null>(null)
   const [previewImage, setPreviewImage] = useState<string | null>(null)
 
   const fileInputRef = useRef<HTMLInputElement | null>(null)
@@ -217,6 +214,7 @@ export function ProductReviewsSection({
   }
 
   function openEditComposer(review: ProductReview) {
+    if ((review.editCount ?? 0) >= 1) return
     setEditingReview(review)
     setFormRating(review.rating)
     setFormComment(review.comment)
@@ -308,27 +306,6 @@ export function ProductReviewsSection({
     }
   }
 
-  async function handleDelete(reviewId: string) {
-    if (deletingId) return
-    setDeletingId(reviewId)
-    try {
-      const res = await deleteProductReview(reviewId)
-      if (res?.summary) {
-        setSummary(res.summary)
-        onSummaryChange?.(res.summary)
-      }
-      if (editingReview?.id === reviewId) {
-        setComposerOpen(false)
-        setEditingReview(null)
-      }
-      await Promise.all([loadReviews(), loadEligibility()])
-    } catch {
-      // Error toast handled by interceptor
-    } finally {
-      setDeletingId(null)
-    }
-  }
-
   return (
     <section
       id="reviews"
@@ -337,7 +314,7 @@ export function ProductReviewsSection({
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold">Đánh giá từ khách hàng</h2>
+          <h2 className="font-serif text-xl font-bold">Đánh giá từ khách hàng</h2>
           <p className="mt-0.5 text-xs text-muted-foreground">
             Chỉ khách hàng đã nhận hàng thành công mới có thể gửi đánh giá xác thực.
           </p>
@@ -392,7 +369,7 @@ export function ProductReviewsSection({
                 <span className="w-10 shrink-0 text-left">{star} sao</span>
                 <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
                   <div
-                    className="h-full rounded-full bg-amber-400 transition-all"
+                    className="h-full rounded-full bg-gold transition-all"
                     style={{ width: `${pct}%` }}
                   />
                 </div>
@@ -412,9 +389,16 @@ export function ProductReviewsSection({
           className="mt-6 rounded-2xl border bg-background p-5"
         >
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-bold">
-              {editingReview ? "Chỉnh sửa đánh giá của bạn" : "Gửi đánh giá sản phẩm"}
-            </h3>
+            <div>
+              <h3 className="text-sm font-bold">
+                {editingReview ? "Chỉnh sửa đánh giá của bạn" : "Gửi đánh giá sản phẩm"}
+              </h3>
+              {editingReview && (
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  Lưu ý: Bạn chỉ có thể chỉnh sửa đánh giá này 1 lần duy nhất.
+                </p>
+              )}
+            </div>
             <Button
               type="button"
               size="icon-sm"
@@ -472,7 +456,7 @@ export function ProductReviewsSection({
                     className={cn(
                       "size-6",
                       star <= formRating
-                        ? "fill-amber-400 text-amber-400"
+                        ? "fill-gold text-gold"
                         : "text-muted-foreground/30"
                     )}
                   />
@@ -608,26 +592,22 @@ export function ProductReviewsSection({
                   )}
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => openEditComposer(rev)}
-                  >
-                    <Edit3 className="size-3.5" />
-                    Sửa
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    className="text-destructive hover:text-destructive"
-                    disabled={deletingId === rev.id}
-                    onClick={() => void handleDelete(rev.id)}
-                  >
-                    <Trash2 className="size-3.5" />
-                    Xóa
-                  </Button>
+                  {(rev.editCount ?? 0) < 1 ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      data-testid={`edit-review-${rev.id}`}
+                      onClick={() => openEditComposer(rev)}
+                    >
+                      <Edit3 className="size-3.5" />
+                      Sửa (còn 1 lần)
+                    </Button>
+                  ) : (
+                    <Badge variant="outline" className="text-[11px] text-muted-foreground">
+                      Đã chỉnh sửa
+                    </Badge>
+                  )}
                 </div>
               </div>
             ))}
@@ -730,6 +710,7 @@ export function ProductReviewsSection({
                 </div>
                 <span className="text-xs text-muted-foreground">
                   {formatDate(review.createdAt)}
+                  {(review.editCount ?? 0) > 0 && " · Đã chỉnh sửa"}
                 </span>
               </div>
 

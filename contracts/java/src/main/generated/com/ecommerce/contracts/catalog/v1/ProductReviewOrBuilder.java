@@ -218,4 +218,10 @@ public interface ProductReviewOrBuilder extends
    */
   com.google.protobuf.ByteString
       getUpdatedAtBytes();
+
+  /**
+   * <code>int32 edit_count = 19 [json_name = "editCount"];</code>
+   * @return The editCount.
+   */
+  int getEditCount();
 }

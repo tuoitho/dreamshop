@@ -10,6 +10,7 @@ import (
 
 const (
 	MaxReviewImagesCount  = 5
+	MaxReviewEdits        = 1
 	MaxReviewCommentRunes = 2000
 	MaxReviewAuthorRunes  = 100
 	MaxReviewReplyRunes   = 1000
@@ -43,6 +44,12 @@ var (
 
 	// ErrReviewForbidden is returned when a user tries to modify or delete another user's review.
 	ErrReviewForbidden = errors.New("review belongs to another user")
+
+	// ErrReviewEditLimitReached is returned when a customer tries to edit a review more than once.
+	ErrReviewEditLimitReached = errors.New("review can only be edited once")
+
+	// ErrReviewAlreadyReplied is returned when an admin tries to reply to a review that already has a reply.
+	ErrReviewAlreadyReplied = errors.New("review has already been replied to")
 )
 
 // ProductReview represents a verified customer review on a product.
@@ -65,6 +72,7 @@ type ProductReview struct {
 	AdminRepliedAt   *time.Time
 	CreatedAt        time.Time
 	UpdatedAt        time.Time
+	EditCount        int32
 }
 
 // RatingBreakdown stores the visible review count for one star value (1..5).
@@ -316,9 +324,12 @@ func ValidateUpdateReview(in UpdateReviewInput) (UpdateReviewInput, error) {
 	return in, nil
 }
 
-// ValidateAdminReply validates and trims an official store reply (empty clears reply).
+// ValidateAdminReply validates and trims an official store reply.
 func ValidateAdminReply(reply string) (string, error) {
 	clean := strings.TrimSpace(reply)
+	if clean == "" {
+		return "", &ValidationError{Field: "reply", Message: "is required"}
+	}
 	if utf8.RuneCountInString(clean) > MaxReviewReplyRunes {
 		return "", &ValidationError{Field: "reply", Message: "must not exceed 1000 characters"}
 	}

@@ -315,7 +315,6 @@ func TestContractSnapshotsBFFStorefrontDomain(t *testing.T) {
 			second.CategoryName = "Laptop"
 			second.SkuIds = []string{"lt-1-v1"}
 			second.Badge = "new"
-			second.ImageHue = []uint32{200, 240}
 			return &catalogv1.SearchProductsResponse{
 				Items:      []*catalogv1.ProductSummary{sampleSummary(), second},
 				Page:       1,
@@ -341,10 +340,9 @@ func TestContractSnapshotsBFFStorefrontDomain(t *testing.T) {
 				Badge:         "hot",
 				Featured:      true,
 				Emoji:         "📱",
-				ImageHue:      []uint32{220, 260},
 				Images:        []string{"https://picsum.photos/seed/dt-1-1/800/800"},
 				Variants: []*catalogv1.ProductVariant{
-					{SkuId: "dt-1-v1", Label: "Đen 256GB", ColorHex: "#111111", Price: money(18990000), OriginalPrice: money(21990000)},
+					{SkuId: "dt-1-v1", Label: "Đen 256GB", Price: money(18990000), OriginalPrice: money(21990000)},
 				},
 			}, nil
 		},
@@ -486,8 +484,10 @@ func TestContractSnapshotsBFFStorefrontDomain(t *testing.T) {
 		}, nil
 	}
 	cat.updateReviewFn = func(_ context.Context, _ *catalogv1.UpdateProductReviewRequest) (*catalogv1.UpdateProductReviewResponse, error) {
+		updated := *sampleReviewFixture
+		updated.EditCount = 1
 		return &catalogv1.UpdateProductReviewResponse{
-			Review:  sampleReviewFixture,
+			Review:  &updated,
 			Summary: sampleSummaryFixture,
 		}, nil
 	}
@@ -862,10 +862,9 @@ func TestContractSnapshotsBFFAdminDomain(t *testing.T) {
 				Badge:         "hot",
 				Featured:      true,
 				Emoji:         "📱",
-				ImageHue:      []uint32{220, 260},
 				Images:        []string{"https://picsum.photos/seed/dt-1-1/800/800"},
 				Variants: []*catalogv1.ProductVariant{
-					{SkuId: "dt-1-v1", Label: "Đen 256GB", ColorHex: "#111111", Price: money(18990000), OriginalPrice: money(21990000)},
+					{SkuId: "dt-1-v1", Label: "Đen 256GB", Price: money(18990000), OriginalPrice: money(21990000)},
 				},
 			}, nil
 		},
@@ -885,7 +884,7 @@ func TestContractSnapshotsBFFAdminDomain(t *testing.T) {
 					{
 						Id: "dt-1", Name: "Nova X15", Brand: "Nova", CategoryId: "dien-thoai", CategoryName: "Điện thoại",
 						Variants: []*catalogv1.ProductVariant{
-							{SkuId: "dt-1-v1", Label: "Đen 256GB", ColorHex: "#111827", Price: money(18990000), OriginalPrice: money(21990000)},
+							{SkuId: "dt-1-v1", Label: "Đen 256GB", Price: money(18990000), OriginalPrice: money(21990000)},
 						},
 					},
 				},
@@ -1035,10 +1034,29 @@ func TestContractSnapshotsBFFAdminDomain(t *testing.T) {
 		Images:           []string{"http://localhost:9000/product-media/reviews/2026/11/review-1.png"},
 		VerifiedPurchase: true,
 		Hidden:           false,
-		AdminReply:       "Cảm ơn bạn đã ủng hộ DreamShop!",
-		AdminRepliedAt:   "2026-11-26T06:00:00Z",
 		CreatedAt:        "2026-11-26T05:00:00Z",
 		UpdatedAt:        "2026-11-26T05:00:00Z",
+		EditCount:        0,
+	}
+	repliedVisibleReviewFixture := &catalogv1.ProductReview{
+		Id:               "rev-103",
+		ProductId:        "dt-1",
+		ProductName:      "Điện thoại Nova X",
+		UserId:           "user-3",
+		OrderId:          "ord-126",
+		SkuId:            "dt-1-v1",
+		VariantLabel:     "256GB · Tiêu chuẩn",
+		AuthorName:       "Customer Three",
+		Rating:           5,
+		Comment:          "Giao hàng rất nhanh.",
+		Images:           []string{},
+		VerifiedPurchase: true,
+		Hidden:           false,
+		AdminReply:       "Cảm ơn bạn đã ủng hộ DreamShop!",
+		AdminRepliedAt:   "2026-11-26T06:00:00Z",
+		CreatedAt:        "2026-11-26T05:05:00Z",
+		UpdatedAt:        "2026-11-26T06:00:00Z",
+		EditCount:        1,
 	}
 	hiddenReviewFixture := &catalogv1.ProductReview{
 		Id:               "rev-102",
@@ -1059,17 +1077,18 @@ func TestContractSnapshotsBFFAdminDomain(t *testing.T) {
 		AdminRepliedAt:   "2026-11-26T06:10:00Z",
 		CreatedAt:        "2026-11-26T05:10:00Z",
 		UpdatedAt:        "2026-11-26T06:10:00Z",
+		EditCount:        0,
 	}
 	cat.listAdminRevFn = func(_ context.Context, _ *catalogv1.ListAdminReviewsRequest) (*catalogv1.ListAdminReviewsResponse, error) {
 		return &catalogv1.ListAdminReviewsResponse{
-			Items:          []*catalogv1.ProductReview{adminReviewFixture, hiddenReviewFixture},
+			Items:          []*catalogv1.ProductReview{adminReviewFixture, repliedVisibleReviewFixture, hiddenReviewFixture},
 			Page:           1,
 			PageSize:       20,
-			TotalItems:     2,
+			TotalItems:     3,
 			TotalPages:     1,
-			VisibleCount:   1,
+			VisibleCount:   2,
 			HiddenCount:    1,
-			UnrepliedCount: 0,
+			UnrepliedCount: 1,
 			AverageRating:  5,
 		}, nil
 	}

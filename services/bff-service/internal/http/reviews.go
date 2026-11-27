@@ -31,6 +31,7 @@ type productReviewDTO struct {
 	AdminRepliedAt   string   `json:"adminRepliedAt,omitempty"`
 	CreatedAt        string   `json:"createdAt"`
 	UpdatedAt        string   `json:"updatedAt"`
+	EditCount        int32    `json:"editCount"`
 }
 
 type ratingBreakdownDTO struct {
@@ -368,6 +369,7 @@ func toProductReviewDTO(r *catalogv1.ProductReview) productReviewDTO {
 		AdminRepliedAt:   r.GetAdminRepliedAt(),
 		CreatedAt:        r.GetCreatedAt(),
 		UpdatedAt:        r.GetUpdatedAt(),
+		EditCount:        r.GetEditCount(),
 	}
 }
 
@@ -401,6 +403,10 @@ func writeReviewError(w http.ResponseWriter, r *http.Request, err error) {
 		writeError(w, r, http.StatusConflict, "REVIEW_ALREADY_EXISTS", "You have already reviewed this product for this order.", nil)
 	case errors.Is(err, catalog.ErrReviewForbidden):
 		writeError(w, r, http.StatusForbidden, "REVIEW_FORBIDDEN", "You can only modify your own review.", nil)
+	case errors.Is(err, catalog.ErrReviewEditLimitReached):
+		writeError(w, r, http.StatusConflict, "REVIEW_EDIT_LIMIT_REACHED", "You can only edit your review once.", nil)
+	case errors.Is(err, catalog.ErrReviewAlreadyReplied):
+		writeError(w, r, http.StatusConflict, "REVIEW_ALREADY_REPLIED", "This review has already received an official reply.", nil)
 	case errors.Is(err, catalog.ErrPermissionDenied):
 		writeError(w, r, http.StatusForbidden, "REVIEW_PERMISSION_DENIED", "You do not have permission to perform this action.", nil)
 	case errors.Is(err, catalog.ErrMediaAlreadyAttached):

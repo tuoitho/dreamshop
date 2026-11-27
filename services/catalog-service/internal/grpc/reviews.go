@@ -339,7 +339,7 @@ func (s *Server) SetReviewVisibility(ctx context.Context, req *catalogv1.SetRevi
 	}, nil
 }
 
-// ReplyProductReview posts or clears an official store reply after verifying review.admin.moderate.
+// ReplyProductReview posts an official store reply once after verifying review.admin.moderate.
 func (s *Server) ReplyProductReview(ctx context.Context, req *catalogv1.ReplyProductReviewRequest) (*catalogv1.ReplyProductReviewResponse, error) {
 	reviewID := strings.TrimSpace(req.GetReviewId())
 	if reviewID == "" {
@@ -378,6 +378,10 @@ func mapReviewError(err error, targetID string) error {
 		return statusWithReason(codes.AlreadyExists, "you have already reviewed this product for this order", reasonReviewAlreadyExists)
 	case errors.Is(err, domain.ErrReviewForbidden):
 		return statusWithReason(codes.PermissionDenied, "you can only modify your own review", reasonReviewForbidden)
+	case errors.Is(err, domain.ErrReviewEditLimitReached):
+		return statusWithReason(codes.FailedPrecondition, "you can only edit your review once", reasonReviewEditLimitReached)
+	case errors.Is(err, domain.ErrReviewAlreadyReplied):
+		return statusWithReason(codes.FailedPrecondition, "this review has already received an official reply", reasonReviewAlreadyReplied)
 	case errors.Is(err, domain.ErrMediaAlreadyAttached):
 		return statusWithReason(codes.FailedPrecondition, "media asset is already attached", reasonMediaAlreadyAttached)
 	case errors.Is(err, domain.ErrMediaExpired):
@@ -420,6 +424,7 @@ func reviewToProto(r *domain.ProductReview) *catalogv1.ProductReview {
 		AdminRepliedAt:   repliedAt,
 		CreatedAt:        createdAt,
 		UpdatedAt:        updatedAt,
+		EditCount:        r.EditCount,
 	}
 }
 

@@ -671,6 +671,17 @@ private static final long serialVersionUID = 0L;
     }
   }
 
+  public static final int EDIT_COUNT_FIELD_NUMBER = 19;
+  private int editCount_ = 0;
+  /**
+   * <code>int32 edit_count = 19 [json_name = "editCount"];</code>
+   * @return The editCount.
+   */
+  @java.lang.Override
+  public int getEditCount() {
+    return editCount_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -738,6 +749,9 @@ private static final long serialVersionUID = 0L;
     }
     if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(updatedAt_)) {
       com.google.protobuf.GeneratedMessageV3.writeString(output, 18, updatedAt_);
+    }
+    if (editCount_ != 0) {
+      output.writeInt32(19, editCount_);
     }
     getUnknownFields().writeTo(output);
   }
@@ -810,6 +824,10 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(updatedAt_)) {
       size += com.google.protobuf.GeneratedMessageV3.computeStringSize(18, updatedAt_);
     }
+    if (editCount_ != 0) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeInt32Size(19, editCount_);
+    }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
     return size;
@@ -861,6 +879,8 @@ private static final long serialVersionUID = 0L;
         .equals(other.getCreatedAt())) return false;
     if (!getUpdatedAt()
         .equals(other.getUpdatedAt())) return false;
+    if (getEditCount()
+        != other.getEditCount()) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -912,6 +932,8 @@ private static final long serialVersionUID = 0L;
     hash = (53 * hash) + getCreatedAt().hashCode();
     hash = (37 * hash) + UPDATED_AT_FIELD_NUMBER;
     hash = (53 * hash) + getUpdatedAt().hashCode();
+    hash = (37 * hash) + EDIT_COUNT_FIELD_NUMBER;
+    hash = (53 * hash) + getEditCount();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -1062,6 +1084,7 @@ private static final long serialVersionUID = 0L;
       adminRepliedAt_ = "";
       createdAt_ = "";
       updatedAt_ = "";
+      editCount_ = 0;
       return this;
     }
 
@@ -1149,6 +1172,9 @@ private static final long serialVersionUID = 0L;
       }
       if (((from_bitField0_ & 0x00020000) != 0)) {
         result.updatedAt_ = updatedAt_;
+      }
+      if (((from_bitField0_ & 0x00040000) != 0)) {
+        result.editCount_ = editCount_;
       }
     }
 
@@ -1285,6 +1311,9 @@ private static final long serialVersionUID = 0L;
         bitField0_ |= 0x00020000;
         onChanged();
       }
+      if (other.getEditCount() != 0) {
+        setEditCount(other.getEditCount());
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -1402,6 +1431,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00020000;
               break;
             } // case 146
+            case 152: {
+              editCount_ = input.readInt32();
+              bitField0_ |= 0x00040000;
+              break;
+            } // case 152
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2630,6 +2664,38 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       updatedAt_ = value;
       bitField0_ |= 0x00020000;
+      onChanged();
+      return this;
+    }
+
+    private int editCount_ ;
+    /**
+     * <code>int32 edit_count = 19 [json_name = "editCount"];</code>
+     * @return The editCount.
+     */
+    @java.lang.Override
+    public int getEditCount() {
+      return editCount_;
+    }
+    /**
+     * <code>int32 edit_count = 19 [json_name = "editCount"];</code>
+     * @param value The editCount to set.
+     * @return This builder for chaining.
+     */
+    public Builder setEditCount(int value) {
+
+      editCount_ = value;
+      bitField0_ |= 0x00040000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>int32 edit_count = 19 [json_name = "editCount"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearEditCount() {
+      bitField0_ = (bitField0_ & ~0x00040000);
+      editCount_ = 0;
       onChanged();
       return this;
     }

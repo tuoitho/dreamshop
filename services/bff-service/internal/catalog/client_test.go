@@ -20,6 +20,8 @@ type recordingCatalogServer struct {
 	softDeleteErr  error
 	createErr      error
 	mediaUploadErr error
+	updateRevErr   error
+	replyRevErr    error
 }
 
 func (s *recordingCatalogServer) SoftDeleteProduct(_ context.Context, req *catalogv1.SoftDeleteProductRequest) (*catalogv1.SoftDeleteProductResponse, error) {
@@ -42,6 +44,20 @@ func (s *recordingCatalogServer) CreateProductMediaUpload(_ context.Context, _ *
 		return nil, s.mediaUploadErr
 	}
 	return &catalogv1.CreateProductMediaUploadResponse{UploadId: "u-1", MediaType: "IMAGE"}, nil
+}
+
+func (s *recordingCatalogServer) UpdateProductReview(_ context.Context, _ *catalogv1.UpdateProductReviewRequest) (*catalogv1.UpdateProductReviewResponse, error) {
+	if s.updateRevErr != nil {
+		return nil, s.updateRevErr
+	}
+	return &catalogv1.UpdateProductReviewResponse{}, nil
+}
+
+func (s *recordingCatalogServer) ReplyProductReview(_ context.Context, _ *catalogv1.ReplyProductReviewRequest) (*catalogv1.ReplyProductReviewResponse, error) {
+	if s.replyRevErr != nil {
+		return nil, s.replyRevErr
+	}
+	return &catalogv1.ReplyProductReviewResponse{}, nil
 }
 
 func newRecordingCatalogClient(t *testing.T, server catalogv1.CatalogServiceServer, timeout time.Duration) *client {
@@ -162,5 +178,39 @@ func TestClientMapsAdminCreateAndMediaErrors(t *testing.T) {
 	clientStorage := newRecordingCatalogClient(t, &recordingCatalogServer{mediaUploadErr: storageSt.Err()}, time.Second)
 	if _, err := clientStorage.CreateProductMediaUpload(context.Background(), &catalogv1.CreateProductMediaUploadRequest{UserId: "admin-1"}); !errors.Is(err, ErrMediaStorageUnavailable) {
 		t.Fatalf("CreateProductMediaUpload(storage down) = %v, want ErrMediaStorageUnavailable", err)
+	}
+}
+
+func TestClientMapsReviewEditLimitAndAlreadyRepliedErrors(t *testing.T) {
+	editLimitSt, err := status.New(codes.FailedPrecondition, "edit limit reached").WithDetails(&errdetails.ErrorInfo{
+		Domain: "ecommerce.catalog.v1",
+		Reason: "REVIEW_EDIT_LIMIT_REACHED",
+	})
+	if err != nil {
+		t.Fatalf("with details: %v", err)
+	}
+	clientEditLimit := newRecordingCatalogClient(t, &recordingCatalogServer{updateRevErr: editLimitSt.Err()}, time.Second)
+	if _, err := clientEditLimit.UpdateProductReview(context.Background(), &catalogv1.UpdateProductReviewRequest{
+		UserId:   "user-1",
+		ReviewId: "rev-1",
+		Rating:   4,
+	}); !errors.Is(err, ErrReviewEditLimitReached) {
+		t.Fatalf("UpdateProductReview(edit limit) = %v, want ErrReviewEditLimitReached", err)
+	}
+
+	repliedSt, err := status.New(codes.FailedPrecondition, "already replied").WithDetails(&errdetails.ErrorInfo{
+		Domain: "ecommerce.catalog.v1",
+		Reason: "REVIEW_ALREADY_REPLIED",
+	})
+	if err != nil {
+		t.Fatalf("with details: %v", err)
+	}
+	clientReplied := newRecordingCatalogClient(t, &recordingCatalogServer{replyRevErr: repliedSt.Err()}, time.Second)
+	if _, err := clientReplied.ReplyProductReview(context.Background(), &catalogv1.ReplyProductReviewRequest{
+		UserId:   "admin-1",
+		ReviewId: "rev-1",
+		Reply:    "Second reply",
+	}); !errors.Is(err, ErrReviewAlreadyReplied) {
+		t.Fatalf("ReplyProductReview(already replied) = %v, want ErrReviewAlreadyReplied", err)
 	}
 }

@@ -121,7 +121,7 @@ func (s *Store) ListProductReviews(ctx context.Context, filter domain.ReviewList
 		SELECT r.id::text, r.product_id, COALESCE(p.name, ''), r.user_id, r.order_id,
 		       r.sku_id, r.variant_label, r.author_name, r.rating, r.comment,
 		       r.verified_purchase, r.hidden, r.hidden_reason, r.admin_reply,
-		       r.admin_replied_at, r.created_at, r.updated_at
+		       r.admin_replied_at, r.created_at, r.updated_at, r.edit_count
 		FROM product_reviews r
 		LEFT JOIN products p ON p.id = r.product_id
 		WHERE `+where+`
@@ -159,7 +159,8 @@ func (s *Store) ListProductReviews(ctx context.Context, filter domain.ReviewList
 func (s *Store) GetReviewEligibility(ctx context.Context, userID, productID string) (*domain.ReviewEligibility, error) {
 	rows, err := s.pool.Query(ctx, `
 		SELECT e.order_id, e.order_code, e.sku_id, e.variant_label, e.delivered_at,
-		       COALESCE(r.id::text, '') AS review_id
+		       COALESCE(r.id::text, '') AS review_id,
+		       e.review_consumed
 		FROM review_eligibilities e
 		LEFT JOIN product_reviews r
 		  ON r.user_id = e.user_id AND r.order_id = e.order_id AND r.product_id = e.product_id
@@ -175,12 +176,13 @@ func (s *Store) GetReviewEligibility(ctx context.Context, userID, productID stri
 	canReview := false
 	for rows.Next() {
 		var row domain.EligibleReviewOrder
+		var reviewConsumed bool
 		if err := rows.Scan(
-			&row.OrderID, &row.OrderCode, &row.SkuID, &row.VariantLabel, &row.DeliveredAt, &row.ReviewID,
+			&row.OrderID, &row.OrderCode, &row.SkuID, &row.VariantLabel, &row.DeliveredAt, &row.ReviewID, &reviewConsumed,
 		); err != nil {
 			return nil, fmt.Errorf("scan review eligibility: %w", err)
 		}
-		row.Reviewed = row.ReviewID != ""
+		row.Reviewed = row.ReviewID != "" || reviewConsumed
 		if !row.Reviewed {
 			canReview = true
 		}
@@ -194,7 +196,7 @@ func (s *Store) GetReviewEligibility(ctx context.Context, userID, productID stri
 		SELECT r.id::text, r.product_id, COALESCE(p.name, ''), r.user_id, r.order_id,
 		       r.sku_id, r.variant_label, r.author_name, r.rating, r.comment,
 		       r.verified_purchase, r.hidden, r.hidden_reason, r.admin_reply,
-		       r.admin_replied_at, r.created_at, r.updated_at
+		       r.admin_replied_at, r.created_at, r.updated_at, r.edit_count
 		FROM product_reviews r
 		LEFT JOIN products p ON p.id = r.product_id
 		WHERE r.user_id = $1 AND r.product_id = $2
@@ -238,15 +240,20 @@ func (s *Store) CreateReview(ctx context.Context, in domain.CreateReviewInput, o
 	}
 
 	var skuID, variantLabel, customerName string
+	var reviewConsumed bool
 	if err := tx.QueryRow(ctx, `
-		SELECT sku_id, variant_label, customer_name
+		SELECT sku_id, variant_label, customer_name, review_consumed
 		FROM review_eligibilities
 		WHERE order_id = $1 AND product_id = $2 AND user_id = $3
-	`, in.OrderID, in.ProductID, in.UserID).Scan(&skuID, &variantLabel, &customerName); err != nil {
+		FOR UPDATE
+	`, in.OrderID, in.ProductID, in.UserID).Scan(&skuID, &variantLabel, &customerName, &reviewConsumed); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, nil, domain.ErrReviewNotEligible
 		}
 		return nil, nil, fmt.Errorf("lookup review eligibility: %w", err)
+	}
+	if reviewConsumed {
+		return nil, nil, domain.ErrReviewAlreadyExists
 	}
 
 	authorName := strings.TrimSpace(in.AuthorName)
@@ -276,6 +283,14 @@ func (s *Store) CreateReview(ctx context.Context, in domain.CreateReviewInput, o
 			return nil, nil, domain.ErrReviewAlreadyExists
 		}
 		return nil, nil, fmt.Errorf("insert product review: %w", err)
+	}
+
+	if _, err := tx.Exec(ctx, `
+		UPDATE review_eligibilities
+		SET review_consumed = true
+		WHERE order_id = $1 AND product_id = $2 AND user_id = $3
+	`, in.OrderID, in.ProductID, in.UserID); err != nil {
+		return nil, nil, fmt.Errorf("mark review eligibility consumed: %w", err)
 	}
 
 	if err := replaceReviewImages(ctx, tx, reviewID, in.Images); err != nil {
@@ -327,15 +342,22 @@ func (s *Store) UpdateReview(ctx context.Context, in domain.UpdateReviewInput, o
 	if review.UserID != in.UserID {
 		return nil, nil, domain.ErrReviewForbidden
 	}
+	if review.EditCount >= domain.MaxReviewEdits {
+		return nil, nil, domain.ErrReviewEditLimitReached
+	}
 
 	if err := tx.QueryRow(ctx, `
 		UPDATE product_reviews
 		SET rating = $2,
 		    comment = $3,
+		    edit_count = edit_count + 1,
 		    updated_at = now()
-		WHERE id = $1::uuid
-		RETURNING updated_at
-	`, in.ReviewID, in.Rating, in.Comment).Scan(&review.UpdatedAt); err != nil {
+		WHERE id = $1::uuid AND edit_count < $4
+		RETURNING edit_count, updated_at
+	`, in.ReviewID, in.Rating, in.Comment, domain.MaxReviewEdits).Scan(&review.EditCount, &review.UpdatedAt); err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, nil, domain.ErrReviewEditLimitReached
+		}
 		return nil, nil, fmt.Errorf("update product review %q: %w", in.ReviewID, err)
 	}
 	review.Rating = in.Rating
@@ -463,7 +485,7 @@ func (s *Store) ListAdminReviews(ctx context.Context, filter domain.AdminReviewF
 		SELECT r.id::text, r.product_id, COALESCE(p.name, ''), r.user_id, r.order_id,
 		       r.sku_id, r.variant_label, r.author_name, r.rating, r.comment,
 		       r.verified_purchase, r.hidden, r.hidden_reason, r.admin_reply,
-		       r.admin_replied_at, r.created_at, r.updated_at
+		       r.admin_replied_at, r.created_at, r.updated_at, r.edit_count
 		FROM product_reviews r
 		LEFT JOIN products p ON p.id = r.product_id
 		WHERE `+where+`
@@ -556,8 +578,13 @@ func (s *Store) SetReviewVisibility(ctx context.Context, reviewID, adminID strin
 	return review, nil
 }
 
-// ReplyProductReview sets or clears an official store reply on a review.
+// ReplyProductReview posts an official store reply once on a review.
 func (s *Store) ReplyProductReview(ctx context.Context, reviewID, adminID, reply string) (*domain.ProductReview, error) {
+	cleanReply := strings.TrimSpace(reply)
+	if cleanReply == "" {
+		return nil, &domain.ValidationError{Field: "reply", Message: "is required"}
+	}
+
 	tx, err := s.pool.Begin(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("begin reply review tx: %w", err)
@@ -568,32 +595,26 @@ func (s *Store) ReplyProductReview(ctx context.Context, reviewID, adminID, reply
 	if err != nil {
 		return nil, err
 	}
-
-	if reply == "" {
-		err = tx.QueryRow(ctx, `
-			UPDATE product_reviews
-			SET admin_reply = '',
-			    admin_reply_by = '',
-			    admin_replied_at = NULL,
-			    updated_at = now()
-			WHERE id = $1::uuid
-			RETURNING admin_replied_at, updated_at
-		`, reviewID).Scan(&review.AdminRepliedAt, &review.UpdatedAt)
-	} else {
-		err = tx.QueryRow(ctx, `
-			UPDATE product_reviews
-			SET admin_reply = $2,
-			    admin_reply_by = $3,
-			    admin_replied_at = now(),
-			    updated_at = now()
-			WHERE id = $1::uuid
-			RETURNING admin_replied_at, updated_at
-		`, reviewID, reply, adminID).Scan(&review.AdminRepliedAt, &review.UpdatedAt)
+	if review.AdminRepliedAt != nil || strings.TrimSpace(review.AdminReply) != "" {
+		return nil, domain.ErrReviewAlreadyReplied
 	}
+
+	err = tx.QueryRow(ctx, `
+		UPDATE product_reviews
+		SET admin_reply = $2,
+		    admin_reply_by = $3,
+		    admin_replied_at = now(),
+		    updated_at = now()
+		WHERE id = $1::uuid AND admin_replied_at IS NULL AND admin_reply = ''
+		RETURNING admin_replied_at, updated_at
+	`, reviewID, cleanReply, adminID).Scan(&review.AdminRepliedAt, &review.UpdatedAt)
 	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, domain.ErrReviewAlreadyReplied
+		}
 		return nil, fmt.Errorf("reply product review %q: %w", reviewID, err)
 	}
-	review.AdminReply = reply
+	review.AdminReply = cleanReply
 
 	if err := s.attachReviewImages(ctx, tx, []*domain.ProductReview{review}); err != nil {
 		return nil, err
@@ -637,7 +658,7 @@ func lockReviewByID(ctx context.Context, tx pgx.Tx, reviewID string) (*domain.Pr
 		SELECT r.id::text, r.product_id, COALESCE(p.name, ''), r.user_id, r.order_id,
 		       r.sku_id, r.variant_label, r.author_name, r.rating, r.comment,
 		       r.verified_purchase, r.hidden, r.hidden_reason, r.admin_reply,
-		       r.admin_replied_at, r.created_at, r.updated_at
+		       r.admin_replied_at, r.created_at, r.updated_at, r.edit_count
 		FROM product_reviews r
 		LEFT JOIN products p ON p.id = r.product_id
 		WHERE r.id = $1::uuid
@@ -646,7 +667,7 @@ func lockReviewByID(ctx context.Context, tx pgx.Tx, reviewID string) (*domain.Pr
 		&r.ID, &r.ProductID, &r.ProductName, &r.UserID, &r.OrderID,
 		&r.SkuID, &r.VariantLabel, &r.AuthorName, &r.Rating, &r.Comment,
 		&r.VerifiedPurchase, &r.Hidden, &r.HiddenReason, &r.AdminReply,
-		&r.AdminRepliedAt, &r.CreatedAt, &r.UpdatedAt,
+		&r.AdminRepliedAt, &r.CreatedAt, &r.UpdatedAt, &r.EditCount,
 	)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
@@ -669,7 +690,7 @@ func scanReviews(rows pgx.Rows) ([]*domain.ProductReview, error) {
 			&r.ID, &r.ProductID, &r.ProductName, &r.UserID, &r.OrderID,
 			&r.SkuID, &r.VariantLabel, &r.AuthorName, &r.Rating, &r.Comment,
 			&r.VerifiedPurchase, &r.Hidden, &r.HiddenReason, &r.AdminReply,
-			&r.AdminRepliedAt, &r.CreatedAt, &r.UpdatedAt,
+			&r.AdminRepliedAt, &r.CreatedAt, &r.UpdatedAt, &r.EditCount,
 		); err != nil {
 			return nil, fmt.Errorf("scan product review: %w", err)
 		}

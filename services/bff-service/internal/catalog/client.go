@@ -32,6 +32,8 @@ var (
 	ErrReviewNotEligible        = errors.New("catalog: order not eligible for review")
 	ErrReviewAlreadyExists      = errors.New("catalog: review already exists")
 	ErrReviewForbidden          = errors.New("catalog: review forbidden")
+	ErrReviewEditLimitReached   = errors.New("catalog: review edit limit reached")
+	ErrReviewAlreadyReplied     = errors.New("catalog: review already replied")
 	ErrCategoryNotFound         = errors.New("catalog: category not found")
 	ErrCategoryExists           = errors.New("catalog: category already exists")
 	ErrCategoryInUse            = errors.New("catalog: category is in use")
@@ -387,6 +389,10 @@ func classifyCatalogError(err error, id string) error {
 		return fmt.Errorf("%w: %v", ErrReviewAlreadyExists, err)
 	case "REVIEW_FORBIDDEN":
 		return fmt.Errorf("%w: %v", ErrReviewForbidden, err)
+	case "REVIEW_EDIT_LIMIT_REACHED":
+		return fmt.Errorf("%w: %v", ErrReviewEditLimitReached, err)
+	case "REVIEW_ALREADY_REPLIED":
+		return fmt.Errorf("%w: %v", ErrReviewAlreadyReplied, err)
 	case "CATEGORY_NOT_FOUND":
 		return fmt.Errorf("%w: %v", ErrCategoryNotFound, err)
 	case "CATEGORY_ID_EXISTS":

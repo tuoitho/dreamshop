@@ -149,6 +149,9 @@ func TestAdminReviewRoutes(t *testing.T) {
 			}, nil
 		},
 		replyReviewFn: func(_ context.Context, req *catalogv1.ReplyProductReviewRequest) (*catalogv1.ReplyProductReviewResponse, error) {
+			if req.GetReviewId() == "rev-already-replied" {
+				return nil, catalog.ErrReviewAlreadyReplied
+			}
 			return &catalogv1.ReplyProductReviewResponse{
 				Review: &catalogv1.ProductReview{Id: req.GetReviewId(), AdminReply: req.GetReply(), AdminRepliedAt: "2026-11-26T05:00:00Z"},
 			}, nil
@@ -183,6 +186,41 @@ func TestAdminReviewRoutes(t *testing.T) {
 	if recReply.Code != http.StatusOK {
 		t.Fatalf("PUT reply status = %d, want 200; body=%s", recReply.Code, recReply.Body.String())
 	}
+
+	// Blank reply -> 400 INVALID_PARAMETER
+	reqBlankReply := httptest.NewRequest(http.MethodPut, "/api/v1/admin/reviews/rev-1/reply", bytes.NewBufferString(`{"reply":"   "}`))
+	reqBlankReply.Header.Set("X-User-Id", "admin-1")
+	reqBlankReply.Header.Set("Content-Type", "application/json")
+	recBlankReply := httptest.NewRecorder()
+	mux.ServeHTTP(recBlankReply, reqBlankReply)
+	if recBlankReply.Code != http.StatusBadRequest {
+		t.Fatalf("blank PUT reply status = %d, want 400; body=%s", recBlankReply.Code, recBlankReply.Body.String())
+	}
+	var blankBody struct {
+		Code   string            `json:"code"`
+		Errors map[string]string `json:"errors"`
+	}
+	if err := json.Unmarshal(recBlankReply.Body.Bytes(), &blankBody); err != nil {
+		t.Fatalf("unmarshal blank reply body: %v", err)
+	}
+	if blankBody.Code != "INVALID_PARAMETER" || blankBody.Errors["reply"] == "" {
+		t.Fatalf("blank reply error = %+v, want INVALID_PARAMETER with errors.reply", blankBody)
+	}
+
+	// Already replied -> 409 REVIEW_ALREADY_REPLIED
+	reqDupReply := httptest.NewRequest(http.MethodPut, "/api/v1/admin/reviews/rev-already-replied/reply", bytes.NewBufferString(`{"reply":"Phan hoi lan 2"}`))
+	reqDupReply.Header.Set("X-User-Id", "admin-1")
+	reqDupReply.Header.Set("Content-Type", "application/json")
+	recDupReply := httptest.NewRecorder()
+	mux.ServeHTTP(recDupReply, reqDupReply)
+	if recDupReply.Code != http.StatusConflict {
+		t.Fatalf("duplicate PUT reply status = %d, want 409; body=%s", recDupReply.Code, recDupReply.Body.String())
+	}
+	var dupBody map[string]any
+	_ = json.Unmarshal(recDupReply.Body.Bytes(), &dupBody)
+	if dupBody["code"] != "REVIEW_ALREADY_REPLIED" {
+		t.Fatalf("duplicate reply code = %v, want REVIEW_ALREADY_REPLIED", dupBody["code"])
+	}
 }
 
 func TestReviewUpdateDeletePresignAndErrorCodes(t *testing.T) {
@@ -194,8 +232,11 @@ func TestReviewUpdateDeletePresignAndErrorCodes(t *testing.T) {
 			if req.GetReviewId() == "rev-auth-down" {
 				return nil, catalog.ErrAuthorizationUnavailable
 			}
+			if req.GetReviewId() == "rev-edit-limit" {
+				return nil, catalog.ErrReviewEditLimitReached
+			}
 			return &catalogv1.UpdateProductReviewResponse{
-				Review:  &catalogv1.ProductReview{Id: req.GetReviewId(), Rating: req.GetRating(), Comment: req.GetComment()},
+				Review:  &catalogv1.ProductReview{Id: req.GetReviewId(), Rating: req.GetRating(), Comment: req.GetComment(), EditCount: 1},
 				Summary: &catalogv1.ReviewRatingSummary{AverageRating: 4.5, TotalReviews: 2},
 			}, nil
 		},
@@ -221,13 +262,37 @@ func TestReviewUpdateDeletePresignAndErrorCodes(t *testing.T) {
 	mux := http.NewServeMux()
 	NewReviewsHandler(cat).Register(mux)
 
-	// Valid PUT update
+	// Valid PUT update -> emits editCount: 1
 	reqUpd := httptest.NewRequest(http.MethodPut, "/api/v1/reviews/rev-1", bytes.NewBufferString(`{"rating":4,"comment":"Updated","images":[]}`))
 	reqUpd.Header.Set("X-User-Id", "user-1")
 	recUpd := httptest.NewRecorder()
 	mux.ServeHTTP(recUpd, reqUpd)
 	if recUpd.Code != http.StatusOK {
 		t.Fatalf("PUT /api/v1/reviews/rev-1 status = %d, want 200", recUpd.Code)
+	}
+	var updEnvelope struct {
+		Data struct {
+			Review struct {
+				EditCount int `json:"editCount"`
+			} `json:"review"`
+		} `json:"data"`
+	}
+	if err := json.Unmarshal(recUpd.Body.Bytes(), &updEnvelope); err != nil || updEnvelope.Data.Review.EditCount != 1 {
+		t.Fatalf("expected editCount=1 in update response, got %s", recUpd.Body.String())
+	}
+
+	// 409 REVIEW_EDIT_LIMIT_REACHED
+	reqLimit := httptest.NewRequest(http.MethodPut, "/api/v1/reviews/rev-edit-limit", bytes.NewBufferString(`{"rating":3,"comment":"Second edit"}`))
+	reqLimit.Header.Set("X-User-Id", "user-1")
+	recLimit := httptest.NewRecorder()
+	mux.ServeHTTP(recLimit, reqLimit)
+	if recLimit.Code != http.StatusConflict {
+		t.Fatalf("edit limit status = %d, want 409; body=%s", recLimit.Code, recLimit.Body.String())
+	}
+	var limitBody map[string]any
+	_ = json.Unmarshal(recLimit.Body.Bytes(), &limitBody)
+	if limitBody["code"] != "REVIEW_EDIT_LIMIT_REACHED" {
+		t.Fatalf("edit limit code = %v, want REVIEW_EDIT_LIMIT_REACHED", limitBody["code"])
 	}
 
 	// Trailing JSON value rejected

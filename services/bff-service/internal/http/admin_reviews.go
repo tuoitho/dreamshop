@@ -159,20 +159,21 @@ func (h *AdminReviewsHandler) reply(w http.ResponseWriter, r *http.Request) {
 	if !decodeReviewJSONBody(w, r, &body) {
 		return
 	}
+	replyText := strings.TrimSpace(body.Reply)
+	if replyText == "" {
+		writeError(w, r, http.StatusBadRequest, "INVALID_PARAMETER", "Reply is required.", map[string]string{"reply": "is required"})
+		return
+	}
 
 	resp, err := h.catalog.ReplyProductReview(r.Context(), &catalogv1.ReplyProductReviewRequest{
 		UserId:   callerID(r),
 		ReviewId: reviewID,
-		Reply:    body.Reply,
+		Reply:    replyText,
 	})
 	if err != nil {
 		writeReviewError(w, r, err)
 		return
 	}
 
-	msg := "Review reply saved."
-	if strings.TrimSpace(body.Reply) == "" {
-		msg = "Review reply cleared."
-	}
-	writeEnvelope(w, http.StatusOK, toProductReviewDTO(resp.GetReview()), msg)
+	writeEnvelope(w, http.StatusOK, toProductReviewDTO(resp.GetReview()), "Review reply saved.")
 }

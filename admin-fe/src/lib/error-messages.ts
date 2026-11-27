@@ -73,6 +73,8 @@ const ADMIN_ERROR_CODE_MESSAGES: Record<string, string> = {
   AUTHORIZATION_SERVICE_UNAVAILABLE: "Dịch vụ phân quyền tạm thời gián đoạn. Vui lòng thử lại sau.",
   REVIEW_NOT_FOUND: "Không tìm thấy đánh giá sản phẩm.",
   REVIEW_PERMISSION_DENIED: "Bạn không có quyền kiểm duyệt đánh giá sản phẩm.",
+  REVIEW_ALREADY_REPLIED: "Đánh giá này đã được phản hồi và không thể phản hồi lại.",
+  REVIEW_EDIT_LIMIT_REACHED: "Đánh giá này đã đạt giới hạn chỉnh sửa.",
 }
 
 function normalizeError(error: unknown): NormalizedErrorShape {

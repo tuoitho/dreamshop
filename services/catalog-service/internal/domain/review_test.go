@@ -80,3 +80,22 @@ func TestReviewFilterNormalization(t *testing.T) {
 		t.Fatalf("unexpected normalized admin filter: %+v", af)
 	}
 }
+
+func TestValidateAdminReply(t *testing.T) {
+	got, err := ValidateAdminReply("  Cam on quy khach!  ")
+	if err != nil {
+		t.Fatalf("expected valid reply, got %v", err)
+	}
+	if got != "Cam on quy khach!" {
+		t.Fatalf("expected trimmed reply, got %q", got)
+	}
+	if _, err := ValidateAdminReply(""); err == nil {
+		t.Fatal("expected error for empty admin reply")
+	}
+	if _, err := ValidateAdminReply("   \n\t  "); err == nil {
+		t.Fatal("expected error for whitespace-only admin reply")
+	}
+	if _, err := ValidateAdminReply(strings.Repeat("a", MaxReviewReplyRunes+1)); err == nil {
+		t.Fatal("expected error for overly long admin reply")
+	}
+}

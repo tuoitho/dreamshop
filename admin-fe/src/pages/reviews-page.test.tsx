@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react"
+import { render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { ReviewsPage } from "./reviews-page"
@@ -32,18 +32,29 @@ const SAMPLE_REVIEW = {
   hidden: false,
   createdAt: "2026-11-26T05:00:00Z",
   updatedAt: "2026-11-26T05:00:00Z",
+  editCount: 0,
+}
+
+const REPLIED_REVIEW = {
+  ...SAMPLE_REVIEW,
+  id: "rev-102",
+  authorName: "Customer Two",
+  comment: "Giao hàng nhanh, đóng gói chắc chắn.",
+  adminReply: "DreamShop cảm ơn bạn!",
+  adminRepliedAt: "2026-11-26T06:00:00Z",
+  editCount: 1,
 }
 
 describe("ReviewsPage", () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.mocked(api.listAdminReviews).mockResolvedValue({
-      items: [SAMPLE_REVIEW],
+      items: [SAMPLE_REVIEW, REPLIED_REVIEW],
       page: 1,
       pageSize: 20,
-      totalItems: 1,
+      totalItems: 2,
       totalPages: 1,
-      visibleCount: 1,
+      visibleCount: 2,
       hiddenCount: 0,
       unrepliedCount: 1,
       averageRating: 5,
@@ -60,21 +71,32 @@ describe("ReviewsPage", () => {
     })
   })
 
-  it("renders KPIs, allows replying and hiding a review", async () => {
+  it("renders KPIs, allows replying once (disables blank submit, locks already-replied), and hides a review", async () => {
     render(<ReviewsPage />)
 
     expect(await screen.findByText("Máy chạy mượt, đóng gói cẩn thận.")).toBeInTheDocument()
-    expect(screen.getByTestId("kpi-visible-reviews")).toHaveTextContent("1")
+    expect(screen.getByTestId("kpi-visible-reviews")).toHaveTextContent("2")
     expect(screen.getByTestId("kpi-unreplied-reviews")).toHaveTextContent("1")
 
+    // Already-replied review does not have a reply/edit-reply button
+    const repliedRow = screen.getByTestId("admin-review-row-rev-102")
+    expect(repliedRow).toHaveTextContent("Đã phản hồi")
+    expect(within(repliedRow).queryByRole("button", { name: /Phản hồi/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Sửa phản hồi" })).not.toBeInTheDocument()
+
+    // Unreplied review can be replied to once; submit button disabled while empty
     await userEvent.click(screen.getByRole("button", { name: "Phản hồi" }))
+    const submitBtn = screen.getByRole("button", { name: "Lưu phản hồi" })
+    expect(submitBtn).toBeDisabled()
     await userEvent.type(screen.getByLabelText(/Nội dung phản hồi/), "Cảm ơn bạn!")
-    await userEvent.click(screen.getByRole("button", { name: "Lưu phản hồi" }))
+    expect(submitBtn).toBeEnabled()
+    await userEvent.click(submitBtn)
     await waitFor(() => {
       expect(api.replyAdminReview).toHaveBeenCalledWith("rev-101", "Cảm ơn bạn!")
     })
 
-    await userEvent.click(screen.getByRole("button", { name: "Ẩn" }))
+    const row101 = screen.getByTestId("admin-review-row-rev-101")
+    await userEvent.click(row101.querySelector("button:last-child") as HTMLElement)
     await userEvent.type(screen.getByLabelText(/Lý do ẩn/), "Spam")
     await userEvent.click(screen.getByRole("button", { name: "Xác nhận ẩn" }))
     await waitFor(() => {

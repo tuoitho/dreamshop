@@ -72,8 +72,23 @@ test.describe("Mode 2 (Shape-Locked Mock): Storefront Product Reviews & Photo Up
       }
     )
 
+    const baseUpdate = structuredClone(
+      snapshots.snapshots.reviews_update_200.responseBody as {
+        data: {
+          review: Record<string, unknown>
+          summary: {
+            averageRating: number
+            totalReviews: number
+            breakdown: Array<{ rating: number; count: number }>
+          }
+        }
+        message: string
+      }
+    )
+
     const state = {
       submitted: false,
+      edited: false,
       newComment: "",
       newImages: [] as string[],
     }
@@ -130,6 +145,7 @@ test.describe("Mode 2 (Shape-Locked Mock): Storefront Product Reviews & Photo Up
             created.id = "rev-202"
             created.comment = state.newComment
             created.images = state.newImages
+            created.editCount = state.edited ? 1 : 0
             body.data.items = [created, ...body.data.items]
             body.data.totalItems = body.data.items.length
             body.data.summary.totalReviews = body.data.items.length
@@ -149,6 +165,12 @@ test.describe("Mode 2 (Shape-Locked Mock): Storefront Product Reviews & Photo Up
             body.data.canReview = false
             body.data.eligibleOrders[0].reviewed = true
             body.data.eligibleOrders[0].reviewId = "rev-202"
+            const created = structuredClone(baseCreate.data.review)
+            created.id = "rev-202"
+            created.comment = state.newComment
+            created.images = state.newImages
+            created.editCount = state.edited ? 1 : 0
+            body.data.myReviews = [created, ...body.data.myReviews]
           }
           return { snapshot: "reviews_eligibility_200", body }
         },
@@ -170,15 +192,38 @@ test.describe("Mode 2 (Shape-Locked Mock): Storefront Product Reviews & Photo Up
         handle: ({ body }) => {
           const payload = (body ?? {}) as { comment?: string; images?: string[] }
           state.submitted = true
+          state.edited = false
           state.newComment = payload.comment ?? ""
           state.newImages = payload.images ?? []
           const reply = structuredClone(baseCreate)
           reply.data.review.id = "rev-202"
           reply.data.review.comment = state.newComment
           reply.data.review.images = state.newImages
+          reply.data.review.editCount = 0
           reply.data.summary.totalReviews = 2
           reply.data.summary.breakdown[0].count = 2
           return { snapshot: "reviews_create_201", body: reply }
+        },
+      },
+      {
+        method: "PUT",
+        path: "/api/v1/reviews/rev-202",
+        auth: "bearer",
+        unauthenticatedSnapshot: "bff_unauthenticated_401",
+        requestSnapshot: "reviews_update_200",
+        handle: ({ body }) => {
+          const payload = (body ?? {}) as { comment?: string; images?: string[] }
+          state.edited = true
+          state.newComment = payload.comment ?? state.newComment
+          state.newImages = payload.images ?? state.newImages
+          const reply = structuredClone(baseUpdate)
+          reply.data.review.id = "rev-202"
+          reply.data.review.comment = state.newComment
+          reply.data.review.images = state.newImages
+          reply.data.review.editCount = 1
+          reply.data.summary.totalReviews = 2
+          reply.data.summary.breakdown[0].count = 2
+          return { snapshot: "reviews_update_200", body: reply }
         },
       },
     ]
@@ -241,14 +286,37 @@ test.describe("Mode 2 (Shape-Locked Mock): Storefront Product Reviews & Photo Up
     ).toBeVisible()
     await expect(page.getByTestId("reviews-total-count")).toContainText("2 đánh giá")
 
+    // Edit newly created review once -> edit button disappears and "Đã chỉnh sửa" badge shows
+    const myReview202 = page.getByTestId("my-review-rev-202")
+    await expect(myReview202.getByRole("button", { name: "Xóa" })).toHaveCount(0)
+    await page.getByTestId("edit-review-rev-202").click()
+    await expect(page.getByText(/1 lần duy nhất/i)).toBeVisible()
+    await page.getByLabel("Nhận xét của bạn").fill("Pin cực trâu, màn hình đẹp xuất sắc (đã cập nhật)!")
+    const updateResp = page.waitForResponse(
+      (resp) => resp.url().endsWith("/api/v1/reviews/rev-202") && resp.status() === 200
+    )
+    await page.getByRole("button", { name: "Lưu thay đổi" }).click()
+    await updateResp
+
+    await expect(page.getByTestId("edit-review-rev-202")).toHaveCount(0)
+    await expect(myReview202.getByText("Đã chỉnh sửa")).toBeVisible()
+    await expect(
+      page
+        .getByTestId("review-card-rev-202")
+        .getByText("Pin cực trâu, màn hình đẹp xuất sắc (đã cập nhật)!")
+    ).toBeVisible()
+
     await page.reload()
     await expect(
-      page.getByTestId("review-card-rev-202").getByText("Pin trâu, màn hình đẹp xuất sắc!")
+      page
+        .getByTestId("review-card-rev-202")
+        .getByText("Pin cực trâu, màn hình đẹp xuất sắc (đã cập nhật)!")
     ).toBeVisible()
+    await expect(page.getByTestId("edit-review-rev-202")).toHaveCount(0)
 
     await page.screenshot({
       path: path.join(IMGS_DIR, "01-storefront-product-reviews-desktop.png"),
-      fullPage: false,
+      fullPage: true,
     })
   })
 })

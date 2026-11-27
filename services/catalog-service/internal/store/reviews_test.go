@@ -164,10 +164,16 @@ func TestReviewsStoreIntegration(t *testing.T) {
 		t.Fatalf("re-hide B: %v", err)
 	}
 
-	// 5. Admin reply + ListAdminReviews filters.
+	// 5. Admin reply succeeds once; subsequent replies or blank clears are rejected.
+	if _, err := s.ReplyProductReview(ctx, revA.ID, "admin-1", "   "); err == nil {
+		t.Fatal("expected blank admin reply to fail")
+	}
 	repliedA, err := s.ReplyProductReview(ctx, revA.ID, "admin-1", "Cam on quy khach!")
 	if err != nil || repliedA.AdminReply != "Cam on quy khach!" || repliedA.AdminRepliedAt == nil {
 		t.Fatalf("reply failed: rev=%+v err=%v", repliedA, err)
+	}
+	if _, err := s.ReplyProductReview(ctx, revA.ID, "admin-1", "Phan hoi lan 2"); !errors.Is(err, domain.ErrReviewAlreadyReplied) {
+		t.Fatalf("expected ErrReviewAlreadyReplied on second reply, got %v", err)
 	}
 	adminRes, err := s.ListAdminReviews(ctx, domain.AdminReviewFilter{Status: domain.AdminReviewStatusHidden})
 	if err != nil || adminRes.TotalItems != 1 || adminRes.VisibleCount != 1 || adminRes.HiddenCount != 1 {
@@ -179,7 +185,10 @@ func TestReviewsStoreIntegration(t *testing.T) {
 		t.Fatalf("expected ErrReviewForbidden on update, got %v", err)
 	}
 
-	// Owner updates review A to 4 stars and keeps image -> products.rating becomes 4.0.
+	// Owner updates review A once -> edit_count becomes 1, products.rating becomes 4.0.
+	if revA.EditCount != 0 {
+		t.Fatalf("expected initial edit_count=0, got %d", revA.EditCount)
+	}
 	updatedA, sumAfterUpdate, err := s.UpdateReview(ctx, domain.UpdateReviewInput{
 		UserID:   userA,
 		ReviewID: revA.ID,
@@ -187,17 +196,44 @@ func TestReviewsStoreIntegration(t *testing.T) {
 		Comment:  "Cap nhat sau 1 tuan",
 		Images:   []string{imgURL},
 	}, 24*time.Hour)
-	if err != nil || updatedA.Rating != 4 || sumAfterUpdate.TotalReviews != 1 || math.Abs(sumAfterUpdate.AverageRating-4.0) > 0.001 {
+	if err != nil || updatedA.Rating != 4 || updatedA.EditCount != 1 || sumAfterUpdate.TotalReviews != 1 || math.Abs(sumAfterUpdate.AverageRating-4.0) > 0.001 {
 		t.Fatalf("update review A failed: rev=%+v sum=%+v err=%v", updatedA, sumAfterUpdate, err)
 	}
 
-	// 7. Deleting review A orphans its attached media asset and resets visible product rating to 0/0.
+	// Second edit by owner is rejected with ErrReviewEditLimitReached.
+	if _, _, err := s.UpdateReview(ctx, domain.UpdateReviewInput{
+		UserID:   userA,
+		ReviewID: revA.ID,
+		Rating:   2,
+		Comment:  "Thu sua lan 2",
+	}, 24*time.Hour); !errors.Is(err, domain.ErrReviewEditLimitReached) {
+		t.Fatalf("expected ErrReviewEditLimitReached on second edit, got %v", err)
+	}
+
+	// 7. Deleting review A orphans its attached media asset, resets visible product rating to 0/0,
+	// and does NOT re-enable review eligibility for the consumed order.
 	_, sumAfterDel, err := s.DeleteReview(ctx, userA, revA.ID, 24*time.Hour)
 	if err != nil {
 		t.Fatalf("delete review A: %v", err)
 	}
 	if sumAfterDel.TotalReviews != 0 || sumAfterDel.AverageRating != 0 {
 		t.Fatalf("expected 0 reviews after deleting visible review, got %+v", sumAfterDel)
+	}
+	eligAfterDel, err := s.GetReviewEligibility(ctx, userA, productID)
+	if err != nil {
+		t.Fatalf("get eligibility after delete: %v", err)
+	}
+	if eligAfterDel.CanReview || len(eligAfterDel.EligibleOrders) != 1 || !eligAfterDel.EligibleOrders[0].Reviewed {
+		t.Fatalf("expected orderA to remain consumed after delete, got %+v", eligAfterDel)
+	}
+	if _, _, err := s.CreateReview(ctx, domain.CreateReviewInput{
+		UserID:    userA,
+		ProductID: productID,
+		OrderID:   orderA,
+		Rating:    5,
+		Comment:   "Bypass attempt",
+	}, 24*time.Hour); !errors.Is(err, domain.ErrReviewAlreadyExists) {
+		t.Fatalf("expected ErrReviewAlreadyExists when re-reviewing consumed order, got %v", err)
 	}
 	var assetStatus string
 	if err := pool.QueryRow(ctx, `SELECT status FROM product_media_assets WHERE id = $1::uuid`, uploadID).Scan(&assetStatus); err != nil {

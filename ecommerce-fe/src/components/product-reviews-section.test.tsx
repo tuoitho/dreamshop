@@ -10,7 +10,6 @@ vi.mock("@/lib/api", () => ({
   getReviewEligibility: vi.fn(),
   createProductReview: vi.fn(),
   updateProductReview: vi.fn(),
-  deleteProductReview: vi.fn(),
   uploadReviewMediaFile: vi.fn(),
 }))
 
@@ -41,6 +40,7 @@ const SAMPLE_REVIEW = {
   adminRepliedAt: "2026-11-26T05:00:00Z",
   createdAt: "2026-11-26T04:00:00Z",
   updatedAt: "2026-11-26T04:00:00Z",
+  editCount: 0,
 }
 
 describe("ProductReviewsSection", () => {
@@ -123,44 +123,58 @@ describe("ProductReviewsSection", () => {
     expect(onSummaryChange).toHaveBeenCalledWith(expect.objectContaining({ totalReviews: 2 }))
   })
 
-  it("supports editing, deleting own review, and applying star/image/sort filters", async () => {
+  it("allows editing own review once, hides delete button, locks editing after first edit, and applies filters", async () => {
     const ownReview = {
       ...SAMPLE_REVIEW,
       id: "rev-own",
       userId: "user-1",
       authorName: "Customer One",
       comment: "Đánh giá ban đầu",
+      editCount: 0,
     }
-    vi.mocked(api.getReviewEligibility).mockResolvedValue({
-      canReview: false,
-      eligibleOrders: [
-        {
-          orderId: "ord-1",
-          orderCode: "ORD-20261126-001",
-          skuId: "dt-1-v1",
-          variantLabel: "256GB · Tiêu chuẩn",
-          deliveredAt: "2026-11-26T03:00:00Z",
-          reviewed: true,
-          reviewId: "rev-own",
-        },
-      ],
-      myReviews: [ownReview],
-    })
+    const editedReview = {
+      ...ownReview,
+      rating: 4,
+      comment: "Đã cập nhật",
+      editCount: 1,
+    }
+    vi.mocked(api.getReviewEligibility)
+      .mockResolvedValueOnce({
+        canReview: false,
+        eligibleOrders: [
+          {
+            orderId: "ord-1",
+            orderCode: "ORD-20261126-001",
+            skuId: "dt-1-v1",
+            variantLabel: "256GB · Tiêu chuẩn",
+            deliveredAt: "2026-11-26T03:00:00Z",
+            reviewed: true,
+            reviewId: "rev-own",
+          },
+        ],
+        myReviews: [ownReview],
+      })
+      .mockResolvedValue({
+        canReview: false,
+        eligibleOrders: [
+          {
+            orderId: "ord-1",
+            orderCode: "ORD-20261126-001",
+            skuId: "dt-1-v1",
+            variantLabel: "256GB · Tiêu chuẩn",
+            deliveredAt: "2026-11-26T03:00:00Z",
+            reviewed: true,
+            reviewId: "rev-own",
+          },
+        ],
+        myReviews: [editedReview],
+      })
     vi.mocked(api.updateProductReview).mockResolvedValue({
-      review: { ...ownReview, rating: 4, comment: "Đã cập nhật" },
+      review: editedReview,
       summary: {
         averageRating: 4,
         totalReviews: 1,
         breakdown: [{ rating: 5, count: 0 }, { rating: 4, count: 1 }, { rating: 3, count: 0 }, { rating: 2, count: 0 }, { rating: 1, count: 0 }],
-      },
-    })
-    vi.mocked(api.deleteProductReview).mockResolvedValue({
-      reviewId: "rev-own",
-      productId: "dt-1",
-      summary: {
-        averageRating: 0,
-        totalReviews: 0,
-        breakdown: [5, 4, 3, 2, 1].map((rating) => ({ rating, count: 0 })),
       },
     })
 
@@ -171,9 +185,11 @@ describe("ProductReviewsSection", () => {
     )
 
     expect(await screen.findByTestId("my-review-rev-own")).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Xóa" })).not.toBeInTheDocument()
 
-    // Edit own review
-    await userEvent.click(screen.getByRole("button", { name: "Sửa" }))
+    // Edit own review once
+    await userEvent.click(screen.getByRole("button", { name: /Sửa/ }))
+    expect(screen.getByText(/1 lần duy nhất/i)).toBeInTheDocument()
     await userEvent.click(screen.getByRole("radio", { name: "4 sao" }))
     const input = screen.getByLabelText("Nhận xét của bạn")
     await userEvent.clear(input)
@@ -187,6 +203,12 @@ describe("ProductReviewsSection", () => {
       })
     })
 
+    // After first edit (editCount === 1), edit button is gone and badge is shown
+    await waitFor(() => {
+      expect(screen.queryByRole("button", { name: /Sửa/ })).not.toBeInTheDocument()
+    })
+    expect(screen.getByText("Đã chỉnh sửa")).toBeInTheDocument()
+
     // Filter by hasImages and sort by highest
     await userEvent.click(screen.getByRole("button", { name: "Có hình ảnh" }))
     await userEvent.selectOptions(screen.getByLabelText("Sắp xếp đánh giá"), "highest")
@@ -196,12 +218,6 @@ describe("ProductReviewsSection", () => {
         expect.objectContaining({ hasImages: true, sort: "highest" }),
         expect.any(AbortSignal)
       )
-    })
-
-    // Delete own review
-    await userEvent.click(screen.getByRole("button", { name: "Xóa" }))
-    await waitFor(() => {
-      expect(api.deleteProductReview).toHaveBeenCalledWith("rev-own")
     })
   })
 })

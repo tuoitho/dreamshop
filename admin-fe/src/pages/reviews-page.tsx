@@ -117,10 +117,11 @@ export function ReviewsPage() {
 
   async function handleSaveReply(e: FormEvent) {
     e.preventDefault()
-    if (!replyingReview || replySaving) return
+    const trimmed = replyDraft.trim()
+    if (!replyingReview || replySaving || !trimmed) return
     setReplySaving(true)
     try {
-      await replyAdminReview(replyingReview.id, replyDraft.trim())
+      await replyAdminReview(replyingReview.id, trimmed)
       setReplyingReview(null)
       setReplyDraft("")
       await loadReviews()
@@ -332,6 +333,7 @@ export function ReviewsPage() {
                         </div>
                         <div className="mt-1 text-[11px] text-muted-foreground">
                           {formatDateTime(review.createdAt)}
+                          {(review.editCount ?? 0) > 0 && " · Đã chỉnh sửa"}
                         </div>
                       </TableCell>
                       <TableCell className="align-top">
@@ -380,19 +382,26 @@ export function ReviewsPage() {
                       </TableCell>
                       <TableCell className="align-top text-right">
                         {canModerate ? (
-                          <div className="flex justify-end gap-1.5">
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="outline"
-                              onClick={() => {
-                                setReplyingReview(review)
-                                setReplyDraft(review.adminReply ?? "")
-                              }}
-                            >
-                              <MessageSquareReply className="size-3.5" />
-                              {review.adminReply ? "Sửa phản hồi" : "Phản hồi"}
-                            </Button>
+                          <div className="flex items-center justify-end gap-1.5">
+                            {review.adminReply || review.adminRepliedAt ? (
+                              <Badge variant="outline" className="text-[11px] text-muted-foreground">
+                                Đã phản hồi
+                              </Badge>
+                            ) : (
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                data-testid={`reply-review-${review.id}`}
+                                onClick={() => {
+                                  setReplyingReview(review)
+                                  setReplyDraft("")
+                                }}
+                              >
+                                <MessageSquareReply className="size-3.5" />
+                                Phản hồi
+                              </Button>
+                            )}
                             {review.hidden ? (
                               <Button
                                 type="button"
@@ -483,7 +492,7 @@ export function ReviewsPage() {
               htmlFor="admin-review-reply-input"
               className="mt-4 block text-xs font-medium text-muted-foreground"
             >
-              Nội dung phản hồi chính thức (để trống để xóa phản hồi)
+              Nội dung phản hồi chính thức (chỉ được gửi 1 lần, không thể chỉnh sửa sau khi lưu)
             </label>
             <textarea
               id="admin-review-reply-input"
@@ -505,7 +514,7 @@ export function ReviewsPage() {
               >
                 Hủy
               </Button>
-              <Button type="submit" disabled={replySaving}>
+              <Button type="submit" disabled={replySaving || !replyDraft.trim()}>
                 {replySaving ? "Đang lưu..." : "Lưu phản hồi"}
               </Button>
             </div>
