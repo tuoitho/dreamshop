@@ -13,6 +13,7 @@ import (
 	"ecommerce.local/notification-service/internal/email"
 	"ecommerce.local/notification-service/internal/identity"
 	"ecommerce.local/notification-service/internal/store"
+	"google.golang.org/grpc/metadata"
 )
 
 type NotificationRepository interface {
@@ -156,13 +157,18 @@ func (p *Processor) Process(ctx context.Context, routingKey string, body []byte)
 		}
 	}
 
+	corrID := strings.TrimSpace(env.CorrelationID)
+	if corrID != "" {
+		ctx = metadata.AppendToOutgoingContext(ctx, "x-trace-id", corrID)
+	}
+
 	// Best-effort email dispatch: failures are logged and recorded in email_deliveries
 	// without rolling back already committed in-app notifications.
 	if rendered.CustomerEmail != nil && data.UserID != "" && p.emailSender != nil {
-		p.dispatchCustomerEmail(ctx, eventID, data.UserID, data.RecipientName, rendered.CustomerEmail)
+		p.dispatchCustomerEmail(ctx, eventID, corrID, data.UserID, data.RecipientName, rendered.CustomerEmail)
 	}
 	if rendered.AdminEmail != nil && p.adminAlertEmail != "" && p.emailSender != nil {
-		p.dispatchSingleEmail(ctx, eventID, rendered.AdminEmail(p.adminAlertEmail))
+		p.dispatchSingleEmail(ctx, eventID, corrID, rendered.AdminEmail(p.adminAlertEmail))
 	}
 
 	return nil
@@ -170,7 +176,7 @@ func (p *Processor) Process(ctx context.Context, routingKey string, body []byte)
 
 func (p *Processor) dispatchCustomerEmail(
 	ctx context.Context,
-	eventID, userID, fallbackName string,
+	eventID, corrID, userID, fallbackName string,
 	build func(email, fullName string) *domain.EmailMessage,
 ) {
 	if p.identityClient == nil {
@@ -179,7 +185,7 @@ func (p *Processor) dispatchCustomerEmail(
 	profile, err := p.identityClient.GetUser(ctx, userID)
 	if err != nil {
 		slog.WarnContext(ctx, "failed to resolve customer email from identity-service",
-			"event_id", eventID, "user_id", userID, "error", err)
+			"event_id", eventID, "correlation_id", corrID, "user_id", userID, "error", err)
 		_ = p.repo.RecordEmailDelivery(ctx, eventID, "", "", "FAILED", truncateErr(err))
 		return
 	}
@@ -191,16 +197,16 @@ func (p *Processor) dispatchCustomerEmail(
 	if name == "" {
 		name = fallbackName
 	}
-	p.dispatchSingleEmail(ctx, eventID, build(profile.Email, name))
+	p.dispatchSingleEmail(ctx, eventID, corrID, build(profile.Email, name))
 }
 
-func (p *Processor) dispatchSingleEmail(ctx context.Context, eventID string, msg *domain.EmailMessage) {
+func (p *Processor) dispatchSingleEmail(ctx context.Context, eventID, corrID string, msg *domain.EmailMessage) {
 	if msg == nil {
 		return
 	}
 	if err := p.emailSender.Send(ctx, msg); err != nil {
 		slog.WarnContext(ctx, "failed to send notification email",
-			"event_id", eventID, "to", msg.To, "subject", msg.Subject, "error", err)
+			"event_id", eventID, "correlation_id", corrID, "to", msg.To, "subject", msg.Subject, "error", err)
 		_ = p.repo.RecordEmailDelivery(ctx, eventID, msg.To, msg.Subject, "FAILED", truncateErr(err))
 		return
 	}

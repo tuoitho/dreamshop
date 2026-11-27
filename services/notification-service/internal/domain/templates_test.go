@@ -78,4 +78,14 @@ func TestRenderForEventCoversCustomerAndAdminScenarios(t *testing.T) {
 			t.Fatalf("expected both customer and admin alert for timeout cancel, got cust=%v admin=%v", r2.Customer, r2.Admin)
 		}
 	})
+
+	t.Run("retry redelivery with queue name as routing key still renders via eventType", func(t *testing.T) {
+		res := RenderForEvent("notification.events", "OrderDelivered", "evt-retry-1", baseData, "http://localhost:5173", "http://localhost:5174")
+		if res.Customer == nil {
+			t.Fatal("expected customer notification when routingKey is queue name on retry")
+		}
+		if res.Customer.EventType != "OrderDelivered" {
+			t.Fatalf("EventType = %q, want OrderDelivered", res.Customer.EventType)
+		}
+	})
 }

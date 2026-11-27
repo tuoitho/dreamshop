@@ -181,12 +181,14 @@ export function useAdminNotifications(enabled: boolean) {
       const now = new Date().toISOString()
       setItems((prev) => prev.map((item) => (item.read ? item : { ...item, read: true, readAt: now })))
       setUnreadCount(res.unreadCount)
+    } catch {
+      void refresh()
     } finally {
       if (mountedRef.current) {
         setBusy(false)
       }
     }
-  }, [busy])
+  }, [busy, refresh])
 
   return {
     items,

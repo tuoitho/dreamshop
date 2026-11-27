@@ -45,9 +45,10 @@ type fakeNotificationClient struct {
 	markAdminResp  *notificationv1.MarkAdminNotificationReadResponse
 	markAllAdmResp *notificationv1.MarkAllAdminNotificationsReadResponse
 
-	ticketResp *notificationv1.CreateWebSocketTicketResponse
-	stream     notification.Stream
-	err        error
+	ticketResp   *notificationv1.CreateWebSocketTicketResponse
+	stream       notification.Stream
+	streamCalled bool
+	err          error
 }
 
 func (f *fakeNotificationClient) ListNotifications(context.Context, *notificationv1.ListNotificationsRequest) (*notificationv1.ListNotificationsResponse, error) {
@@ -105,6 +106,7 @@ func (f *fakeNotificationClient) CreateWebSocketTicket(context.Context, string, 
 	return f.ticketResp, nil
 }
 func (f *fakeNotificationClient) StreamNotifications(context.Context, string) (notification.Stream, error) {
+	f.streamCalled = true
 	if f.err != nil {
 		return nil, f.err
 	}
@@ -184,6 +186,58 @@ func TestNotificationsWebSocketRejectsInvalidTicketAndStreamsLiveEvents(t *testi
 		}
 		if f2.Event != "notification" || f2.Notification == nil || f2.Notification.ID != "notif-ws-1" || f2.UnreadCount == nil || *f2.UnreadCount != 2 {
 			t.Fatalf("unexpected notification frame: %+v", f2)
+		}
+	})
+
+	t.Run("disallowed origin returns 403 without consuming one-time ticket", func(t *testing.T) {
+		client := &fakeNotificationClient{
+			stream: &fakeNotificationStream{
+				events: []*notificationv1.StreamNotificationsResponse{{Event: "connected", UnreadCount: 0}},
+			},
+		}
+		mux := http.NewServeMux()
+		NewNotificationsHandler(client, "").Register(mux)
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/ws/notifications?ticket=valid-123", nil)
+		req.Host = "bff-service:8080"
+		req.Header.Set("Origin", "https://evil.example.com")
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, req)
+		if rec.Code != http.StatusForbidden {
+			t.Fatalf("status = %d, want 403", rec.Code)
+		}
+		if client.streamCalled {
+			t.Fatal("StreamNotifications must not be called when Origin is rejected")
+		}
+	})
+
+	t.Run("same-origin production request behind Kong proxy with X-Forwarded-Host upgrades cleanly", func(t *testing.T) {
+		client := &fakeNotificationClient{
+			stream: &fakeNotificationStream{
+				events: []*notificationv1.StreamNotificationsResponse{{Event: "connected", UnreadCount: 5}},
+			},
+		}
+		mux := http.NewServeMux()
+		NewNotificationsHandler(client, "").Register(mux)
+		ts := httptest.NewServer(mux)
+		defer ts.Close()
+
+		wsURL := "ws" + strings.TrimPrefix(ts.URL, "http") + "/api/v1/ws/notifications?ticket=prod-123"
+		headers := http.Header{
+			"Origin":           []string{"https://shop.example.com"},
+			"X-Forwarded-Host": []string{"shop.example.com"},
+		}
+		conn, resp, err := websocket.DefaultDialer.Dial(wsURL, headers)
+		if err != nil {
+			t.Fatalf("expected Kong forwarded same-origin WS dial to succeed, got err=%v resp=%v", err, resp)
+		}
+		defer func() { _ = conn.Close() }()
+
+		var f1 wsFrame
+		if err := conn.ReadJSON(&f1); err != nil {
+			t.Fatalf("read connected frame: %v", err)
+		}
+		if f1.Event != "connected" || f1.UnreadCount == nil || *f1.UnreadCount != 5 {
+			t.Fatalf("unexpected connected frame: %+v", f1)
 		}
 	})
 }

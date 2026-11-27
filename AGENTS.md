@@ -202,16 +202,18 @@ on Linux/WSL) and verify the listed health endpoint after startup.
   payment callbacks, and admin product/media/inventory workflows (with direct
   browser presigned `PUT` uploads to MinIO).
 - Internal service calls use direct private gRPC. BFF calls Catalog at `50051`,
-  Inventory at `50052`, Cart at `50053`, Order at `50055`, and Payment at
-  `50056`; Order calls Identity authorization at `127.0.0.1:50054`, Catalog at
-  `50051`, Inventory at `50052`, and Payment at `50056`; Catalog and Inventory
-  call Identity authorization at `127.0.0.1:50054` with a `500ms` timeout; Cart
-  calls Catalog at `50051`, Inventory at `50052`, and Identity authorization at
+  Inventory at `50052`, Cart at `50053`, Order at `50055`, Payment at `50056`,
+  and Notification at `50057`; Order calls Identity authorization at
+  `127.0.0.1:50054`, Catalog at `50051`, Inventory at `50052`, and Payment at
+  `50056`; Catalog and Inventory call Identity authorization at
+  `127.0.0.1:50054` with a `500ms` timeout; Cart calls Catalog at `50051`,
+  Inventory at `50052`, and Identity authorization at `127.0.0.1:50054` with a
+  `500ms` timeout; Notification calls Identity authorization and `GetUser` at
   `127.0.0.1:50054` with a `500ms` timeout. Start Identity before Catalog,
-  Inventory, Cart, and Order. Do not route these calls through Kong or use
-  another service's HTTP port.
+  Inventory, Cart, Order, and Notification. Do not route these calls through
+  Kong or use another service's HTTP port.
 - Roll out authorization dependencies provider-first: Identity, then Catalog,
-  Inventory, and Cart, then BFF.
+  Inventory, Cart, Order, and Notification, then BFF.
 
 ## Naming
 

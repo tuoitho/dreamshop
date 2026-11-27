@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight, Eye, RefreshCw, Search } from "lucide-react"
 import { useCallback, useEffect, useState, type FormEvent } from "react"
+import { useSearchParams } from "react-router-dom"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -41,7 +42,15 @@ export function OrdersPage() {
   const [data, setData] = useState<AdminOrderPage | null>(null)
   const [loading, setLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
-  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const deepLinkOrderId = searchParams.get("orderId")?.trim() || null
+  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(deepLinkOrderId)
+
+  useEffect(() => {
+    if (deepLinkOrderId) {
+      setSelectedOrderId(deepLinkOrderId)
+    }
+  }, [deepLinkOrderId])
 
   const loadOrders = useCallback(
     async (signal?: AbortSignal) => {
@@ -254,7 +263,14 @@ export function OrdersPage() {
       <OrderDetailSheet
         open={selectedOrderId !== null}
         onOpenChange={(next) => {
-          if (!next) setSelectedOrderId(null)
+          if (!next) {
+            setSelectedOrderId(null)
+            if (searchParams.has("orderId")) {
+              const nextParams = new URLSearchParams(searchParams)
+              nextParams.delete("orderId")
+              setSearchParams(nextParams, { replace: true })
+            }
+          }
         }}
         orderId={selectedOrderId}
         canUpdate={canUpdate}

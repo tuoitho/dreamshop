@@ -68,6 +68,10 @@ public class OutboxRelayScheduler {
                     try {
                         publishWithConfirm(row);
                         markPublished(row.id());
+                    } catch (UnroutableOutboxEventException ex) {
+                        log.warn("No queue bound for order outbox event id={} routingKey={}; will retry while continuing batch",
+                                row.id(), row.routingKey());
+                        recordFailure(row.id(), ex.getMessage());
                     } catch (Exception ex) {
                         log.warn("Failed to publish order outbox event id={} routingKey={}: {}",
                                 row.id(), row.routingKey(), ex.getMessage());
@@ -129,7 +133,7 @@ public class OutboxRelayScheduler {
             // Published as mandatory: a broker ack still arrives for a message no queue is bound
             // to, so a returned message must stay pending until its consumer has bound a queue.
             if (cd.getReturned() != null) {
-                throw new IllegalStateException("No queue bound for routing key " + row.routingKey());
+                throw new UnroutableOutboxEventException("No queue bound for routing key " + row.routingKey());
             }
         } else {
             rabbitTemplate.send(RabbitMqConfig.EXCHANGE_NAME, row.routingKey(), message);
@@ -153,5 +157,11 @@ public class OutboxRelayScheduler {
     @PreDestroy
     public void shutdown() {
         wakeupExecutor.shutdownNow();
+    }
+
+    private static final class UnroutableOutboxEventException extends IllegalStateException {
+        UnroutableOutboxEventException(String message) {
+            super(message);
+        }
     }
 }

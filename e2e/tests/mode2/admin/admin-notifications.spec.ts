@@ -113,6 +113,12 @@ test.describe("Mode 2 (Shape-Locked Mock): Admin Operational Alerts & WebSocket"
       },
       {
         method: "GET",
+        path: "/api/v1/admin/orders/ord-9",
+        auth: "bearer",
+        handle: () => ({ snapshot: "admin_order_detail_200" }),
+      },
+      {
+        method: "GET",
         path: "/api/v1/admin/notifications",
         auth: "bearer",
         unauthenticatedSnapshot: "notifications_unauthorized_401",

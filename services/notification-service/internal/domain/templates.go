@@ -240,9 +240,19 @@ func adminEmailBuilder(eventID, eventType, orderID, subject, heading, body, ctaL
 }
 
 func normalizeEventKey(routingKey, eventType string) string {
-	rk := strings.ToLower(strings.TrimSpace(routingKey))
-	if rk != "" {
-		return rk
+	switch strings.ToLower(strings.TrimSpace(routingKey)) {
+	case "order.placed",
+		"order.confirmed",
+		"order.preparing",
+		"order.shipping",
+		"order.delivered",
+		"order.delivery_failed",
+		"order.cancelled",
+		"payment.succeeded",
+		"payment.failed",
+		"payment.refunded",
+		"payment.refund_failed":
+		return strings.ToLower(strings.TrimSpace(routingKey))
 	}
 	switch strings.TrimSpace(eventType) {
 	case "OrderPlaced":

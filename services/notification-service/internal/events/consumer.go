@@ -12,10 +12,11 @@ import (
 )
 
 const (
-	ExchangeName           = "ecommerce.events"
-	DeadLetterExchangeName = "ecommerce.events.dlx"
-	DefaultQueueName       = "notification.events"
-	maxDeliveryAttempts    = 5
+	ExchangeName            = "ecommerce.events"
+	DeadLetterExchangeName  = "ecommerce.events.dlx"
+	DefaultQueueName        = "notification.events"
+	headerOriginalRoutingKey = "x-original-routing-key"
+	maxDeliveryAttempts     = 5
 )
 
 var SubscribedRoutingKeys = []string{
@@ -132,15 +133,20 @@ func (c *Consumer) consumeSession(ctx context.Context) error {
 	}
 }
 
-func (c *Consumer) handleDelivery(ctx context.Context, ch *amqp.Channel, msg amqp.Delivery) {
-	err := c.handler.Process(ctx, msg.RoutingKey, msg.Body)
+type retryPublisher interface {
+	PublishWithContext(ctx context.Context, exchange, key string, mandatory, immediate bool, msg amqp.Publishing) error
+}
+
+func (c *Consumer) handleDelivery(ctx context.Context, ch retryPublisher, msg amqp.Delivery) {
+	effectiveRK := resolveRoutingKey(msg.RoutingKey, msg.Headers)
+	err := c.handler.Process(ctx, effectiveRK, msg.Body)
 	if err == nil {
 		_ = msg.Ack(false)
 		return
 	}
 	if errors.Is(err, ErrPermanentMessage) {
 		slog.ErrorContext(ctx, "notification permanent event failure; dead-lettering",
-			"routing_key", msg.RoutingKey, "error", err)
+			"routing_key", effectiveRK, "error", err)
 		_ = msg.Nack(false, false)
 		return
 	}
@@ -148,13 +154,16 @@ func (c *Consumer) handleDelivery(ctx context.Context, ch *amqp.Channel, msg amq
 	attempt := deliveryAttempt(msg.Headers) + 1
 	if attempt >= maxDeliveryAttempts {
 		slog.ErrorContext(ctx, "notification event exceeded max attempts; dead-lettering",
-			"attempt", attempt, "routing_key", msg.RoutingKey, "error", err)
+			"attempt", attempt, "routing_key", effectiveRK, "error", err)
 		_ = msg.Nack(false, false)
 		return
 	}
 
 	headers := cloneHeaders(msg.Headers)
 	headers["x-attempt"] = int32(attempt)
+	if effectiveRK != "" {
+		headers[headerOriginalRoutingKey] = effectiveRK
+	}
 	repubErr := ch.PublishWithContext(ctx, "", c.queueName, false, false, amqp.Publishing{
 		ContentType:  "application/json",
 		DeliveryMode: amqp.Persistent,
@@ -167,6 +176,15 @@ func (c *Consumer) handleDelivery(ctx context.Context, ch *amqp.Channel, msg amq
 		return
 	}
 	_ = msg.Ack(false)
+}
+
+func resolveRoutingKey(routingKey string, headers amqp.Table) string {
+	if headers != nil {
+		if orig, ok := headers[headerOriginalRoutingKey].(string); ok && strings.TrimSpace(orig) != "" {
+			return strings.TrimSpace(orig)
+		}
+	}
+	return strings.TrimSpace(routingKey)
 }
 
 func declareTopology(ch *amqp.Channel, queueName string) error {

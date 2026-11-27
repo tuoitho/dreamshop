@@ -191,6 +191,7 @@ services:
         paths: ["~/api/v1/ws/notifications$"]
         methods: ["GET"]
         strip_path: false
+        preserve_host: true
         plugins:
           - name: request-transformer
             config:

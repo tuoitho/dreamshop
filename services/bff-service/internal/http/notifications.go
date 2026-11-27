@@ -68,8 +68,9 @@ type wsFrame struct {
 }
 
 type NotificationsHandler struct {
-	notifications notification.Client
-	upgrader      websocket.Upgrader
+	notifications  notification.Client
+	allowedOrigins map[string]bool
+	upgrader       websocket.Upgrader
 }
 
 func NewNotificationsHandler(notifClient notification.Client, storefrontBaseURL string) *NotificationsHandler {
@@ -82,24 +83,40 @@ func NewNotificationsHandler(notifClient notification.Client, storefrontBaseURL 
 	if u, err := url.Parse(strings.TrimSpace(storefrontBaseURL)); err == nil && u.Scheme != "" && u.Host != "" {
 		allowedOrigins[u.Scheme+"://"+u.Host] = true
 	}
-	return &NotificationsHandler{
-		notifications: notifClient,
-		upgrader: websocket.Upgrader{
-			ReadBufferSize:  1024,
-			WriteBufferSize: 4096,
-			CheckOrigin: func(r *http.Request) bool {
-				origin := strings.TrimSpace(r.Header.Get("Origin"))
-				if origin == "" {
-					return true
-				}
-				if allowedOrigins[origin] {
-					return true
-				}
-				u, err := url.Parse(origin)
-				return err == nil && strings.EqualFold(u.Host, r.Host)
-			},
-		},
+	h := &NotificationsHandler{
+		notifications:  notifClient,
+		allowedOrigins: allowedOrigins,
 	}
+	h.upgrader = websocket.Upgrader{
+		ReadBufferSize:  1024,
+		WriteBufferSize: 4096,
+		CheckOrigin:     h.isAllowedOrigin,
+	}
+	return h
+}
+
+func (h *NotificationsHandler) isAllowedOrigin(r *http.Request) bool {
+	origin := strings.TrimSpace(r.Header.Get("Origin"))
+	if origin == "" {
+		return true
+	}
+	if h.allowedOrigins[origin] {
+		return true
+	}
+	u, err := url.Parse(origin)
+	if err != nil || u.Host == "" {
+		return false
+	}
+	if strings.EqualFold(u.Host, r.Host) {
+		return true
+	}
+	if fwdHost := strings.TrimSpace(r.Header.Get("X-Forwarded-Host")); fwdHost != "" {
+		firstHost := strings.TrimSpace(strings.Split(fwdHost, ",")[0])
+		if strings.EqualFold(u.Host, firstHost) {
+			return true
+		}
+	}
+	return false
 }
 
 func (h *NotificationsHandler) Register(mux *http.ServeMux) {
@@ -283,6 +300,10 @@ func (h *NotificationsHandler) createAdminWSTicket(w http.ResponseWriter, r *htt
 }
 
 func (h *NotificationsHandler) streamWebSocket(w http.ResponseWriter, r *http.Request) {
+	if !h.isAllowedOrigin(r) {
+		writeError(w, r, http.StatusForbidden, "ORIGIN_NOT_ALLOWED", "WebSocket origin is not allowed.", nil)
+		return
+	}
 	ticket := strings.TrimSpace(r.URL.Query().Get("ticket"))
 	if ticket == "" {
 		writeError(w, r, http.StatusUnauthorized, "INVALID_WS_TICKET", "WebSocket ticket is required.", nil)
