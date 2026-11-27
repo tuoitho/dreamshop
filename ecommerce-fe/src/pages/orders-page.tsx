@@ -91,7 +91,7 @@ export default function OrdersPage() {
     <main className="mx-auto max-w-5xl px-4 py-8">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight">Đơn mua của tôi</h1>
+          <h1 className="font-serif text-2xl font-bold tracking-tight sm:text-3xl">Đơn mua của tôi</h1>
           <p className="text-sm text-muted-foreground">
             Theo dõi trạng thái đơn hàng, bản chụp sản phẩm lúc đặt và lịch sử thanh toán.
           </p>
@@ -140,9 +140,11 @@ export default function OrdersPage() {
           </Button>
         </div>
       ) : orders.length === 0 ? (
-        <div className="rounded-2xl border bg-card p-12 text-center">
-          <Package className="mx-auto mb-3 size-12 text-muted-foreground" />
-          <h2 className="text-lg font-bold">Chưa có đơn hàng nào</h2>
+        <div className="flex flex-col items-center rounded-2xl border bg-card p-12 text-center">
+          <div className="mb-3 grid size-16 place-items-center rounded-2xl bg-primary/10 text-primary">
+            <Package className="size-8" />
+          </div>
+          <h2 className="font-serif text-lg font-bold">Chưa có đơn hàng nào</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Các đơn hàng đã đặt sẽ hiển thị đầy đủ tại đây.
           </p>
@@ -190,7 +192,7 @@ export default function OrdersPage() {
                 <div className="mt-2 flex flex-wrap items-center justify-between gap-3 border-t pt-3">
                   <div>
                     <span className="text-xs text-muted-foreground">Tổng thanh toán: </span>
-                    <span className="text-base font-extrabold text-primary">
+                    <span className="text-base font-extrabold text-commerce tabular-nums">
                       {formatVND(order.totalAmount)}
                     </span>
                   </div>

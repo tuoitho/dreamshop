@@ -152,7 +152,7 @@ function FavoriteItemCard({
         >
           {mediaContent}
           {discount > 0 && purchasable && (
-            <span className="absolute top-1.5 left-1.5 rounded-md bg-red-600 px-1.5 py-0.5 text-[0.65rem] font-bold text-white">
+            <span className="absolute top-1.5 left-1.5 rounded-full bg-commerce px-2 py-0.5 text-[0.65rem] font-bold text-commerce-foreground tabular-nums">
               -{discount}%
             </span>
           )}
@@ -217,7 +217,7 @@ function FavoriteItemCard({
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
             {item.rating > 0 && (
               <>
-                <Star className="size-3.5 fill-amber-400 text-amber-400" />
+                <Star className="size-3.5 fill-gold text-gold" />
                 <span className="font-semibold text-foreground">{formatRating(item.rating)}</span>
                 <span>·</span>
               </>
@@ -236,8 +236,8 @@ function FavoriteItemCard({
               )}
               <span
                 className={cn(
-                  "text-base font-bold",
-                  purchasable ? "text-red-600" : "text-muted-foreground"
+                  "text-base font-bold tabular-nums",
+                  purchasable ? "text-commerce" : "text-muted-foreground"
                 )}
               >
                 {item.maxPrice && item.maxPrice > item.price && (
@@ -256,6 +256,7 @@ function FavoriteItemCard({
                 <Button
                   type="button"
                   size="sm"
+                  variant="commerce"
                   disabled={addingToCart || pending}
                   onClick={() => void handleSingleVariantAdd()}
                 >
@@ -263,7 +264,7 @@ function FavoriteItemCard({
                   {addingToCart ? "Đang thêm..." : "Thêm vào giỏ"}
                 </Button>
               ) : (
-                <Button size="sm" variant="secondary" asChild>
+                <Button size="sm" variant="commerce" asChild>
                   <Link to={`/san-pham/${item.productId}`}>
                     <ShoppingCart className="size-4" />
                     Chọn phân loại
@@ -331,7 +332,7 @@ export default function FavoritesPage() {
 
       <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Sản phẩm yêu thích</h1>
+          <h1 className="font-serif text-2xl font-bold tracking-tight sm:text-3xl">Sản phẩm yêu thích</h1>
           {!forbidden && items.length > 0 && (
             <p className="mt-1 text-sm text-muted-foreground">
               Đã lưu {items.length} sản phẩm trong tài khoản của bạn
@@ -344,6 +345,7 @@ export default function FavoritesPage() {
             type="button"
             variant="outline"
             size="sm"
+            className="text-muted-foreground hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive"
             disabled={clearingAll}
             onClick={() => void handleClearAll()}
           >
@@ -355,7 +357,9 @@ export default function FavoritesPage() {
 
       {forbidden ? (
         <div className="mt-8 flex flex-col items-center justify-center rounded-3xl bg-card px-6 py-16 text-center ring-1 ring-foreground/10">
-          <ShieldAlert className="size-12 text-muted-foreground" />
+          <div className="grid size-16 place-items-center rounded-2xl bg-muted text-muted-foreground">
+            <ShieldAlert className="size-8" />
+          </div>
           <p className="mt-4 max-w-md text-base font-medium">
             Tính năng sản phẩm yêu thích chỉ dành cho tài khoản khách hàng.
           </p>
@@ -398,10 +402,10 @@ export default function FavoritesPage() {
         </div>
       ) : items.length === 0 ? (
         <div className="mt-8 flex flex-col items-center justify-center rounded-3xl bg-card px-6 py-20 text-center ring-1 ring-foreground/10">
-          <div className="grid size-16 place-items-center rounded-2xl bg-red-500/10 text-red-600">
+          <div className="grid size-16 place-items-center rounded-2xl bg-commerce-soft text-commerce ring-1 ring-commerce/15">
             <Heart className="size-8" />
           </div>
-          <h2 className="mt-4 text-xl font-bold">Chưa có sản phẩm yêu thích</h2>
+          <h2 className="mt-4 font-serif text-xl font-bold">Chưa có sản phẩm yêu thích</h2>
           <p className="mt-1 max-w-md text-sm text-muted-foreground">
             Hãy nhấn biểu tượng trái tim trên sản phẩm bạn quan tâm để theo dõi giá ưu đãi và tình trạng còn hàng.
           </p>

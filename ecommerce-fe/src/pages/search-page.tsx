@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import { useSearchParams } from "react-router-dom"
-import { SlidersHorizontal, X } from "lucide-react"
+import { AlertTriangle, SearchX, SlidersHorizontal, X } from "lucide-react"
 import { useCategories } from "@/hooks/use-categories"
 import { searchProducts, toErrorInfo } from "@/lib/api"
 import type { ProductSort, SearchProductsParams, SearchProductsResult } from "@/lib/types"
@@ -168,7 +168,7 @@ export default function SearchPage() {
     <div className="mx-auto max-w-7xl px-4 py-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">{headingTitle}</h1>
+          <h1 className="font-serif text-2xl font-bold tracking-tight sm:text-3xl">{headingTitle}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {result ? `${result.totalItems} sản phẩm` : "\u00A0"}
             {rawQuery && (
@@ -341,8 +341,10 @@ export default function SearchPage() {
               role="alert"
               className="flex flex-col items-center justify-center rounded-2xl border bg-card py-20 text-center"
             >
-              <span className="text-5xl">⚠️</span>
-              <h3 className="mt-4 text-lg font-bold">Không tải được danh sách sản phẩm</h3>
+              <div className="grid size-16 place-items-center rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                <AlertTriangle className="size-8" />
+              </div>
+              <h3 className="mt-4 font-serif text-lg font-bold">Không tải được danh sách sản phẩm</h3>
               <p className="mt-1 max-w-sm text-sm text-muted-foreground">{error.message}</p>
               <Button className="mt-5" onClick={() => setReloadKey((key) => key + 1)}>
                 Thử lại
@@ -381,8 +383,10 @@ export default function SearchPage() {
             </>
           ) : (
             <div className="flex flex-col items-center justify-center rounded-2xl border bg-card py-20 text-center">
-              <span className="text-5xl">🔍</span>
-              <h3 className="mt-4 text-lg font-bold">Không tìm thấy sản phẩm</h3>
+              <div className="grid size-16 place-items-center rounded-2xl bg-muted text-muted-foreground">
+                <SearchX className="size-8" />
+              </div>
+              <h3 className="mt-4 font-serif text-lg font-bold">Không tìm thấy sản phẩm</h3>
               <p className="mt-1 max-w-sm text-sm text-muted-foreground">
                 Thử từ khóa khác hoặc xóa bớt bộ lọc để xem thêm kết quả.
               </p>

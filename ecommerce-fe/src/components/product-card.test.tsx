@@ -68,6 +68,19 @@ describe("ProductCard", () => {
     expect(screen.queryByText("Từ")).not.toBeInTheDocument()
   })
 
+  it("styles the cart action button, discount badge, and active price with the commerce crimson token", () => {
+    renderCard({ price: 18990000, originalPrice: 21990000 })
+
+    const cartLink = screen.getByRole("link", { name: `Chọn phân loại của ${BASE_PRODUCT.name}` })
+    expect(cartLink).toHaveClass("text-commerce")
+
+    const discountBadge = screen.getByText("-14%")
+    expect(discountBadge).toHaveClass("bg-commerce")
+
+    const priceEl = screen.getByText(/18\.990\.000/)
+    expect(priceEl).toHaveClass("text-commerce")
+  })
+
   it("redirects unauthenticated clicks on favorite button to /login with return location", async () => {
     function LoginProbe() {
       const location = useLocation()

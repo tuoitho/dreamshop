@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react"
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom"
+import { BrandLogo } from "@/components/layout/brand-logo"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -61,10 +62,16 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-[calc(100svh-12rem)] items-center justify-center px-4 py-12">
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle className="text-xl">Đăng nhập</CardTitle>
+    <div className="flex min-h-[calc(100svh-12rem)] items-center justify-center bg-surface-warm/50 px-4 py-12">
+      <Card className="w-full max-w-sm shadow-sm">
+        <CardHeader className="space-y-1.5">
+          <div className="mb-1 flex items-center gap-2">
+            <BrandLogo className="size-7" />
+            <span className="font-serif text-base font-bold tracking-tight text-foreground">
+              DreamShop
+            </span>
+          </div>
+          <CardTitle className="font-serif text-xl">Đăng nhập</CardTitle>
           <CardDescription>Đăng nhập vào tài khoản của bạn</CardDescription>
         </CardHeader>
         <CardContent>

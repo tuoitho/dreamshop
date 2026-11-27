@@ -1,6 +1,6 @@
 import { useContext, useState } from "react"
 import { Link, useLocation, useNavigate } from "react-router-dom"
-import { Heart, ShoppingCart, Star } from "lucide-react"
+import { Flame, Heart, ShoppingCart, Star } from "lucide-react"
 import { AuthContext } from "@/context/auth-context"
 import { useFavorites } from "@/hooks/use-favorites"
 import type { ProductSummary } from "@/lib/types"
@@ -84,7 +84,7 @@ export function ProductCard({ product, className }: ProductCardProps) {
           />
         )}
         {discount > 0 && availability.purchasable && (
-          <span className="absolute top-3 left-3 rounded-full bg-primary px-2.5 py-0.5 text-[0.68rem] font-semibold tracking-wide text-primary-foreground shadow-xs">
+          <span className="absolute top-3 left-3 rounded-full bg-commerce px-2.5 py-0.5 text-[0.68rem] font-semibold tracking-wide text-commerce-foreground tabular-nums shadow-xs">
             -{discount}%
           </span>
         )}
@@ -94,8 +94,9 @@ export function ProductCard({ product, className }: ProductCardProps) {
           </span>
         ) : null}
         {availability.purchasable && product.badge === "hot" && (
-          <Badge variant="sale" className="absolute top-3 right-3 rounded-full">
-            🔥 HOT
+          <Badge variant="sale" className="absolute top-3 right-3 rounded-full px-2">
+            <Flame className="size-3 fill-current" aria-hidden="true" />
+            HOT
           </Badge>
         )}
         {availability.purchasable && product.badge === "new" && (
@@ -136,8 +137,8 @@ export function ProductCard({ product, className }: ProductCardProps) {
             </span>
             <span
               className={cn(
-                "text-[0.95rem] font-bold tracking-tight",
-                availability.purchasable ? "text-primary" : "text-muted-foreground"
+                "text-[0.95rem] font-bold tracking-tight tabular-nums",
+                availability.purchasable ? "text-commerce" : "text-muted-foreground"
               )}
             >
               {product.maxPrice && product.maxPrice > product.price && (
@@ -152,7 +153,12 @@ export function ProductCard({ product, className }: ProductCardProps) {
                 type="button"
                 size="icon"
                 variant="outline"
-                className="size-8 shrink-0 rounded-full border-border/80"
+                className={cn(
+                  "size-8 shrink-0 rounded-full transition-colors",
+                  favorited
+                    ? "border-commerce/35 bg-commerce-soft text-commerce hover:bg-commerce/15 hover:text-commerce dark:border-commerce/40 dark:bg-commerce-soft dark:hover:bg-commerce/20"
+                    : "border-border/80 text-muted-foreground hover:border-commerce/40 hover:bg-commerce-soft hover:text-commerce dark:hover:border-commerce/40 dark:hover:bg-commerce-soft"
+                )}
                 aria-label={
                   favorited
                     ? `Bỏ ${product.name} khỏi yêu thích`
@@ -162,13 +168,13 @@ export function ProductCard({ product, className }: ProductCardProps) {
                 disabled={favoriteDisabled}
                 onClick={() => void handleToggleFavorite()}
               >
-                <Heart className={cn("size-4", favorited && "fill-red-500 text-red-500")} />
+                <Heart className={cn("size-4", favorited && "fill-commerce text-commerce")} />
               </Button>
             )}
             <Button
               size="icon"
               variant="secondary"
-              className="size-8 shrink-0 rounded-full bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground"
+              className="size-8 shrink-0 rounded-full bg-commerce/10 text-commerce hover:bg-commerce hover:text-commerce-foreground"
               aria-label={`Chọn phân loại của ${product.name}`}
               asChild
             >

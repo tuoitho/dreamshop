@@ -161,7 +161,7 @@ export default function PaymentResultPage() {
           <div className="mx-auto mt-5 max-w-sm rounded-xl bg-muted/50 p-4 text-sm">
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">Tổng thanh toán</span>
-              <span className="font-bold text-primary">{formatVND(order.totalAmount)}</span>
+              <span className="font-bold text-commerce tabular-nums">{formatVND(order.totalAmount)}</span>
             </div>
             <div className="mt-2 flex items-center justify-between">
               <span className="text-muted-foreground">Phương thức</span>

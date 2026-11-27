@@ -320,7 +320,7 @@ export default function OrderDetailPage() {
           <Separator />
           <div className="flex justify-between text-base font-extrabold">
             <span>Tổng cộng</span>
-            <span className="text-primary">{formatVND(order.totalAmount)}</span>
+            <span className="text-commerce tabular-nums">{formatVND(order.totalAmount)}</span>
           </div>
         </div>
 

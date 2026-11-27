@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { Link, useSearchParams } from "react-router-dom"
-import { Minus, Plus, ShieldAlert, ShoppingCart, Trash2 } from "lucide-react"
+import { AlertTriangle, Minus, Plus, ShieldAlert, ShoppingCart, Trash2 } from "lucide-react"
 import { FREE_SHIPPING_THRESHOLD, STANDARD_SHIPPING_FEE } from "@/lib/shipping"
 import { formatVND, cn } from "@/lib/utils"
 import { ProductImage } from "@/components/product-image"
@@ -111,7 +111,7 @@ function CartItemRow({
           <Button
             variant="ghost"
             size="icon"
-            className="size-7 shrink-0"
+            className="size-7 shrink-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
             aria-label={`Xóa ${displayName}`}
             onClick={() => onRemove(item.itemId)}
           >
@@ -182,8 +182,8 @@ function CartItemRow({
             )}
             <span
               className={cn(
-                "text-sm font-bold",
-                isOrphanDeleted && item.unitPrice <= 0 ? "text-muted-foreground" : "text-red-600"
+                "text-sm font-bold tabular-nums",
+                isOrphanDeleted && item.unitPrice <= 0 ? "text-muted-foreground" : "text-commerce"
               )}
             >
               {isOrphanDeleted && item.unitPrice <= 0
@@ -227,9 +227,11 @@ export default function CartPage() {
   if (forbidden) {
     return (
       <div className="mx-auto max-w-7xl px-4 py-8">
-        <h1 className="text-2xl font-bold">Giỏ hàng</h1>
+        <h1 className="font-serif text-2xl font-bold tracking-tight">Giỏ hàng</h1>
         <div className="mt-6 flex flex-col items-center justify-center rounded-3xl bg-card px-6 py-16 text-center ring-1 ring-foreground/10">
-          <ShieldAlert className="size-12 text-muted-foreground" />
+          <div className="grid size-16 place-items-center rounded-2xl bg-muted text-muted-foreground">
+            <ShieldAlert className="size-8" />
+          </div>
           <p className="mt-4 max-w-md text-base font-medium">
             Tính năng giỏ hàng chỉ dành cho tài khoản khách hàng.
           </p>
@@ -244,8 +246,10 @@ export default function CartPage() {
   if (loadError && items.length === 0) {
     return (
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-center px-4 py-24 text-center">
-        <span className="text-5xl">⚠️</span>
-        <h1 className="mt-4 text-xl font-bold">Không tải được giỏ hàng</h1>
+        <div className="grid size-16 place-items-center rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+          <AlertTriangle className="size-8" />
+        </div>
+        <h1 className="mt-4 font-serif text-xl font-bold tracking-tight">Không tải được giỏ hàng</h1>
         <p role="alert" className="mt-1 max-w-sm text-sm text-muted-foreground">
           {loadError.message}
         </p>
@@ -285,10 +289,10 @@ export default function CartPage() {
             Một số thông tin giỏ hàng chưa được cập nhật. Vui lòng thử lại trước khi đặt hàng.
           </div>
         )}
-        <span className="grid size-20 place-items-center rounded-full bg-muted">
-          <ShoppingCart className="size-9 text-muted-foreground" />
+        <span className="grid size-20 place-items-center rounded-2xl bg-commerce-soft text-commerce ring-1 ring-commerce/15">
+          <ShoppingCart className="size-9" />
         </span>
-        <h1 className="mt-6 text-xl font-bold sm:text-2xl">Giỏ hàng đang trống</h1>
+        <h1 className="mt-6 font-serif text-xl font-bold tracking-tight sm:text-2xl">Giỏ hàng đang trống</h1>
         <p className="mt-2 max-w-sm text-sm text-muted-foreground">
           Bạn chưa có sản phẩm nào trong giỏ. Khám phá hàng nghìn sản phẩm hấp dẫn ngay bây giờ nhé!
         </p>
@@ -322,7 +326,7 @@ export default function CartPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
-      <h1 className="text-2xl font-bold">Giỏ hàng</h1>
+      <h1 className="font-serif text-2xl font-bold tracking-tight sm:text-3xl">Giỏ hàng</h1>
       <p className="mt-1 text-sm text-muted-foreground">
         {items.length} sản phẩm đang có · đã chọn {selectedCount} sản phẩm
       </p>
@@ -351,6 +355,7 @@ export default function CartPage() {
             <Button
               variant="ghost"
               size="sm"
+              className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
               disabled={selectedItems.length === 0 || loading}
               onClick={() => void removeSelected()}
             >
@@ -397,6 +402,7 @@ export default function CartPage() {
                 <Button
                   variant="ghost"
                   size="xs"
+                  className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                   disabled={loading}
                   onClick={() => void handleRemoveAllUnavailable()}
                 >
@@ -442,9 +448,17 @@ export default function CartPage() {
           <Separator className="my-4" />
           <div className="flex items-center justify-between">
             <span className="text-sm font-semibold">Tổng cộng</span>
-            <span className="text-xl font-extrabold text-red-600">{formatVND(grandTotal)}</span>
+            <span className="text-xl font-extrabold text-commerce tabular-nums">{formatVND(grandTotal)}</span>
           </div>
-          <p className="mt-1 text-xs text-muted-foreground">
+          {selectedTotal > 0 && (
+            <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden="true">
+              <div
+                className="h-full rounded-full bg-primary transition-all duration-300"
+                style={{ width: `${Math.min(100, Math.round((selectedTotal / FREE_SHIPPING_THRESHOLD) * 100))}%` }}
+              />
+            </div>
+          )}
+          <p className="mt-1.5 text-xs text-muted-foreground">
             {selectedTotal > 0 && selectedTotal < FREE_SHIPPING_THRESHOLD
               ? `Mua thêm ${formatVND(FREE_SHIPPING_THRESHOLD - selectedTotal)} để được miễn phí vận chuyển`
               : selectedTotal > 0

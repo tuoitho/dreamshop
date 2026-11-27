@@ -206,10 +206,10 @@ export default function OrderPreviewPage() {
   if (validSelectedItems.length === 0) {
     return (
       <div className="mx-auto flex max-w-3xl flex-col items-center justify-center px-4 py-24 text-center">
-        <span className="grid size-20 place-items-center rounded-full bg-muted">
-          <ShoppingBag className="size-9 text-muted-foreground" />
+        <span className="grid size-20 place-items-center rounded-2xl bg-commerce-soft text-commerce ring-1 ring-commerce/15">
+          <ShoppingBag className="size-9" />
         </span>
-        <h1 className="mt-6 text-xl font-bold sm:text-2xl">
+        <h1 className="mt-6 font-serif text-xl font-bold tracking-tight sm:text-2xl">
           Chưa có sản phẩm hợp lệ để đặt hàng
         </h1>
         <p className="mt-2 max-w-sm text-sm text-muted-foreground">
@@ -372,7 +372,7 @@ export default function OrderPreviewPage() {
           <ArrowLeft /> Quay lại giỏ hàng
         </Link>
       </Button>
-      <h1 className="mt-4 text-2xl font-bold">Xác nhận đơn hàng</h1>
+      <h1 className="mt-4 font-serif text-2xl font-bold tracking-tight sm:text-3xl">Xác nhận đơn hàng</h1>
       <p className="mt-1 text-sm text-muted-foreground">
         Kiểm tra địa chỉ nhận hàng, phương thức thanh toán và sản phẩm trước khi đặt mua.
       </p>
@@ -654,9 +654,17 @@ export default function OrderPreviewPage() {
           <Separator className="my-4" />
           <div className="flex items-center justify-between">
             <span className="text-sm font-semibold">Tổng cộng</span>
-            <span className="text-xl font-extrabold text-red-600">{formatVND(total)}</span>
+            <span className="text-xl font-extrabold text-commerce tabular-nums">{formatVND(total)}</span>
           </div>
-          <p className="mt-1 text-xs text-muted-foreground">
+          {subtotal > 0 && (
+            <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden="true">
+              <div
+                className="h-full rounded-full bg-primary transition-all duration-300"
+                style={{ width: `${Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100))}%` }}
+              />
+            </div>
+          )}
+          <p className="mt-1.5 text-xs text-muted-foreground">
             {subtotal < FREE_SHIPPING_THRESHOLD
               ? `Mua thêm ${formatVND(FREE_SHIPPING_THRESHOLD - subtotal)} để được miễn phí vận chuyển`
               : "Đơn hàng của bạn được miễn phí vận chuyển 🎉"}

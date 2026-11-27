@@ -284,6 +284,9 @@ describe("CartPage availability and selection", () => {
     )
     expect(screen.getByRole("heading", { name: "Giỏ hàng đang trống" })).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Tiếp tục mua sắm" })).toHaveAttribute("href", "/")
+    const emptyCartSvg = document.querySelector("svg.lucide-shopping-cart")
+    expect(emptyCartSvg).not.toBeNull()
+    expect(emptyCartSvg?.parentElement).toHaveClass("text-commerce")
   })
 
   it("renders item.imageUrl when provided and disables 'Xóa đã chọn' when nothing is selected", () => {

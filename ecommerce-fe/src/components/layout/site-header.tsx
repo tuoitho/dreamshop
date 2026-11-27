@@ -151,7 +151,7 @@ export function SiteHeader() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Tìm sản phẩm, thương hiệu..."
-            className="h-10 rounded-full border-transparent bg-muted pl-10 pr-4 text-sm transition-colors focus-visible:border-primary/40 focus-visible:bg-background"
+            className="h-10 rounded-full border-border/70 bg-surface-warm pl-10 pr-4 text-sm transition-colors focus-visible:border-primary/50 focus-visible:bg-background"
             aria-label="Tìm kiếm sản phẩm"
           />
         </form>
@@ -193,7 +193,7 @@ export function SiteHeader() {
                       className="flex cursor-pointer select-none items-center gap-2 rounded-md px-2.5 py-1.5 text-sm outline-none focus:bg-muted focus:text-foreground data-[highlighted]:bg-muted data-[highlighted]:text-foreground"
                     >
                       <Link to="/don-hang">
-                        <Package className="size-4 text-muted-foreground" />
+                        <Package className="size-4 text-primary" />
                         <span>Đơn mua</span>
                       </Link>
                     </DropdownMenu.Item>
@@ -204,7 +204,7 @@ export function SiteHeader() {
                       className="flex cursor-pointer select-none items-center gap-2 rounded-md px-2.5 py-1.5 text-sm outline-none focus:bg-muted focus:text-foreground data-[highlighted]:bg-muted data-[highlighted]:text-foreground"
                     >
                       <Link to="/yeu-thich">
-                        <Heart className="size-4 text-muted-foreground" />
+                        <Heart className="size-4 text-commerce" />
                         <span>Sản phẩm yêu thích</span>
                       </Link>
                     </DropdownMenu.Item>
@@ -231,11 +231,22 @@ export function SiteHeader() {
             </Button>
           )}
           {!favoritesForbidden && (
-            <Button variant="ghost" size="icon" className="relative rounded-full" asChild aria-label="Sản phẩm yêu thích">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="relative rounded-full text-commerce hover:bg-commerce/10 hover:text-commerce"
+              asChild
+              aria-label="Sản phẩm yêu thích"
+            >
               <Link to="/yeu-thich">
-                <Heart />
+                <Heart
+                  className={cn(
+                    "text-commerce transition-colors",
+                    favoriteCount > 0 && "fill-commerce/15"
+                  )}
+                />
                 {favoriteCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-[0.6rem] font-bold text-primary-foreground">
+                  <span className="absolute -top-0.5 -right-0.5 grid min-w-4 place-items-center rounded-full bg-commerce px-1 text-[0.6rem] font-bold text-commerce-foreground tabular-nums ring-2 ring-background">
                     {favoriteCount > 99 ? "99+" : favoriteCount}
                   </span>
                 )}
@@ -243,11 +254,17 @@ export function SiteHeader() {
             </Button>
           )}
           {!cartForbidden && (
-            <Button variant="ghost" size="icon" className="relative rounded-full" asChild aria-label="Giỏ hàng">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="relative rounded-full text-commerce hover:bg-commerce/10 hover:text-commerce"
+              asChild
+              aria-label="Giỏ hàng"
+            >
               <Link to="/gio-hang">
-                <ShoppingCart />
+                <ShoppingCart className="text-commerce" />
                 {totalQuantity > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-[0.6rem] font-bold text-primary-foreground">
+                  <span className="absolute -top-0.5 -right-0.5 grid min-w-4 place-items-center rounded-full bg-commerce px-1 text-[0.6rem] font-bold text-commerce-foreground tabular-nums ring-2 ring-background">
                     {totalQuantity > 99 ? "99+" : totalQuantity}
                   </span>
                 )}
@@ -357,16 +374,22 @@ export function SiteHeader() {
 
           {TOP_NAV_LINKS.map((link) => {
             const active = isNavLinkActive(link.to, location.pathname, location.search)
+            const isPromo = link.to.includes("giam-gia=1")
             return (
               <Link
                 key={link.to}
                 to={link.to}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative px-3 py-2 text-sm font-medium transition-colors hover:text-primary",
+                  "relative px-3 py-2 text-sm font-medium transition-colors",
+                  isPromo ? "hover:text-commerce" : "hover:text-primary",
                   active
-                    ? "font-semibold text-primary after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary"
-                    : "text-muted-foreground"
+                    ? isPromo
+                      ? "font-semibold text-commerce after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-commerce"
+                      : "font-semibold text-primary after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary"
+                    : isPromo
+                      ? "text-commerce/90"
+                      : "text-muted-foreground"
                 )}
               >
                 {link.label}
@@ -395,14 +418,21 @@ export function SiteHeader() {
           <div className="grid gap-1 px-2 pb-2">
             {TOP_NAV_LINKS.map((link) => {
               const active = isNavLinkActive(link.to, location.pathname, location.search)
+              const isPromo = link.to.includes("giam-gia=1")
               return (
                 <Link
                   key={link.to}
                   to={link.to}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "rounded-lg px-3 py-2 text-sm font-medium hover:bg-muted hover:text-foreground",
-                    active ? "bg-primary/10 font-semibold text-primary" : "text-muted-foreground"
+                    "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                    active
+                      ? isPromo
+                        ? "bg-commerce-soft font-semibold text-commerce"
+                        : "bg-primary/10 font-semibold text-primary"
+                      : isPromo
+                        ? "text-commerce/90 hover:bg-commerce-soft hover:text-commerce"
+                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
                   )}
                   onClick={() => setMenuOpen(false)}
                 >
@@ -455,7 +485,7 @@ export function SiteHeader() {
                     className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-muted"
                     onClick={() => setMenuOpen(false)}
                   >
-                    <Package className="size-4 text-muted-foreground" />
+                    <Package className="size-4 text-primary" />
                     <span>Đơn mua</span>
                   </Link>
                 )}
@@ -465,7 +495,7 @@ export function SiteHeader() {
                     className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-foreground hover:bg-muted"
                     onClick={() => setMenuOpen(false)}
                   >
-                    <Heart className="size-4 text-muted-foreground" />
+                    <Heart className="size-4 text-commerce" />
                     <span>Sản phẩm yêu thích</span>
                   </Link>
                 )}

@@ -272,6 +272,9 @@ describe("SiteHeader", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Mở menu" }))
     expect(screen.getByRole("link", { name: /Sách/ })).toHaveAttribute("href", "/tim-kiem?danh-muc=sach")
+    const promoLinks = screen.getAllByRole("link", { name: "Khuyến mãi" })
+    expect(promoLinks.length).toBeGreaterThanOrEqual(2)
+    expect(promoLinks[promoLinks.length - 1]).toHaveClass("text-commerce")
   })
 
   it("renders favorites icon badge and menu links for customers and hides them when forbidden", async () => {
@@ -285,10 +288,14 @@ describe("SiteHeader", () => {
     const headerFavLink = screen.getByRole("link", { name: "Sản phẩm yêu thích" })
     expect(headerFavLink).toHaveAttribute("href", "/yeu-thich")
     expect(headerFavLink).toHaveTextContent("99+")
+    expect(headerFavLink.querySelector("svg")).toHaveClass("text-commerce")
+    expect(screen.getByText("99+")).toHaveClass("bg-commerce")
 
     const headerCartLink = screen.getByRole("link", { name: "Giỏ hàng" })
     expect(headerCartLink).toHaveAttribute("href", "/gio-hang")
     expect(headerCartLink).toHaveTextContent("3")
+    expect(headerCartLink.querySelector("svg")).toHaveClass("text-commerce")
+    expect(screen.getByText("3")).toHaveClass("bg-commerce")
 
     await userEvent.click(screen.getByRole("button", { name: "Nguyễn Văn A" }))
     expect(await screen.findByRole("menuitem", { name: "Đơn mua" })).toHaveAttribute("href", "/don-hang")

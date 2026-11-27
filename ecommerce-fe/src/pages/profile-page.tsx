@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react"
 import { useNavigate } from "react-router-dom"
-import { X } from "lucide-react"
+import { MapPin, User, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -182,7 +182,7 @@ export default function ProfilePage() {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-8">
       <header className="mb-6">
-        <h1 className="text-2xl font-bold">Hồ sơ</h1>
+        <h1 className="font-serif text-2xl font-bold tracking-tight sm:text-3xl">Hồ sơ</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Quản lý thông tin cá nhân và địa chỉ giao hàng.
         </p>
@@ -190,7 +190,10 @@ export default function ProfilePage() {
       <form className="grid gap-6 lg:grid-cols-2" onSubmit={submit}>
         <Card>
           <CardHeader>
-            <CardTitle>Thông tin cá nhân</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              <User className="size-4 text-primary" aria-hidden="true" />
+              <span>Thông tin cá nhân</span>
+            </CardTitle>
             <CardDescription>Email không thể thay đổi.</CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4">
@@ -305,7 +308,10 @@ export default function ProfilePage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Địa chỉ giao hàng</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              <MapPin className="size-4 text-primary" aria-hidden="true" />
+              <span>Địa chỉ giao hàng</span>
+            </CardTitle>
             <CardDescription>Chọn tỉnh/thành phố rồi phường/xã.</CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4">

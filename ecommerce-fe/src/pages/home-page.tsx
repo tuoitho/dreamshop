@@ -1,6 +1,7 @@
 import { useContext, useEffect, useMemo, useState } from "react"
 import { Link } from "react-router-dom"
 import {
+  AlertTriangle,
   ArrowRight,
   BadgePercent,
   Headphones,
@@ -194,11 +195,11 @@ export default function HomePage() {
               <Button
                 variant="outline"
                 size="lg"
-                className="h-11 rounded-full border-foreground/20 bg-card/70 px-6 text-foreground hover:bg-card"
+                className="h-11 rounded-full border-foreground/20 bg-card/70 px-6 text-foreground hover:border-commerce/40 hover:bg-card hover:text-commerce"
                 asChild
               >
                 <Link to="/tim-kiem?giam-gia=1">
-                  <BadgePercent className="size-4 text-primary" />
+                  <BadgePercent className="size-4 text-commerce" />
                   Xem khuyến mãi
                 </Link>
               </Button>
@@ -260,8 +261,10 @@ export default function HomePage() {
             role="alert"
             className="flex flex-col items-center justify-center rounded-3xl border bg-surface-warm py-16 text-center"
           >
-            <span className="text-4xl">⚠️</span>
-            <h2 className="mt-3 font-serif text-xl font-bold">
+            <div className="grid size-16 place-items-center rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+              <AlertTriangle className="size-8" />
+            </div>
+            <h2 className="mt-4 font-serif text-xl font-bold">
               Không tải được sản phẩm trang chủ
             </h2>
             <p className="mt-1 max-w-sm text-sm text-muted-foreground">{error.message}</p>

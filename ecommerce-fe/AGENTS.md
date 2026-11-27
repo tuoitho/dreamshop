@@ -80,6 +80,40 @@ Avoid broad global context for state that belongs to one page or component tree.
 - Do not add a dependency when the existing stack can express the behavior
   clearly.
 
+## Visual Design and Icon System
+
+Keep the storefront's botanical editorial palette balanced by enforcing strict
+semantic color roles defined in `src/index.css` (avoiding hardcoded Tailwind
+color utilities such as `text-red-600`, `bg-red-600`, or `fill-amber-400` when
+theme tokens exist):
+
+- **Brand primary (`--primary` / `primary`)**: logo, active navigation states,
+  trust signals, positive/free-shipping indicators, and primary conversion CTAs
+  (for example, "Mua sắm ngay", "Mua ngay", "Đặt hàng", "Lưu thay đổi").
+- **Commerce crimson (`--commerce`, `--commerce-foreground`, `--commerce-soft` /
+  `commerce`)**: shopping cart and bag icons (`ShoppingCart`, `ShoppingBag`) and
+  their count badges, favorite heart accents (`Heart`), promotion/discount
+  badges (`-XX%`, `Badge variant="sale"`), and active product/order prices and
+  totals.
+- **Gold accent (`--gold-accent` / `gold`)**: star ratings (`Star`), review
+  rating breakdown bars, and subtle editorial ornaments.
+- **Destructive (`--destructive` / `destructive`)**: removal/delete affordances
+  (`Trash2` hover/focus), logout, cancellation, and validation or request
+  errors.
+- **Button pairing restraint**: never place a solid `bg-primary` button directly
+  adjacent to a solid `bg-commerce` button. Pair primary green checkout/buy CTAs
+  with `Button variant="commerce"` (the dedicated crimson-tinted outline cart
+  action variant in `src/components/ui/button.tsx` that preserves dark-mode
+  contrast without conflicting with `outline`'s `dark:*` utilities).
+- **Typography**: use `font-serif` (`Lora`) for the brand wordmark and major
+  page/section headings (`h1`, editorial `h2`), `font-sans` (`Be Vietnam Pro`)
+  for UI controls and body copy, and `tabular-nums` for prices, discounts, and
+  badge counters.
+- **Icons and states**: prefer `lucide-react` icons over raw Unicode emojis
+  (`⚠️`, `🔍`, `🤷`, `🔥`) in UI chrome, badges, and empty/error states (data-driven
+  category emojis from the backend remain allowed). Wrap empty-state and
+  error-state icons in tinted `rounded-2xl` containers.
+
 ## Testing
 
 Use Vitest and Testing Library. Test behavior visible to the user and avoid

@@ -18,6 +18,8 @@ const buttonVariants = cva(
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
+        commerce:
+          "border-commerce/40 bg-commerce-soft font-semibold text-commerce hover:border-commerce hover:bg-commerce hover:text-commerce-foreground focus-visible:border-commerce/60 focus-visible:ring-commerce/25",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
