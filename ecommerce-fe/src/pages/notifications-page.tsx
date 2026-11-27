@@ -10,12 +10,14 @@ import {
   Package,
   RefreshCw,
 } from "lucide-react"
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
+import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import {
   NOTIFICATION_RECEIVED_EVENT,
+  NOTIFICATIONS_CHANGED_EVENT,
   notifyNotificationsChanged,
 } from "@/hooks/use-notifications"
 import {
@@ -73,39 +75,42 @@ export default function NotificationsPage() {
   const [loading, setLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [busyAll, setBusyAll] = useState(false)
+  const abortRef = useRef<AbortController | null>(null)
 
-  const load = useCallback(
-    async (signal?: AbortSignal) => {
-      setLoading(true)
-      setErrorMessage(null)
-      try {
-        const res = await listNotifications(
-          {
-            page,
-            pageSize: PAGE_SIZE,
-            unreadOnly: filter === "unread",
-          },
-          signal
-        )
-        if (signal?.aborted) return
-        setData(res)
-      } catch (err) {
-        if (!signal?.aborted) {
-          setErrorMessage(resolveErrorMessage(err))
-        }
-      } finally {
-        if (!signal?.aborted) {
-          setLoading(false)
-        }
+  const load = useCallback(async () => {
+    abortRef.current?.abort()
+    const controller = new AbortController()
+    abortRef.current = controller
+
+    setLoading(true)
+    setErrorMessage(null)
+    try {
+      const res = await listNotifications(
+        {
+          page,
+          pageSize: PAGE_SIZE,
+          unreadOnly: filter === "unread",
+        },
+        controller.signal
+      )
+      if (controller.signal.aborted) return
+      setData(res)
+    } catch (err) {
+      if (!controller.signal.aborted) {
+        setErrorMessage(resolveErrorMessage(err))
       }
-    },
-    [filter, page]
-  )
+    } finally {
+      if (!controller.signal.aborted) {
+        setLoading(false)
+      }
+    }
+  }, [filter, page])
 
   useEffect(() => {
-    const controller = new AbortController()
-    void load(controller.signal)
-    return () => controller.abort()
+    void load()
+    return () => {
+      abortRef.current?.abort()
+    }
   }, [load])
 
   useEffect(() => {
@@ -114,29 +119,46 @@ export default function NotificationsPage() {
         void load()
       }
     }
+    const onBellChange = (event: Event) => {
+      const detail = (event as CustomEvent<{ source?: string }>).detail
+      if (detail?.source === "bell") {
+        void load()
+      }
+    }
     window.addEventListener(NOTIFICATION_RECEIVED_EVENT, onLiveNotification)
-    return () => window.removeEventListener(NOTIFICATION_RECEIVED_EVENT, onLiveNotification)
+    window.addEventListener(NOTIFICATIONS_CHANGED_EVENT, onBellChange)
+    return () => {
+      window.removeEventListener(NOTIFICATION_RECEIVED_EVENT, onLiveNotification)
+      window.removeEventListener(NOTIFICATIONS_CHANGED_EVENT, onBellChange)
+    }
   }, [load, page])
 
   async function handleMarkRead(item: NotificationItem, shouldNavigate: boolean) {
     if (!item.read) {
       try {
         const res = await markNotificationRead(item.id)
-        setData((prev) => {
-          if (!prev) return prev
-          const updatedItems =
-            filter === "unread"
-              ? prev.items.filter((n) => n.id !== item.id)
-              : prev.items.map((n) => (n.id === item.id ? res.notification : n))
-          return {
-            ...prev,
-            items: updatedItems,
-            unreadCount: res.unreadCount,
+        notifyNotificationsChanged("page")
+        if (filter === "unread") {
+          const remainingOnPage = (data?.items ?? []).filter((n) => n.id !== item.id).length
+          if (remainingOnPage === 0 && page > 1) {
+            setPage((p) => Math.max(1, p - 1))
+          } else {
+            await load()
           }
-        })
-        notifyNotificationsChanged()
-      } catch {
-        // Error toast handled by interceptor
+        } else {
+          setData((prev) => {
+            if (!prev) return prev
+            return {
+              ...prev,
+              items: prev.items.map((n) => (n.id === item.id ? res.notification : n)),
+              unreadCount: res.unreadCount,
+            }
+          })
+        }
+      } catch (err) {
+        if (!shouldNavigate) {
+          toast.error(resolveErrorMessage(err))
+        }
       }
     }
     if (shouldNavigate && item.actionUrl) {

@@ -13,8 +13,8 @@ const RECONNECT_DELAYS_MS = [2000, 5000, 10000, 20000, 30000]
 export const ADMIN_NOTIFICATIONS_CHANGED_EVENT = "dreamshop:admin-notifications-changed"
 export const ADMIN_NOTIFICATION_RECEIVED_EVENT = "dreamshop:admin-notification-received"
 
-export function notifyAdminNotificationsChanged() {
-  window.dispatchEvent(new CustomEvent(ADMIN_NOTIFICATIONS_CHANGED_EVENT))
+export function notifyAdminNotificationsChanged(source: "page" | "bell" = "page") {
+  window.dispatchEvent(new CustomEvent(ADMIN_NOTIFICATIONS_CHANGED_EVENT, { detail: { source } }))
 }
 
 export function useAdminNotifications(enabled: boolean) {
@@ -151,7 +151,9 @@ export function useAdminNotifications(enabled: boolean) {
 
     void connectWebSocket(false)
 
-    const onExternalChange = () => {
+    const onExternalChange = (event: Event) => {
+      const detail = (event as CustomEvent<{ source?: string }>).detail
+      if (detail?.source === "bell") return
       void refresh()
     }
     window.addEventListener(ADMIN_NOTIFICATIONS_CHANGED_EVENT, onExternalChange)
@@ -180,6 +182,7 @@ export function useAdminNotifications(enabled: boolean) {
       if (!mountedRef.current) return
       setItems((prev) => prev.map((item) => (item.id === id ? res.notification : item)))
       setUnreadCount(res.unreadCount)
+      notifyAdminNotificationsChanged("bell")
     } catch {
       void refresh()
     }
@@ -194,6 +197,7 @@ export function useAdminNotifications(enabled: boolean) {
       const now = new Date().toISOString()
       setItems((prev) => prev.map((item) => (item.read ? item : { ...item, read: true, readAt: now })))
       setUnreadCount(res.unreadCount)
+      notifyAdminNotificationsChanged("bell")
     } catch {
       void refresh()
     } finally {

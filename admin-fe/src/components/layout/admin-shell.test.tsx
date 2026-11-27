@@ -93,4 +93,13 @@ describe("AdminShell", () => {
     expect(within(header).queryByText("Gateway Live")).not.toBeInTheDocument()
     expect(within(header).queryByRole("link")).not.toBeInTheDocument()
   })
+
+  it("gates the Thông báo sidebar item by notification.admin.view permission", () => {
+    const { unmount } = renderShell(makeAuth(["order.admin.view"]))
+    expect(within(screen.getByLabelText("Điều hướng quản trị")).queryByRole("link", { name: "Thông báo" })).not.toBeInTheDocument()
+    unmount()
+
+    renderShell(makeAuth(["order.admin.view", "notification.admin.view"]))
+    expect(within(screen.getByLabelText("Điều hướng quản trị")).getByRole("link", { name: "Thông báo" })).toBeInTheDocument()
+  })
 })

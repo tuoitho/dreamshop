@@ -13,8 +13,8 @@ const RECONNECT_DELAYS_MS = [2000, 5000, 10000, 20000, 30000]
 export const NOTIFICATIONS_CHANGED_EVENT = "dreamshop:notifications-changed"
 export const NOTIFICATION_RECEIVED_EVENT = "dreamshop:notification-received"
 
-export function notifyNotificationsChanged() {
-  window.dispatchEvent(new CustomEvent(NOTIFICATIONS_CHANGED_EVENT))
+export function notifyNotificationsChanged(source: "page" | "bell" = "page") {
+  window.dispatchEvent(new CustomEvent(NOTIFICATIONS_CHANGED_EVENT, { detail: { source } }))
 }
 
 export function useNotifications(enabled: boolean) {
@@ -151,7 +151,9 @@ export function useNotifications(enabled: boolean) {
 
     void connectWebSocket(false)
 
-    const onExternalChange = () => {
+    const onExternalChange = (event: Event) => {
+      const detail = (event as CustomEvent<{ source?: string }>).detail
+      if (detail?.source === "bell") return
       void refresh()
     }
     window.addEventListener(NOTIFICATIONS_CHANGED_EVENT, onExternalChange)
@@ -180,6 +182,7 @@ export function useNotifications(enabled: boolean) {
       if (!mountedRef.current) return
       setItems((prev) => prev.map((item) => (item.id === id ? res.notification : item)))
       setUnreadCount(res.unreadCount)
+      notifyNotificationsChanged("bell")
     } catch {
       void refresh()
     }
@@ -194,6 +197,7 @@ export function useNotifications(enabled: boolean) {
       const now = new Date().toISOString()
       setItems((prev) => prev.map((item) => (item.read ? item : { ...item, read: true, readAt: now })))
       setUnreadCount(res.unreadCount)
+      notifyNotificationsChanged("bell")
     } catch {
       void refresh()
     } finally {
