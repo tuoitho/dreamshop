@@ -166,10 +166,9 @@ func demoProducts() []*domain.Product {
 			Badge:              "hot",
 			Featured:           true,
 			Emoji:              "📱",
-			ImageHue:           []uint32{220, 260},
 			Variants: []domain.ProductVariant{
-				{SkuID: "dt-1-v1", Label: "Đen", ColorHex: "#1f2937", PriceMinor: 18990000, OriginalPriceMinor: 21990000},
-				{SkuID: "dt-1-v2", Label: "Xanh", ColorHex: "#1e40af", PriceMinor: 20990000, OriginalPriceMinor: 22990000},
+				{SkuID: "dt-1-v1", Label: "Đen", PriceMinor: 18990000, OriginalPriceMinor: 21990000},
+				{SkuID: "dt-1-v2", Label: "Xanh", PriceMinor: 20990000, OriginalPriceMinor: 22990000},
 			},
 			Details: []string{"Màn hình: 6.8\" AMOLED 144Hz"},
 		},
@@ -186,7 +185,6 @@ func demoProducts() []*domain.Product {
 			ReviewCount:        3521,
 			SoldCount:          8920,
 			Emoji:              "📲",
-			ImageHue:           []uint32{150, 190},
 			Variants: []domain.ProductVariant{
 				{SkuID: "dt-2-v1", Label: "6GB/128GB", PriceMinor: 5490000, OriginalPriceMinor: 6990000},
 			},
@@ -261,10 +259,7 @@ func TestGetProductHappy(t *testing.T) {
 	if !resp.GetFeatured() || resp.GetBadge() != "hot" || resp.GetEmoji() != "📱" {
 		t.Fatalf("unexpected merchandising fields: %+v", resp)
 	}
-	if len(resp.GetImageHue()) != 2 || resp.GetImageHue()[0] != 220 || resp.GetImageHue()[1] != 260 {
-		t.Fatalf("unexpected imageHue: %v", resp.GetImageHue())
-	}
-	if len(resp.GetVariants()) != 2 || resp.GetVariants()[0].GetLabel() != "Đen" || resp.GetVariants()[0].GetColorHex() != "#1f2937" {
+	if len(resp.GetVariants()) != 2 || resp.GetVariants()[0].GetLabel() != "Đen" {
 		t.Fatalf("unexpected variants: %v", resp.GetVariants())
 	}
 	if len(resp.GetDetails()) != 1 || resp.GetDetails()[0] != "Màn hình: 6.8\" AMOLED 144Hz" {
@@ -542,8 +537,8 @@ func TestSearchProductsHappy(t *testing.T) {
 	if item.GetPrice().GetCurrency() != "VND" || item.GetPrice().GetAmountMinor() != 5490000 {
 		t.Fatalf("unexpected summary price: %+v", item.GetPrice())
 	}
-	if len(item.GetImageHue()) != 2 {
-		t.Fatalf("expected imageHue in summary, got %v", item.GetImageHue())
+	if item.GetName() == "" {
+		t.Fatalf("expected name in summary, got %+v", item)
 	}
 }
 

@@ -232,7 +232,6 @@ func enrichFavoriteRecord(
 	item.SoldCount = product.GetSoldCount()
 	item.ImageUrl = firstString(product.GetImages())
 	item.ImageEmoji = product.GetEmoji()
-	item.ImageHue = product.GetImageHue()
 	item.Badge = product.GetBadge()
 
 	variants := make([]*cartv1.FavoriteVariant, 0, len(product.GetVariants()))
@@ -240,7 +239,6 @@ func enrichFavoriteRecord(
 		variants = append(variants, &cartv1.FavoriteVariant{
 			SkuId:         variant.GetSkuId(),
 			Label:         variant.GetLabel(),
-			ColorHex:      variant.GetColorHex(),
 			Price:         variant.GetPrice(),
 			OriginalPrice: variant.GetOriginalPrice(),
 		})

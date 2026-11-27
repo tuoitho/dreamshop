@@ -3,7 +3,6 @@ package store
 import (
 	"context"
 	"errors"
-	"math"
 	"os"
 	"sync"
 	"testing"
@@ -71,9 +70,8 @@ func TestStoreIntegration(t *testing.T) {
 		if p.PriceMinor != 18990000 || p.OriginalPriceMinor != 21990000 {
 			t.Fatalf("unexpected prices: %d/%d", p.PriceMinor, p.OriginalPriceMinor)
 		}
-		// rating is stored as real (float4); compare with tolerance.
-		if math.Abs(p.Rating-4.9) > 0.001 || p.ReviewCount != 1284 || p.SoldCount != 2310 {
-			t.Fatalf("unexpected metrics: %+v", p)
+		if p.Rating != 0 || p.ReviewCount != 0 || p.SoldCount != 0 {
+			t.Fatalf("expected zero initial metrics on seeded product, got rating=%v reviewCount=%d soldCount=%d", p.Rating, p.ReviewCount, p.SoldCount)
 		}
 		if len(p.Images) != 4 || p.Images[0] != "https://picsum.photos/seed/dt-1-1/800/800" {
 			t.Fatalf("unexpected images: %v", p.Images)
@@ -83,9 +81,6 @@ func TestStoreIntegration(t *testing.T) {
 		}
 		if len(p.Details) != 5 || p.Details[0] != "Màn hình: 6.8\" AMOLED 144Hz, 3200x1440" {
 			t.Fatalf("unexpected details: %v", p.Details)
-		}
-		if len(p.ImageHue) != 2 || p.ImageHue[0] != 220 || p.ImageHue[1] != 260 {
-			t.Fatalf("unexpected imageHue: %v", p.ImageHue)
 		}
 	})
 
@@ -104,8 +99,8 @@ func TestStoreIntegration(t *testing.T) {
 		if result.TotalItems != 2 || len(result.Items) != 2 {
 			t.Fatalf("expected 2 phones, got %+v", result)
 		}
-		// Default popularity: dt-2 (8920) before dt-1 (2310).
-		if result.Items[0].ID != "dt-2" || result.Items[1].ID != "dt-1" {
+		// Default popularity breaks equal soldCount (0) ties by id ascending.
+		if result.Items[0].ID != "dt-1" || result.Items[1].ID != "dt-2" {
 			t.Fatalf("unexpected popularity order: %v", []string{result.Items[0].ID, result.Items[1].ID})
 		}
 		if len(result.Items[0].Images) != 4 {
@@ -154,10 +149,117 @@ func TestStoreIntegration(t *testing.T) {
 	})
 }
 
-// TestSeedDataCount guards the demo-data mirror invariant: exactly 16 products.
+// TestStoreSortNewestAndPopularityIntegration verifies live business sorting:
+// moi-nhat orders by created_at DESC (with is_new DESC as tie-breaker) and
+// pho-bien orders by real sold_count incremented via RecordDeliveredOrder.
+func TestStoreSortNewestAndPopularityIntegration(t *testing.T) {
+	pool := isolatedStorePool(t, "catalog_sort_business_test")
+	ctx := context.Background()
+
+	if err := Migrate(ctx, pool); err != nil {
+		t.Fatalf("migrate: %v", err)
+	}
+	if err := Seed(ctx, pool); err != nil {
+		t.Fatalf("seed: %v", err)
+	}
+	repo := New(pool)
+
+	// Mark an older seeded phone as is_new=true, then create a brand-new phone with is_new=false.
+	if _, err := pool.Exec(ctx, `UPDATE products SET is_new = true, created_at = now() - interval '2 hours' WHERE id = 'dt-1'`); err != nil {
+		t.Fatalf("backdate dt-1: %v", err)
+	}
+	if _, err := pool.Exec(ctx, `UPDATE products SET is_new = false, created_at = now() - interval '1 hour' WHERE id = 'dt-2'`); err != nil {
+		t.Fatalf("backdate dt-2: %v", err)
+	}
+
+	created, err := repo.Create(ctx, &domain.Product{
+		ID:               "dt-newest",
+		Name:             "Nova Z99 Brand New",
+		ShortDescription: "Newest arrival",
+		Description:      "Created most recently without manual isNew flag",
+		Brand:            "Nova",
+		CategoryID:       "dien-thoai",
+		PriceMinor:       15990000,
+		IsNew:            false,
+		Variants: []domain.ProductVariant{
+			{SkuID: "dt-newest-v1", Label: "256GB", PriceMinor: 15990000, OriginalPriceMinor: 15990000},
+		},
+	}, 24*time.Hour)
+	if err != nil {
+		t.Fatalf("CreateProduct: %v", err)
+	}
+	if created.ID != "dt-newest" {
+		t.Fatalf("unexpected created product: %+v", created)
+	}
+
+	newestRes, err := repo.Search(ctx, domain.SearchFilter{
+		CategoryID: "dien-thoai",
+		Sort:       domain.SortNewest,
+		Page:       1,
+		PageSize:   10,
+	})
+	if err != nil {
+		t.Fatalf("Search moi-nhat: %v", err)
+	}
+	gotNewest := make([]string, len(newestRes.Items))
+	for i, item := range newestRes.Items {
+		gotNewest[i] = item.ID
+	}
+	if len(gotNewest) != 3 || gotNewest[0] != "dt-newest" || gotNewest[1] != "dt-2" || gotNewest[2] != "dt-1" {
+		t.Fatalf("storefront moi-nhat expected [dt-newest dt-2 dt-1], got %v", gotNewest)
+	}
+
+	adminNewestRes, err := repo.ListAdmin(ctx, domain.AdminSearchFilter{
+		CategoryID: "dien-thoai",
+		Status:     domain.AdminStatusActive,
+		Sort:       domain.SortNewest,
+		Page:       1,
+		PageSize:   10,
+	})
+	if err != nil {
+		t.Fatalf("ListAdminProducts moi-nhat: %v", err)
+	}
+	if len(adminNewestRes.Items) != 3 || adminNewestRes.Items[0].ID != "dt-newest" {
+		t.Fatalf("admin moi-nhat expected dt-newest first, got %+v", adminNewestRes.Items)
+	}
+
+	// Deliver real orders: dt-2 sells 5 units, dt-1 sells 2 units -> pho-bien puts dt-2 first.
+	now := time.Now().UTC()
+	if err := repo.RecordDeliveredOrder(ctx, "evt-pop-1", "ord-pop-1", "ORD-POP-1", "user-1", "Buyer 1", now, []domain.DeliveredOrderItem{
+		{ProductID: "dt-2", SkuID: "dt-2-v1", VariantLabel: "6GB/128GB", Quantity: 5},
+		{ProductID: "dt-1", SkuID: "dt-1-v1", VariantLabel: "12GB/256GB", Quantity: 2},
+	}); err != nil {
+		t.Fatalf("RecordDeliveredOrder: %v", err)
+	}
+
+	popRes, err := repo.Search(ctx, domain.SearchFilter{
+		CategoryID: "dien-thoai",
+		Sort:       domain.SortPopularity,
+		Page:       1,
+		PageSize:   10,
+	})
+	if err != nil {
+		t.Fatalf("Search pho-bien: %v", err)
+	}
+	if len(popRes.Items) != 3 || popRes.Items[0].ID != "dt-2" || popRes.Items[0].SoldCount != 5 ||
+		popRes.Items[1].ID != "dt-1" || popRes.Items[1].SoldCount != 2 ||
+		popRes.Items[2].ID != "dt-newest" || popRes.Items[2].SoldCount != 0 {
+		t.Fatalf("storefront pho-bien expected dt-2(5), dt-1(2), dt-newest(0), got %+v", popRes.Items)
+	}
+}
+
+// TestSeedDataCount guards the demo-data mirror invariant: exactly 16 products
+// and zero fabricated rating/review/sold counters.
 func TestSeedDataCount(t *testing.T) {
-	if got := len(seedProducts()); got != 16 {
+	products := seedProducts()
+	if got := len(products); got != 16 {
 		t.Fatalf("expected 16 seed products, got %d", got)
+	}
+	for _, p := range products {
+		if p.Rating != 0 || p.ReviewCount != 0 || p.SoldCount != 0 {
+			t.Fatalf("seed product %q must start with zero metrics, got rating=%v reviewCount=%d soldCount=%d",
+				p.ID, p.Rating, p.ReviewCount, p.SoldCount)
+		}
 	}
 }
 
@@ -363,8 +465,7 @@ func TestAdminCatalogAndMediaLifecycle(t *testing.T) {
 		Badge:              "new",
 		Featured:           true,
 		Emoji:              "💻",
-		ImageHue:           []uint32{210, 250},
-		Variants:           []domain.ProductVariant{{SkuID: "laptop-pro-m4-v1", Label: "16GB/512GB", ColorHex: "#1e293b", PriceMinor: 32990000, OriginalPriceMinor: 35990000}},
+		Variants:           []domain.ProductVariant{{SkuID: "laptop-pro-m4-v1", Label: "16GB/512GB", PriceMinor: 32990000, OriginalPriceMinor: 35990000}},
 		Details:            []string{"CPU: M4 10 nhân"},
 	}, 24*time.Hour)
 	if err != nil {
@@ -419,7 +520,7 @@ func TestAdminCatalogAndMediaLifecycle(t *testing.T) {
 		MaxPriceMinor:      31990000,
 		Images:             []string{assetImg1.PublicURL},
 		Videos:             nil,
-		Variants:           []domain.ProductVariant{{SkuID: "laptop-pro-m4-v1", Label: "32GB/1TB", ColorHex: "#0f172a", PriceMinor: 31990000, OriginalPriceMinor: 35990000}},
+		Variants:           []domain.ProductVariant{{SkuID: "laptop-pro-m4-v1", Label: "32GB/1TB", PriceMinor: 31990000, OriginalPriceMinor: 35990000}},
 		Details:            []string{"CPU: M4 Max"},
 	}, 24*time.Hour)
 	if err != nil {
@@ -453,7 +554,7 @@ func TestAdminCatalogAndMediaLifecycle(t *testing.T) {
 		MaxPriceMinor:      31990000,
 		Images:             []string{assetImg1.PublicURL},
 		Videos:             []string{assetVid1.PublicURL},
-		Variants:           []domain.ProductVariant{{SkuID: "laptop-pro-m4-v1", Label: "32GB/1TB", ColorHex: "#0f172a", PriceMinor: 31990000, OriginalPriceMinor: 35990000}},
+		Variants:           []domain.ProductVariant{{SkuID: "laptop-pro-m4-v1", Label: "32GB/1TB", PriceMinor: 31990000, OriginalPriceMinor: 35990000}},
 	}, 24*time.Hour)
 	if err != nil || len(reattached.Videos) != 1 {
 		t.Fatalf("Update(reattach vid1): %v, videos=%v", err, reattached.Videos)

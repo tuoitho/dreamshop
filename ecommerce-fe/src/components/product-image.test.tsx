@@ -1,19 +1,14 @@
-import { render } from "@testing-library/react"
+import { render, screen } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 import { ProductImage } from "./product-image"
 
 describe("ProductImage", () => {
-  it("falls back to valid HSL hues when imageHue is empty or incomplete", () => {
-    for (const hue of [[], [180], [Number.NaN, 220]]) {
-      const { container, unmount } = render(
-        <ProductImage emoji="📱" hue={hue} seed="dt-1" label="Nova X" />
-      )
+  it("renders a neutral muted image placeholder with accessible label", () => {
+    const { container } = render(<ProductImage label="Nova X" className="rounded-lg" />)
 
-      const markup = container.innerHTML
-      expect(markup).not.toContain("NaN")
-      expect(markup).toMatch(/hsl\(\d+ 60% 88% \/ 1\)/)
-      expect(markup).toMatch(/hsl\(\d+ 55% 78% \/ 1\)/)
-      unmount()
-    }
+    const placeholder = screen.getByRole("img", { name: "Nova X" })
+    expect(placeholder).toHaveClass("bg-muted", "rounded-lg")
+    expect(container.querySelector("svg")).not.toBeNull()
+    expect(container.innerHTML).not.toContain("hsl(")
   })
 })

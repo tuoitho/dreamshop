@@ -72,7 +72,6 @@ const AVAILABLE_ITEM: CartItem = {
   categoryName: "Cameras",
   unitPrice: 100000,
   imageEmoji: "📷",
-  imageHue: [220, 260],
   imageUrl: "",
   status: "AVAILABLE",
   availableQuantity: 4,

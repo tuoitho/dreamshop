@@ -43,17 +43,12 @@
                 "expectedName": "Nova X15",
                 "expectedProductVersion": 3,
                 "imageEmoji": "📱",
-                "imageHue": [
-                  210,
-                  250
-                ],
                 "imageUrl": "https://cdn.example/dt-1.png",
                 "lineTotal": 300000,
                 "productId": "dt-1",
                 "quantity": 2,
                 "skuId": "dt-1-v1",
                 "unitPrice": 150000,
-                "variantColorHex": "#111111",
                 "variantLabel": "Đen 256GB"
               }
             ],
@@ -102,17 +97,12 @@
               "expectedName": "Nova X15",
               "expectedProductVersion": 3,
               "imageEmoji": "📱",
-              "imageHue": [
-                210,
-                250
-              ],
               "imageUrl": "https://cdn.example/dt-1.png",
               "lineTotal": 300000,
               "productId": "dt-1",
               "quantity": 2,
               "skuId": "dt-1-v1",
               "unitPrice": 150000,
-              "variantColorHex": "#111111",
               "variantLabel": "Đen 256GB"
             }
           ],
@@ -159,7 +149,7 @@
       "responseBody": {
         "code": "ORDER_NOT_FOUND",
         "message": "Không tìm thấy đơn hàng",
-        "traceId": "b153d6c0ed7b80ca"
+        "traceId": "682b81b5243e2d2e"
       }
     },
     "orders_list_200": {
@@ -180,17 +170,12 @@
                   "expectedName": "Nova X15",
                   "expectedProductVersion": 3,
                   "imageEmoji": "📱",
-                  "imageHue": [
-                    210,
-                    250
-                  ],
                   "imageUrl": "https://cdn.example/dt-1.png",
                   "lineTotal": 300000,
                   "productId": "dt-1",
                   "quantity": 2,
                   "skuId": "dt-1-v1",
                   "unitPrice": 150000,
-                  "variantColorHex": "#111111",
                   "variantLabel": "Đen 256GB"
                 }
               ],

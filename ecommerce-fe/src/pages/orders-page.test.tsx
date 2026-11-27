@@ -44,7 +44,6 @@ const PENDING_ORDER: OrderDetail = {
       variantLabel: "Đen 256GB",
       imageUrl: "",
       imageEmoji: "📱",
-      imageHue: [210, 250],
       expectedProductVersion: 3,
     },
   ],

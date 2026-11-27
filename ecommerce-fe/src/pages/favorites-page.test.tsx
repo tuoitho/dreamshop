@@ -50,13 +50,11 @@ function makeItem(overrides: Partial<FavoriteItem> = {}): FavoriteItem {
     soldCount: 540,
     imageUrl: "",
     imageEmoji: "📱",
-    imageHue: [210, 250],
     badge: "hot",
     variants: [
       {
         skuId: "dt-1-v1",
         label: "Đen Titan 256GB",
-        colorHex: "#1c1c1e",
         price: 26990000,
         originalPrice: 29990000,
       },

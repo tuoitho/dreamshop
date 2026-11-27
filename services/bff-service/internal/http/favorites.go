@@ -21,7 +21,6 @@ type favoriteData struct {
 type favoriteVariant struct {
 	SkuID         string `json:"skuId"`
 	Label         string `json:"label"`
-	ColorHex      string `json:"colorHex,omitempty"`
 	Price         int64  `json:"price"`
 	OriginalPrice int64  `json:"originalPrice"`
 }
@@ -41,7 +40,6 @@ type favoriteItem struct {
 	SoldCount         int64             `json:"soldCount"`
 	ImageURL          string            `json:"imageUrl"`
 	ImageEmoji        string            `json:"imageEmoji"`
-	ImageHue          []uint32          `json:"imageHue"`
 	Badge             string            `json:"badge"`
 	Variants          []favoriteVariant `json:"variants"`
 	Status            string            `json:"status"`
@@ -160,7 +158,6 @@ func newFavoriteItem(item *cartv1.FavoriteItem) favoriteItem {
 		variants = append(variants, favoriteVariant{
 			SkuID:         variant.GetSkuId(),
 			Label:         variant.GetLabel(),
-			ColorHex:      variant.GetColorHex(),
 			Price:         amountMinor(variant.GetPrice()),
 			OriginalPrice: amountMinor(variant.GetOriginalPrice()),
 		})
@@ -180,7 +177,6 @@ func newFavoriteItem(item *cartv1.FavoriteItem) favoriteItem {
 		SoldCount:         item.GetSoldCount(),
 		ImageURL:          item.GetImageUrl(),
 		ImageEmoji:        item.GetImageEmoji(),
-		ImageHue:          uintsOrEmpty(item.GetImageHue()),
 		Badge:             item.GetBadge(),
 		Variants:          variants,
 		Status:            publicFavoriteStatus(item.GetStatus()),

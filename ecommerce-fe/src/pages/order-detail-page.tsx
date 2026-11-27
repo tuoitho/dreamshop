@@ -14,10 +14,6 @@ import { formatVND } from "@/lib/utils"
 
 function DetailItemThumb({ item }: { item: OrderItemSnapshot }) {
   const [imgError, setImgError] = useState(false)
-  const hue: [number, number] =
-    item.imageHue && item.imageHue.length >= 2
-      ? [item.imageHue[0] ?? 210, item.imageHue[1] ?? 250]
-      : [210, 250]
 
   if (item.imageUrl && !imgError) {
     return (
@@ -30,14 +26,7 @@ function DetailItemThumb({ item }: { item: OrderItemSnapshot }) {
     )
   }
 
-  return (
-    <ProductImage
-      emoji={item.imageEmoji || "📦"}
-      hue={hue}
-      seed={item.skuId || item.productId}
-      label={item.expectedName}
-    />
-  )
+  return <ProductImage label={item.expectedName} />
 }
 
 function formatPaymentStatus(paymentStatus: string): string {

@@ -50,7 +50,6 @@ const sampleOrder: AdminOrder = {
       variantLabel: "Đen 256GB",
       imageUrl: "",
       imageEmoji: "📱",
-      imageHue: [210, 250],
       expectedProductVersion: 3,
     },
   ],

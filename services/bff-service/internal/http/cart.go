@@ -31,9 +31,7 @@ type cartItem struct {
 	UnitPrice         int64    `json:"unitPrice"`
 	OriginalPrice     int64    `json:"originalPrice"`
 	ImageEmoji        string   `json:"imageEmoji"`
-	ImageHue          []uint32 `json:"imageHue"`
 	ImageURL          string   `json:"imageUrl"`
-	VariantColorHex   string   `json:"variantColorHex,omitempty"`
 	Status            string   `json:"status"`
 	AvailableQuantity int32    `json:"availableQuantity"`
 	ProductVersion    int64    `json:"productVersion"`
@@ -203,7 +201,7 @@ func newCartItem(item *cartv1.CartItem) cartItem {
 		ItemID: item.GetItemId(), ProductID: item.GetProductId(), SkuID: item.GetSkuId(), VariantLabel: item.GetVariantLabel(), Quantity: item.GetQuantity(),
 		Name: item.GetName(), Brand: item.GetBrand(), CategoryName: item.GetCategoryName(),
 		UnitPrice: amountMinor(item.GetUnitPrice()), OriginalPrice: amountMinor(item.GetOriginalPrice()),
-		ImageEmoji: item.GetImageEmoji(), ImageHue: uintsOrEmpty(item.GetImageHue()), ImageURL: item.GetImageUrl(), VariantColorHex: item.GetVariantColorHex(),
+		ImageEmoji: item.GetImageEmoji(), ImageURL: item.GetImageUrl(),
 		Status: publicCartStatus(item.GetStatus()), AvailableQuantity: item.GetAvailableQuantity(), ProductVersion: item.GetProductVersion(),
 	}
 }

@@ -178,23 +178,6 @@ public interface AdminProductSummaryOrBuilder extends
       getEmojiBytes();
 
   /**
-   * <code>repeated uint32 image_hue = 16 [json_name = "imageHue"];</code>
-   * @return A list containing the imageHue.
-   */
-  java.util.List<java.lang.Integer> getImageHueList();
-  /**
-   * <code>repeated uint32 image_hue = 16 [json_name = "imageHue"];</code>
-   * @return The count of imageHue.
-   */
-  int getImageHueCount();
-  /**
-   * <code>repeated uint32 image_hue = 16 [json_name = "imageHue"];</code>
-   * @param index The index of the element to return.
-   * @return The imageHue at the given index.
-   */
-  int getImageHue(int index);
-
-  /**
    * <code>bool deleted = 17 [json_name = "deleted"];</code>
    * @return The deleted.
    */

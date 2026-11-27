@@ -30,21 +30,18 @@ func detailedFavoriteProduct(id string) *catalogv1.GetProductResponse {
 		ReviewCount:   128,
 		SoldCount:     540,
 		Emoji:         "📱",
-		ImageHue:      []uint32{210, 250},
 		Images:        []string{"https://example.test/iphone.png"},
 		Badge:         "hot",
 		Variants: []*catalogv1.ProductVariant{
 			{
 				SkuId:         id + "-v1",
 				Label:         "Đen Titan 256GB",
-				ColorHex:      "#1c1c1e",
 				Price:         &commonv1.Money{Currency: "VND", AmountMinor: 26990000},
 				OriginalPrice: &commonv1.Money{Currency: "VND", AmountMinor: 29990000},
 			},
 			{
 				SkuId:         id + "-v2",
 				Label:         "Trắng Titan 512GB",
-				ColorHex:      "#f5f5f7",
 				Price:         &commonv1.Money{Currency: "VND", AmountMinor: 31990000},
 				OriginalPrice: &commonv1.Money{Currency: "VND", AmountMinor: 34990000},
 			},
@@ -381,12 +378,10 @@ func TestGetFavoritesEnrichesMetadataStatusesAndGracefulDegradation(t *testing.T
 		first.GetSoldCount() != 540 ||
 		first.GetImageUrl() != "https://example.test/iphone.png" ||
 		first.GetImageEmoji() != "📱" ||
-		len(first.GetImageHue()) != 2 ||
 		first.GetBadge() != "hot" ||
 		len(first.GetVariants()) != 2 ||
 		first.GetVariants()[0].GetSkuId() != "p-avail-v1" ||
 		first.GetVariants()[0].GetLabel() != "Đen Titan 256GB" ||
-		first.GetVariants()[0].GetColorHex() != "#1c1c1e" ||
 		first.GetVariants()[0].GetPrice().GetAmountMinor() != 26990000 ||
 		first.GetVariants()[0].GetOriginalPrice().GetAmountMinor() != 29990000 ||
 		first.GetVariants()[1].GetSkuId() != "p-avail-v2" ||

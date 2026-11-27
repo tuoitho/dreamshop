@@ -57,13 +57,11 @@ function makeFavoriteItem(productId: string): FavoriteItem {
     soldCount: 200,
     imageUrl: "",
     imageEmoji: "📱",
-    imageHue: [210, 250],
     badge: "hot",
     variants: [
       {
         skuId: `${productId}-v1`,
         label: "Đen 256GB",
-        colorHex: "#111111",
         price: 20000000,
         originalPrice: 22000000,
       },

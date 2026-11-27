@@ -36,10 +36,8 @@ type orderItemJSON struct {
 	Brand                  string   `json:"brand"`
 	CategoryName           string   `json:"categoryName"`
 	VariantLabel           string   `json:"variantLabel"`
-	VariantColorHex        string   `json:"variantColorHex,omitempty"`
 	ImageURL               string   `json:"imageUrl"`
 	ImageEmoji             string   `json:"imageEmoji"`
-	ImageHue               []uint32 `json:"imageHue"`
 	ExpectedProductVersion int64    `json:"expectedProductVersion"`
 }
 
@@ -107,10 +105,8 @@ type createOrderItemInput struct {
 	Brand                  string   `json:"brand"`
 	CategoryName           string   `json:"categoryName"`
 	VariantLabel           string   `json:"variantLabel"`
-	VariantColorHex        string   `json:"variantColorHex"`
 	ImageURL               string   `json:"imageUrl"`
 	ImageEmoji             string   `json:"imageEmoji"`
-	ImageHue               []uint32 `json:"imageHue"`
 	ExpectedProductVersion int64    `json:"expectedProductVersion"`
 }
 
@@ -175,10 +171,8 @@ func (h *OrdersHandler) create(w http.ResponseWriter, r *http.Request) {
 			Brand:                  strings.TrimSpace(it.Brand),
 			CategoryName:           strings.TrimSpace(it.CategoryName),
 			VariantLabel:           strings.TrimSpace(it.VariantLabel),
-			VariantColorHex:        strings.TrimSpace(it.VariantColorHex),
 			ImageUrl:               strings.TrimSpace(it.ImageURL),
 			ImageEmoji:             strings.TrimSpace(it.ImageEmoji),
-			ImageHue:               it.ImageHue,
 			ExpectedProductVersion: it.ExpectedProductVersion,
 		})
 	}
@@ -386,10 +380,8 @@ func newOrderDetailJSON(detail *orderv1.OrderDetail) orderDetailJSON {
 			Brand:                  it.GetBrand(),
 			CategoryName:           it.GetCategoryName(),
 			VariantLabel:           it.GetVariantLabel(),
-			VariantColorHex:        it.GetVariantColorHex(),
 			ImageURL:               it.GetImageUrl(),
 			ImageEmoji:             it.GetImageEmoji(),
-			ImageHue:               uintsOrEmpty(it.GetImageHue()),
 			ExpectedProductVersion: it.GetExpectedProductVersion(),
 		})
 	}

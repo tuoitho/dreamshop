@@ -52,7 +52,6 @@ function item(overrides: Partial<CartItem> = {}): CartItem {
     unitPrice: 100000,
     originalPrice: 120000,
     imageEmoji: "📱",
-    imageHue: [220, 260],
     imageUrl: "",
     status: "AVAILABLE",
     availableQuantity: 10,

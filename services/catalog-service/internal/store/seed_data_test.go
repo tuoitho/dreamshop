@@ -72,9 +72,6 @@ func TestSeedVariantsAreDomainValues(t *testing.T) {
 			if v.PriceMinor <= 0 || v.OriginalPriceMinor < v.PriceMinor {
 				t.Errorf("%s (%s): invalid variant prices %d/%d", p.ID, v.SkuID, v.PriceMinor, v.OriginalPriceMinor)
 			}
-			if v.ColorHex != "" && strings.TrimSpace(v.ColorHex) == "" {
-				t.Errorf("%s: variant with blank color hex", p.ID)
-			}
 			var _ domain.ProductVariant = v
 		}
 	}

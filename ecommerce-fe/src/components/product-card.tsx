@@ -73,9 +73,6 @@ export function ProductCard({ product, className }: ProductCardProps) {
           />
         ) : (
           <ProductImage
-            emoji={product.emoji ?? "🛍️"}
-            hue={product.imageHue ?? [200, 240]}
-            seed={product.id}
             label={product.name}
             className={cn(
               "transition-transform duration-300 group-hover:scale-105",

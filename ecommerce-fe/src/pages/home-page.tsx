@@ -147,9 +147,6 @@ export default function HomePage() {
                   />
                 ) : (
                   <ProductImage
-                    emoji={featuredHero?.emoji ?? "🛍️"}
-                    hue={featuredHero?.imageHue ?? [160, 200]}
-                    seed={featuredHero?.id ?? "dreamshop-hero"}
                     label={featuredHero?.name ?? "DreamShop"}
                   />
                 )}

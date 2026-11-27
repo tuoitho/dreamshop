@@ -53,12 +53,7 @@ function PreviewItemThumbnail({ item }: { item: CartItem }) {
 
   return (
     <div className="size-16 shrink-0 overflow-hidden rounded-lg ring-1 ring-foreground/10">
-      <ProductImage
-        emoji={item.imageEmoji || "📦"}
-        hue={[item.imageHue[0] ?? 200, item.imageHue[1] ?? 240]}
-        seed={item.productId}
-        label={displayName}
-      />
+      <ProductImage label={displayName} />
     </div>
   )
 }
@@ -291,10 +286,8 @@ export default function OrderPreviewPage() {
           brand: item.brand,
           categoryName: item.categoryName,
           variantLabel: snap?.variantLabel ?? item.variantLabel,
-          variantColorHex: item.variantColorHex,
           imageUrl: item.imageUrl,
           imageEmoji: item.imageEmoji,
-          imageHue: item.imageHue,
           expectedProductVersion: snap?.expectedProductVersion ?? item.productVersion ?? 0,
         }
       }),

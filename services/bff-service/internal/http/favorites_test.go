@@ -39,12 +39,10 @@ func favoriteItemFixture() *cartv1.FavoriteItem {
 		SoldCount:     540,
 		ImageUrl:      "https://example.test/dt-1.png",
 		ImageEmoji:    "📱",
-		ImageHue:      []uint32{210, 250},
 		Badge:         "hot",
 		Variants: []*cartv1.FavoriteVariant{{
 			SkuId:         "dt-1-v1",
 			Label:         "Đen Titan 256GB",
-			ColorHex:      "#1c1c1e",
 			Price:         &commonv1.Money{AmountMinor: 26990000},
 			OriginalPrice: &commonv1.Money{AmountMinor: 29990000},
 		}},
@@ -57,7 +55,6 @@ func TestGetFavoritesMapsExactCamelCaseEnvelopeAndStatuses(t *testing.T) {
 	unknownItem := favoriteItemFixture()
 	unknownItem.ItemId = "fav-2"
 	unknownItem.ProductId = "dt-2"
-	unknownItem.ImageHue = nil
 	unknownItem.Variants = nil
 	unknownItem.Status = cartv1.FavoriteItemStatus_FAVORITE_ITEM_STATUS_UNKNOWN
 	unknownItem.AvailableQuantity = 0
@@ -121,7 +118,6 @@ func TestGetFavoritesMapsExactCamelCaseEnvelopeAndStatuses(t *testing.T) {
 	if len(variants) != 1 ||
 		v0["skuId"] != "dt-1-v1" ||
 		v0["label"] != "Đen Titan 256GB" ||
-		v0["colorHex"] != "#1c1c1e" ||
 		v0["price"] != float64(26990000) ||
 		v0["originalPrice"] != float64(29990000) {
 		t.Fatalf("variants JSON mismatch: %#v", variants)
@@ -129,9 +125,6 @@ func TestGetFavoritesMapsExactCamelCaseEnvelopeAndStatuses(t *testing.T) {
 	second := items[1].(map[string]any)
 	if second["status"] != "UNKNOWN" {
 		t.Fatalf("second item status = %v, want UNKNOWN", second["status"])
-	}
-	if _, ok := second["imageHue"].([]any); !ok {
-		t.Fatalf("imageHue = %#v, want empty JSON array", second["imageHue"])
 	}
 	if _, ok := second["variants"].([]any); !ok {
 		t.Fatalf("variants = %#v, want empty JSON array", second["variants"])

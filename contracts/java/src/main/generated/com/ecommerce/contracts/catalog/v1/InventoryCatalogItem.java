@@ -24,7 +24,6 @@ private static final long serialVersionUID = 0L;
     categoryName_ = "";
     imageUrl_ = "";
     emoji_ = "";
-    imageHue_ = emptyIntList();
     variants_ = java.util.Collections.emptyList();
   }
 
@@ -321,36 +320,6 @@ private static final long serialVersionUID = 0L;
     }
   }
 
-  public static final int IMAGE_HUE_FIELD_NUMBER = 8;
-  @SuppressWarnings("serial")
-  private com.google.protobuf.Internal.IntList imageHue_ =
-      emptyIntList();
-  /**
-   * <code>repeated uint32 image_hue = 8 [json_name = "imageHue"];</code>
-   * @return A list containing the imageHue.
-   */
-  @java.lang.Override
-  public java.util.List<java.lang.Integer>
-      getImageHueList() {
-    return imageHue_;
-  }
-  /**
-   * <code>repeated uint32 image_hue = 8 [json_name = "imageHue"];</code>
-   * @return The count of imageHue.
-   */
-  public int getImageHueCount() {
-    return imageHue_.size();
-  }
-  /**
-   * <code>repeated uint32 image_hue = 8 [json_name = "imageHue"];</code>
-   * @param index The index of the element to return.
-   * @return The imageHue at the given index.
-   */
-  public int getImageHue(int index) {
-    return imageHue_.getInt(index);
-  }
-  private int imageHueMemoizedSerializedSize = -1;
-
   public static final int DELETED_FIELD_NUMBER = 9;
   private boolean deleted_ = false;
   /**
@@ -417,7 +386,6 @@ private static final long serialVersionUID = 0L;
   @java.lang.Override
   public void writeTo(com.google.protobuf.CodedOutputStream output)
                       throws java.io.IOException {
-    getSerializedSize();
     if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(id_)) {
       com.google.protobuf.GeneratedMessageV3.writeString(output, 1, id_);
     }
@@ -438,13 +406,6 @@ private static final long serialVersionUID = 0L;
     }
     if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(emoji_)) {
       com.google.protobuf.GeneratedMessageV3.writeString(output, 7, emoji_);
-    }
-    if (getImageHueList().size() > 0) {
-      output.writeUInt32NoTag(66);
-      output.writeUInt32NoTag(imageHueMemoizedSerializedSize);
-    }
-    for (int i = 0; i < imageHue_.size(); i++) {
-      output.writeUInt32NoTag(imageHue_.getInt(i));
     }
     if (deleted_ != false) {
       output.writeBool(9, deleted_);
@@ -481,20 +442,6 @@ private static final long serialVersionUID = 0L;
     }
     if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(emoji_)) {
       size += com.google.protobuf.GeneratedMessageV3.computeStringSize(7, emoji_);
-    }
-    {
-      int dataSize = 0;
-      for (int i = 0; i < imageHue_.size(); i++) {
-        dataSize += com.google.protobuf.CodedOutputStream
-          .computeUInt32SizeNoTag(imageHue_.getInt(i));
-      }
-      size += dataSize;
-      if (!getImageHueList().isEmpty()) {
-        size += 1;
-        size += com.google.protobuf.CodedOutputStream
-            .computeInt32SizeNoTag(dataSize);
-      }
-      imageHueMemoizedSerializedSize = dataSize;
     }
     if (deleted_ != false) {
       size += com.google.protobuf.CodedOutputStream
@@ -533,8 +480,6 @@ private static final long serialVersionUID = 0L;
         .equals(other.getImageUrl())) return false;
     if (!getEmoji()
         .equals(other.getEmoji())) return false;
-    if (!getImageHueList()
-        .equals(other.getImageHueList())) return false;
     if (getDeleted()
         != other.getDeleted()) return false;
     if (!getVariantsList()
@@ -564,10 +509,6 @@ private static final long serialVersionUID = 0L;
     hash = (53 * hash) + getImageUrl().hashCode();
     hash = (37 * hash) + EMOJI_FIELD_NUMBER;
     hash = (53 * hash) + getEmoji().hashCode();
-    if (getImageHueCount() > 0) {
-      hash = (37 * hash) + IMAGE_HUE_FIELD_NUMBER;
-      hash = (53 * hash) + getImageHueList().hashCode();
-    }
     hash = (37 * hash) + DELETED_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
         getDeleted());
@@ -713,7 +654,6 @@ private static final long serialVersionUID = 0L;
       categoryName_ = "";
       imageUrl_ = "";
       emoji_ = "";
-      imageHue_ = emptyIntList();
       deleted_ = false;
       if (variantsBuilder_ == null) {
         variants_ = java.util.Collections.emptyList();
@@ -721,7 +661,7 @@ private static final long serialVersionUID = 0L;
         variants_ = null;
         variantsBuilder_.clear();
       }
-      bitField0_ = (bitField0_ & ~0x00000200);
+      bitField0_ = (bitField0_ & ~0x00000100);
       return this;
     }
 
@@ -756,9 +696,9 @@ private static final long serialVersionUID = 0L;
 
     private void buildPartialRepeatedFields(com.ecommerce.contracts.catalog.v1.InventoryCatalogItem result) {
       if (variantsBuilder_ == null) {
-        if (((bitField0_ & 0x00000200) != 0)) {
+        if (((bitField0_ & 0x00000100) != 0)) {
           variants_ = java.util.Collections.unmodifiableList(variants_);
-          bitField0_ = (bitField0_ & ~0x00000200);
+          bitField0_ = (bitField0_ & ~0x00000100);
         }
         result.variants_ = variants_;
       } else {
@@ -790,10 +730,6 @@ private static final long serialVersionUID = 0L;
         result.emoji_ = emoji_;
       }
       if (((from_bitField0_ & 0x00000080) != 0)) {
-        imageHue_.makeImmutable();
-        result.imageHue_ = imageHue_;
-      }
-      if (((from_bitField0_ & 0x00000100) != 0)) {
         result.deleted_ = deleted_;
       }
     }
@@ -877,17 +813,6 @@ private static final long serialVersionUID = 0L;
         bitField0_ |= 0x00000040;
         onChanged();
       }
-      if (!other.imageHue_.isEmpty()) {
-        if (imageHue_.isEmpty()) {
-          imageHue_ = other.imageHue_;
-          imageHue_.makeImmutable();
-          bitField0_ |= 0x00000080;
-        } else {
-          ensureImageHueIsMutable();
-          imageHue_.addAll(other.imageHue_);
-        }
-        onChanged();
-      }
       if (other.getDeleted() != false) {
         setDeleted(other.getDeleted());
       }
@@ -895,7 +820,7 @@ private static final long serialVersionUID = 0L;
         if (!other.variants_.isEmpty()) {
           if (variants_.isEmpty()) {
             variants_ = other.variants_;
-            bitField0_ = (bitField0_ & ~0x00000200);
+            bitField0_ = (bitField0_ & ~0x00000100);
           } else {
             ensureVariantsIsMutable();
             variants_.addAll(other.variants_);
@@ -908,7 +833,7 @@ private static final long serialVersionUID = 0L;
             variantsBuilder_.dispose();
             variantsBuilder_ = null;
             variants_ = other.variants_;
-            bitField0_ = (bitField0_ & ~0x00000200);
+            bitField0_ = (bitField0_ & ~0x00000100);
             variantsBuilder_ = 
               com.google.protobuf.GeneratedMessageV3.alwaysUseFieldBuilders ?
                  getVariantsFieldBuilder() : null;
@@ -978,25 +903,9 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000040;
               break;
             } // case 58
-            case 64: {
-              int v = input.readUInt32();
-              ensureImageHueIsMutable();
-              imageHue_.addInt(v);
-              break;
-            } // case 64
-            case 66: {
-              int length = input.readRawVarint32();
-              int limit = input.pushLimit(length);
-              ensureImageHueIsMutable();
-              while (input.getBytesUntilLimit() > 0) {
-                imageHue_.addInt(input.readUInt32());
-              }
-              input.popLimit(limit);
-              break;
-            } // case 66
             case 72: {
               deleted_ = input.readBool();
-              bitField0_ |= 0x00000100;
+              bitField0_ |= 0x00000080;
               break;
             } // case 72
             case 82: {
@@ -1533,90 +1442,6 @@ private static final long serialVersionUID = 0L;
       return this;
     }
 
-    private com.google.protobuf.Internal.IntList imageHue_ = emptyIntList();
-    private void ensureImageHueIsMutable() {
-      if (!imageHue_.isModifiable()) {
-        imageHue_ = makeMutableCopy(imageHue_);
-      }
-      bitField0_ |= 0x00000080;
-    }
-    /**
-     * <code>repeated uint32 image_hue = 8 [json_name = "imageHue"];</code>
-     * @return A list containing the imageHue.
-     */
-    public java.util.List<java.lang.Integer>
-        getImageHueList() {
-      imageHue_.makeImmutable();
-      return imageHue_;
-    }
-    /**
-     * <code>repeated uint32 image_hue = 8 [json_name = "imageHue"];</code>
-     * @return The count of imageHue.
-     */
-    public int getImageHueCount() {
-      return imageHue_.size();
-    }
-    /**
-     * <code>repeated uint32 image_hue = 8 [json_name = "imageHue"];</code>
-     * @param index The index of the element to return.
-     * @return The imageHue at the given index.
-     */
-    public int getImageHue(int index) {
-      return imageHue_.getInt(index);
-    }
-    /**
-     * <code>repeated uint32 image_hue = 8 [json_name = "imageHue"];</code>
-     * @param index The index to set the value at.
-     * @param value The imageHue to set.
-     * @return This builder for chaining.
-     */
-    public Builder setImageHue(
-        int index, int value) {
-
-      ensureImageHueIsMutable();
-      imageHue_.setInt(index, value);
-      bitField0_ |= 0x00000080;
-      onChanged();
-      return this;
-    }
-    /**
-     * <code>repeated uint32 image_hue = 8 [json_name = "imageHue"];</code>
-     * @param value The imageHue to add.
-     * @return This builder for chaining.
-     */
-    public Builder addImageHue(int value) {
-
-      ensureImageHueIsMutable();
-      imageHue_.addInt(value);
-      bitField0_ |= 0x00000080;
-      onChanged();
-      return this;
-    }
-    /**
-     * <code>repeated uint32 image_hue = 8 [json_name = "imageHue"];</code>
-     * @param values The imageHue to add.
-     * @return This builder for chaining.
-     */
-    public Builder addAllImageHue(
-        java.lang.Iterable<? extends java.lang.Integer> values) {
-      ensureImageHueIsMutable();
-      com.google.protobuf.AbstractMessageLite.Builder.addAll(
-          values, imageHue_);
-      bitField0_ |= 0x00000080;
-      onChanged();
-      return this;
-    }
-    /**
-     * <code>repeated uint32 image_hue = 8 [json_name = "imageHue"];</code>
-     * @return This builder for chaining.
-     */
-    public Builder clearImageHue() {
-      imageHue_ = emptyIntList();
-      bitField0_ = (bitField0_ & ~0x00000080);
-      onChanged();
-      return this;
-    }
-
     private boolean deleted_ ;
     /**
      * <code>bool deleted = 9 [json_name = "deleted"];</code>
@@ -1634,7 +1459,7 @@ private static final long serialVersionUID = 0L;
     public Builder setDeleted(boolean value) {
 
       deleted_ = value;
-      bitField0_ |= 0x00000100;
+      bitField0_ |= 0x00000080;
       onChanged();
       return this;
     }
@@ -1643,7 +1468,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearDeleted() {
-      bitField0_ = (bitField0_ & ~0x00000100);
+      bitField0_ = (bitField0_ & ~0x00000080);
       deleted_ = false;
       onChanged();
       return this;
@@ -1652,9 +1477,9 @@ private static final long serialVersionUID = 0L;
     private java.util.List<com.ecommerce.contracts.catalog.v1.ProductVariant> variants_ =
       java.util.Collections.emptyList();
     private void ensureVariantsIsMutable() {
-      if (!((bitField0_ & 0x00000200) != 0)) {
+      if (!((bitField0_ & 0x00000100) != 0)) {
         variants_ = new java.util.ArrayList<com.ecommerce.contracts.catalog.v1.ProductVariant>(variants_);
-        bitField0_ |= 0x00000200;
+        bitField0_ |= 0x00000100;
        }
     }
 
@@ -1804,7 +1629,7 @@ private static final long serialVersionUID = 0L;
     public Builder clearVariants() {
       if (variantsBuilder_ == null) {
         variants_ = java.util.Collections.emptyList();
-        bitField0_ = (bitField0_ & ~0x00000200);
+        bitField0_ = (bitField0_ & ~0x00000100);
         onChanged();
       } else {
         variantsBuilder_.clear();
@@ -1881,7 +1706,7 @@ private static final long serialVersionUID = 0L;
         variantsBuilder_ = new com.google.protobuf.RepeatedFieldBuilderV3<
             com.ecommerce.contracts.catalog.v1.ProductVariant, com.ecommerce.contracts.catalog.v1.ProductVariant.Builder, com.ecommerce.contracts.catalog.v1.ProductVariantOrBuilder>(
                 variants_,
-                ((bitField0_ & 0x00000200) != 0),
+                ((bitField0_ & 0x00000100) != 0),
                 getParentForChildren(),
                 isClean());
         variants_ = null;

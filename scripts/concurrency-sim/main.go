@@ -308,13 +308,11 @@ func seedTestProductAndStock(ctx context.Context, client *http.Client, baseURL, 
 		"badge":            "",
 		"featured":         false,
 		"emoji":            "⚡",
-		"imageHue":         []int{210, 250},
 		"details":          []string{"Simulation mode"},
 		"variants": []map[string]any{
 			{
 				"skuId":         skuID,
 				"label":         "Standard",
-				"colorHex":      "#111827",
 				"price":         price,
 				"originalPrice": price,
 			},

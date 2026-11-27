@@ -59,10 +59,6 @@ public class OrderItemEntity {
     @Builder.Default
     private String variantLabel = "";
 
-    @Column(name = "variant_color_hex", nullable = false, length = 32)
-    @Builder.Default
-    private String variantColorHex = "";
-
     @Column(name = "image_url", nullable = false, columnDefinition = "text")
     @Builder.Default
     private String imageUrl = "";
@@ -70,10 +66,6 @@ public class OrderItemEntity {
     @Column(name = "image_emoji", nullable = false, length = 32)
     @Builder.Default
     private String imageEmoji = "";
-
-    @Column(name = "image_hue", nullable = false, length = 64)
-    @Builder.Default
-    private String imageHue = "";
 
     @Column(name = "unit_price_minor", nullable = false)
     private long unitPriceMinor;

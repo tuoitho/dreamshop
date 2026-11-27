@@ -9,7 +9,6 @@ import com.ecommerce.contracts.order.v1.ShippingAddressSnapshot;
 import com.ecommerce.order.persistence.OrderEntity;
 import com.ecommerce.order.persistence.OrderItemEntity;
 import com.ecommerce.order.persistence.OrderStatusHistoryEntity;
-import java.util.Arrays;
 import java.util.List;
 
 public final class OrderProtoMapper {
@@ -62,23 +61,11 @@ public final class OrderProtoMapper {
                         .setBrand(nullToEmpty(item.getBrand()))
                         .setCategoryName(nullToEmpty(item.getCategoryName()))
                         .setVariantLabel(nullToEmpty(item.getVariantLabel()))
-                        .setVariantColorHex(nullToEmpty(item.getVariantColorHex()))
                         .setImageUrl(nullToEmpty(item.getImageUrl()))
                         .setImageEmoji(nullToEmpty(item.getImageEmoji()))
                         .setUnitPrice(money(currency, item.getUnitPriceMinor()))
                         .setQuantity(item.getQuantity())
                         .setLineTotal(money(currency, item.getLineTotalMinor()));
-                if (item.getImageHue() != null && !item.getImageHue().isBlank()) {
-                    Arrays.stream(item.getImageHue().split(","))
-                            .map(String::trim)
-                            .filter(s -> !s.isEmpty())
-                            .forEach(s -> {
-                                try {
-                                    itemBuilder.addImageHue(Integer.parseUnsignedInt(s));
-                                } catch (NumberFormatException ignored) {
-                                }
-                            });
-                }
                 builder.addItems(itemBuilder.build());
             }
         }

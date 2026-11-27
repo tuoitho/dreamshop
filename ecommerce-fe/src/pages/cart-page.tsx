@@ -51,12 +51,7 @@ function CartItemRow({
       onError={() => setImageError(true)}
     />
   ) : (
-    <ProductImage
-      emoji={item.imageEmoji || "📦"}
-      hue={[item.imageHue[0] ?? 200, item.imageHue[1] ?? 240]}
-      seed={item.productId}
-      label={displayName}
-    />
+    <ProductImage label={displayName} />
   )
 
   return (

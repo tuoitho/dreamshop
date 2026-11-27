@@ -96,18 +96,6 @@ public interface OrderItemOrBuilder extends
   long getExpectedProductVersion();
 
   /**
-   * <code>string variant_color_hex = 9 [json_name = "variantColorHex"];</code>
-   * @return The variantColorHex.
-   */
-  java.lang.String getVariantColorHex();
-  /**
-   * <code>string variant_color_hex = 9 [json_name = "variantColorHex"];</code>
-   * @return The bytes for variantColorHex.
-   */
-  com.google.protobuf.ByteString
-      getVariantColorHexBytes();
-
-  /**
    * <code>string image_url = 10 [json_name = "imageUrl"];</code>
    * @return The imageUrl.
    */
@@ -154,23 +142,6 @@ public interface OrderItemOrBuilder extends
    */
   com.google.protobuf.ByteString
       getImageEmojiBytes();
-
-  /**
-   * <code>repeated uint32 image_hue = 14 [json_name = "imageHue"];</code>
-   * @return A list containing the imageHue.
-   */
-  java.util.List<java.lang.Integer> getImageHueList();
-  /**
-   * <code>repeated uint32 image_hue = 14 [json_name = "imageHue"];</code>
-   * @return The count of imageHue.
-   */
-  int getImageHueCount();
-  /**
-   * <code>repeated uint32 image_hue = 14 [json_name = "imageHue"];</code>
-   * @param index The index of the element to return.
-   * @return The imageHue at the given index.
-   */
-  int getImageHue(int index);
 
   /**
    * <code>.ecommerce.common.v1.Money line_total = 15 [json_name = "lineTotal"];</code>

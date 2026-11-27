@@ -583,3 +583,58 @@ func TestResolveMomoCredentials_LoadsDotenvWithoutOverridingProcessEnv(t *testin
 		t.Fatalf("secretKey = %q, want dotenv-secret", got)
 	}
 }
+
+func TestSeedTestProductAndStock_OmitsRemovedContractFields(t *testing.T) {
+	type strictVariant struct {
+		SkuID         string `json:"skuId"`
+		Label         string `json:"label"`
+		Price         int64  `json:"price"`
+		OriginalPrice int64  `json:"originalPrice"`
+	}
+	type strictCreateProduct struct {
+		Name             string          `json:"name"`
+		ShortDescription string          `json:"shortDescription"`
+		Description      string          `json:"description"`
+		Brand            string          `json:"brand"`
+		CategoryID       string          `json:"categoryId"`
+		CategoryName     string          `json:"categoryName"`
+		Images           []string        `json:"images"`
+		Videos           []string        `json:"videos"`
+		IsNew            bool            `json:"isNew"`
+		Badge            string          `json:"badge"`
+		Featured         bool            `json:"featured"`
+		Emoji            string          `json:"emoji"`
+		Details          []string        `json:"details"`
+		Variants         []strictVariant `json:"variants"`
+	}
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch {
+		case r.Method == http.MethodPost && r.URL.Path == "/api/v1/admin/products":
+			dec := json.NewDecoder(r.Body)
+			dec.DisallowUnknownFields()
+			var req strictCreateProduct
+			if err := dec.Decode(&req); err != nil {
+				w.WriteHeader(http.StatusBadRequest)
+				_ = json.NewEncoder(w).Encode(map[string]any{"code": "INVALID_REQUEST", "message": err.Error()})
+				return
+			}
+			w.WriteHeader(http.StatusCreated)
+			_ = json.NewEncoder(w).Encode(map[string]any{
+				"data": map[string]any{"id": "sim-prod-1"},
+			})
+		case r.Method == http.MethodPut && strings.HasPrefix(r.URL.Path, "/api/v1/admin/inventory/skus/"):
+			w.WriteHeader(http.StatusOK)
+			_ = json.NewEncoder(w).Encode(map[string]any{"data": map[string]any{}})
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer srv.Close()
+
+	_, _, err := seedTestProductAndStock(context.Background(), srv.Client(), srv.URL+"/api/v1", "admin-tok", "SimTest", 100000, 5)
+	if err != nil {
+		t.Fatalf("seedTestProductAndStock rejected by strict BFF contract: %v", err)
+	}
+}

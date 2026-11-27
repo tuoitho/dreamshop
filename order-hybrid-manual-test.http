@@ -74,12 +74,10 @@ Content-Type: application/json
   "categoryId": "tai-nghe",
   "categoryName": "Tai nghe",
   "emoji": "🎧",
-  "imageHue": [210, 250],
   "variants": [
     {
       "skuId": "headphone-pro-black",
       "label": "Đen Huyền Bí",
-      "colorHex": "#000000",
       "price": 500000,
       "originalPrice": 600000
     }

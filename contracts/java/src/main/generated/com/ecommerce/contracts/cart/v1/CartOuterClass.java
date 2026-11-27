@@ -160,100 +160,98 @@ public final class CartOuterClass {
       "merce.cart.v1.CartR\004cart\"A\n\022RemoveItemRe" +
       "sponse\022+\n\004cart\030\001 \001(\0132\027.ecommerce.cart.v1" +
       ".CartR\004cart\"@\n\021ClearCartResponse\022+\n\004cart" +
-      "\030\001 \001(\0132\027.ecommerce.cart.v1.CartR\004cart\"\201\005" +
+      "\030\001 \001(\0132\027.ecommerce.cart.v1.CartR\004cart\"\342\004" +
       "\n\010CartItem\022\027\n\007item_id\030\001 \001(\tR\006itemId\022\035\n\np" +
       "roduct_id\030\002 \001(\tR\tproductId\022\025\n\006sku_id\030\003 \001" +
       "(\tR\005skuId\022#\n\rvariant_label\030\004 \001(\tR\014varian" +
-      "tLabel\022*\n\021variant_color_hex\030\005 \001(\tR\017varia" +
-      "ntColorHex\022\032\n\010quantity\030\006 \001(\005R\010quantity\022\022" +
-      "\n\004name\030\007 \001(\tR\004name\022\024\n\005brand\030\010 \001(\tR\005brand" +
-      "\022#\n\rcategory_name\030\t \001(\tR\014categoryName\0229\n" +
-      "\nunit_price\030\n \001(\0132\032.ecommerce.common.v1." +
-      "MoneyR\tunitPrice\022A\n\016original_price\030\013 \001(\013" +
-      "2\032.ecommerce.common.v1.MoneyR\roriginalPr" +
-      "ice\022\037\n\013image_emoji\030\014 \001(\tR\nimageEmoji\022\033\n\t" +
-      "image_hue\030\r \003(\rR\010imageHue\022\033\n\timage_url\030\016" +
-      " \001(\tR\010imageUrl\0229\n\006status\030\017 \001(\0162!.ecommer" +
-      "ce.cart.v1.CartItemStatusR\006status\022-\n\022ava" +
-      "ilable_quantity\030\020 \001(\005R\021availableQuantity" +
-      "\022\'\n\017product_version\030\021 \001(\003R\016productVersio" +
-      "n\".\n\023GetFavoritesRequest\022\027\n\007user_id\030\001 \001(" +
-      "\tR\006userId\"U\n\024GetFavoritesResponse\022=\n\tfav" +
-      "orites\030\001 \001(\0132\037.ecommerce.cart.v1.Favorit" +
-      "eListR\tfavorites\"L\n\022AddFavoriteRequest\022\027" +
-      "\n\007user_id\030\001 \001(\tR\006userId\022\035\n\nproduct_id\030\002 " +
-      "\001(\tR\tproductId\"T\n\023AddFavoriteResponse\022=\n" +
-      "\tfavorites\030\001 \001(\0132\037.ecommerce.cart.v1.Fav" +
-      "oriteListR\tfavorites\"O\n\025RemoveFavoriteRe" +
-      "quest\022\027\n\007user_id\030\001 \001(\tR\006userId\022\035\n\nproduc" +
-      "t_id\030\002 \001(\tR\tproductId\"W\n\026RemoveFavoriteR" +
-      "esponse\022=\n\tfavorites\030\001 \001(\0132\037.ecommerce.c" +
-      "art.v1.FavoriteListR\tfavorites\"0\n\025ClearF" +
-      "avoritesRequest\022\027\n\007user_id\030\001 \001(\tR\006userId" +
-      "\"W\n\026ClearFavoritesResponse\022=\n\tfavorites\030" +
-      "\001 \001(\0132\037.ecommerce.cart.v1.FavoriteListR\t" +
-      "favorites\"a\n\014FavoriteList\0225\n\005items\030\001 \003(\013" +
-      "2\037.ecommerce.cart.v1.FavoriteItemR\005items" +
-      "\022\032\n\010degraded\030\002 \001(\010R\010degraded\"\320\001\n\017Favorit" +
-      "eVariant\022\025\n\006sku_id\030\001 \001(\tR\005skuId\022\024\n\005label" +
-      "\030\002 \001(\tR\005label\022\033\n\tcolor_hex\030\003 \001(\tR\010colorH" +
-      "ex\0220\n\005price\030\004 \001(\0132\032.ecommerce.common.v1." +
-      "MoneyR\005price\022A\n\016original_price\030\005 \001(\0132\032.e" +
-      "commerce.common.v1.MoneyR\roriginalPrice\"" +
-      "\335\005\n\014FavoriteItem\022\027\n\007item_id\030\001 \001(\tR\006itemI" +
-      "d\022\035\n\nproduct_id\030\002 \001(\tR\tproductId\022\022\n\004name" +
-      "\030\003 \001(\tR\004name\022\024\n\005brand\030\004 \001(\tR\005brand\022\037\n\013ca" +
-      "tegory_id\030\005 \001(\tR\ncategoryId\022#\n\rcategory_" +
-      "name\030\006 \001(\tR\014categoryName\0220\n\005price\030\007 \001(\0132" +
-      "\032.ecommerce.common.v1.MoneyR\005price\022A\n\016or" +
-      "iginal_price\030\010 \001(\0132\032.ecommerce.common.v1" +
-      ".MoneyR\roriginalPrice\022\026\n\006rating\030\t \001(\001R\006r" +
-      "ating\022!\n\014review_count\030\n \001(\003R\013reviewCount" +
-      "\022\035\n\nsold_count\030\013 \001(\003R\tsoldCount\022\033\n\timage" +
-      "_url\030\014 \001(\tR\010imageUrl\022\037\n\013image_emoji\030\r \001(" +
-      "\tR\nimageEmoji\022\033\n\timage_hue\030\016 \003(\rR\010imageH" +
-      "ue\022\024\n\005badge\030\017 \001(\tR\005badge\022>\n\010variants\030\020 \003" +
-      "(\0132\".ecommerce.cart.v1.FavoriteVariantR\010" +
-      "variants\022=\n\006status\030\021 \001(\0162%.ecommerce.car" +
-      "t.v1.FavoriteItemStatusR\006status\022-\n\022avail" +
-      "able_quantity\030\022 \001(\005R\021availableQuantity\0227" +
-      "\n\tmax_price\030\023 \001(\0132\032.ecommerce.common.v1." +
-      "MoneyR\010maxPrice*\265\001\n\016CartItemStatus\022 \n\034CA" +
-      "RT_ITEM_STATUS_UNSPECIFIED\020\000\022\036\n\032CART_ITE" +
-      "M_STATUS_AVAILABLE\020\001\022\034\n\030CART_ITEM_STATUS" +
-      "_LIMITED\020\002\022!\n\035CART_ITEM_STATUS_OUT_OF_ST" +
-      "OCK\020\003\022 \n\034CART_ITEM_STATUS_UNAVAILABLE\020\004*" +
-      "\357\001\n\022FavoriteItemStatus\022$\n FAVORITE_ITEM_" +
-      "STATUS_UNSPECIFIED\020\000\022\"\n\036FAVORITE_ITEM_ST" +
-      "ATUS_AVAILABLE\020\001\022 \n\034FAVORITE_ITEM_STATUS" +
-      "_LIMITED\020\002\022%\n!FAVORITE_ITEM_STATUS_OUT_O" +
-      "F_STOCK\020\003\022$\n FAVORITE_ITEM_STATUS_UNAVAI" +
-      "LABLE\020\004\022 \n\034FAVORITE_ITEM_STATUS_UNKNOWN\020" +
-      "\0052\344\006\n\013CartService\022P\n\007GetCart\022!.ecommerce" +
-      ".cart.v1.GetCartRequest\032\".ecommerce.cart" +
-      ".v1.GetCartResponse\022P\n\007AddItem\022!.ecommer" +
-      "ce.cart.v1.AddItemRequest\032\".ecommerce.ca" +
-      "rt.v1.AddItemResponse\022q\n\022UpdateItemQuant" +
-      "ity\022,.ecommerce.cart.v1.UpdateItemQuanti" +
-      "tyRequest\032-.ecommerce.cart.v1.UpdateItem" +
-      "QuantityResponse\022Y\n\nRemoveItem\022$.ecommer" +
-      "ce.cart.v1.RemoveItemRequest\032%.ecommerce" +
-      ".cart.v1.RemoveItemResponse\022V\n\tClearCart" +
-      "\022#.ecommerce.cart.v1.ClearCartRequest\032$." +
-      "ecommerce.cart.v1.ClearCartResponse\022_\n\014G" +
-      "etFavorites\022&.ecommerce.cart.v1.GetFavor" +
-      "itesRequest\032\'.ecommerce.cart.v1.GetFavor" +
-      "itesResponse\022\\\n\013AddFavorite\022%.ecommerce." +
-      "cart.v1.AddFavoriteRequest\032&.ecommerce.c" +
-      "art.v1.AddFavoriteResponse\022e\n\016RemoveFavo" +
-      "rite\022(.ecommerce.cart.v1.RemoveFavoriteR" +
-      "equest\032).ecommerce.cart.v1.RemoveFavorit" +
-      "eResponse\022e\n\016ClearFavorites\022(.ecommerce." +
-      "cart.v1.ClearFavoritesRequest\032).ecommerc" +
-      "e.cart.v1.ClearFavoritesResponseBP\n\037com." +
-      "ecommerce.contracts.cart.v1P\001Z+ecommerce" +
-      ".local/contracts/go/cart/v1;cartv1b\006prot" +
-      "o3"
+      "tLabel\022\032\n\010quantity\030\006 \001(\005R\010quantity\022\022\n\004na" +
+      "me\030\007 \001(\tR\004name\022\024\n\005brand\030\010 \001(\tR\005brand\022#\n\r" +
+      "category_name\030\t \001(\tR\014categoryName\0229\n\nuni" +
+      "t_price\030\n \001(\0132\032.ecommerce.common.v1.Mone" +
+      "yR\tunitPrice\022A\n\016original_price\030\013 \001(\0132\032.e" +
+      "commerce.common.v1.MoneyR\roriginalPrice\022" +
+      "\037\n\013image_emoji\030\014 \001(\tR\nimageEmoji\022\033\n\timag" +
+      "e_url\030\016 \001(\tR\010imageUrl\0229\n\006status\030\017 \001(\0162!." +
+      "ecommerce.cart.v1.CartItemStatusR\006status" +
+      "\022-\n\022available_quantity\030\020 \001(\005R\021availableQ" +
+      "uantity\022\'\n\017product_version\030\021 \001(\003R\016produc" +
+      "tVersionJ\004\010\005\020\006J\004\010\r\020\016R\021variant_color_hexR" +
+      "\timage_hue\".\n\023GetFavoritesRequest\022\027\n\007use" +
+      "r_id\030\001 \001(\tR\006userId\"U\n\024GetFavoritesRespon" +
+      "se\022=\n\tfavorites\030\001 \001(\0132\037.ecommerce.cart.v" +
+      "1.FavoriteListR\tfavorites\"L\n\022AddFavorite" +
+      "Request\022\027\n\007user_id\030\001 \001(\tR\006userId\022\035\n\nprod" +
+      "uct_id\030\002 \001(\tR\tproductId\"T\n\023AddFavoriteRe" +
+      "sponse\022=\n\tfavorites\030\001 \001(\0132\037.ecommerce.ca" +
+      "rt.v1.FavoriteListR\tfavorites\"O\n\025RemoveF" +
+      "avoriteRequest\022\027\n\007user_id\030\001 \001(\tR\006userId\022" +
+      "\035\n\nproduct_id\030\002 \001(\tR\tproductId\"W\n\026Remove" +
+      "FavoriteResponse\022=\n\tfavorites\030\001 \001(\0132\037.ec" +
+      "ommerce.cart.v1.FavoriteListR\tfavorites\"" +
+      "0\n\025ClearFavoritesRequest\022\027\n\007user_id\030\001 \001(" +
+      "\tR\006userId\"W\n\026ClearFavoritesResponse\022=\n\tf" +
+      "avorites\030\001 \001(\0132\037.ecommerce.cart.v1.Favor" +
+      "iteListR\tfavorites\"a\n\014FavoriteList\0225\n\005it" +
+      "ems\030\001 \003(\0132\037.ecommerce.cart.v1.FavoriteIt" +
+      "emR\005items\022\032\n\010degraded\030\002 \001(\010R\010degraded\"\304\001" +
+      "\n\017FavoriteVariant\022\025\n\006sku_id\030\001 \001(\tR\005skuId" +
+      "\022\024\n\005label\030\002 \001(\tR\005label\0220\n\005price\030\004 \001(\0132\032." +
+      "ecommerce.common.v1.MoneyR\005price\022A\n\016orig" +
+      "inal_price\030\005 \001(\0132\032.ecommerce.common.v1.M" +
+      "oneyR\roriginalPriceJ\004\010\003\020\004R\tcolor_hex\"\321\005\n" +
+      "\014FavoriteItem\022\027\n\007item_id\030\001 \001(\tR\006itemId\022\035" +
+      "\n\nproduct_id\030\002 \001(\tR\tproductId\022\022\n\004name\030\003 " +
+      "\001(\tR\004name\022\024\n\005brand\030\004 \001(\tR\005brand\022\037\n\013categ" +
+      "ory_id\030\005 \001(\tR\ncategoryId\022#\n\rcategory_nam" +
+      "e\030\006 \001(\tR\014categoryName\0220\n\005price\030\007 \001(\0132\032.e" +
+      "commerce.common.v1.MoneyR\005price\022A\n\016origi" +
+      "nal_price\030\010 \001(\0132\032.ecommerce.common.v1.Mo" +
+      "neyR\roriginalPrice\022\026\n\006rating\030\t \001(\001R\006rati" +
+      "ng\022!\n\014review_count\030\n \001(\003R\013reviewCount\022\035\n" +
+      "\nsold_count\030\013 \001(\003R\tsoldCount\022\033\n\timage_ur" +
+      "l\030\014 \001(\tR\010imageUrl\022\037\n\013image_emoji\030\r \001(\tR\n" +
+      "imageEmoji\022\024\n\005badge\030\017 \001(\tR\005badge\022>\n\010vari" +
+      "ants\030\020 \003(\0132\".ecommerce.cart.v1.FavoriteV" +
+      "ariantR\010variants\022=\n\006status\030\021 \001(\0162%.ecomm" +
+      "erce.cart.v1.FavoriteItemStatusR\006status\022" +
+      "-\n\022available_quantity\030\022 \001(\005R\021availableQu" +
+      "antity\0227\n\tmax_price\030\023 \001(\0132\032.ecommerce.co" +
+      "mmon.v1.MoneyR\010maxPriceJ\004\010\016\020\017R\timage_hue" +
+      "*\265\001\n\016CartItemStatus\022 \n\034CART_ITEM_STATUS_" +
+      "UNSPECIFIED\020\000\022\036\n\032CART_ITEM_STATUS_AVAILA" +
+      "BLE\020\001\022\034\n\030CART_ITEM_STATUS_LIMITED\020\002\022!\n\035C" +
+      "ART_ITEM_STATUS_OUT_OF_STOCK\020\003\022 \n\034CART_I" +
+      "TEM_STATUS_UNAVAILABLE\020\004*\357\001\n\022FavoriteIte" +
+      "mStatus\022$\n FAVORITE_ITEM_STATUS_UNSPECIF" +
+      "IED\020\000\022\"\n\036FAVORITE_ITEM_STATUS_AVAILABLE\020" +
+      "\001\022 \n\034FAVORITE_ITEM_STATUS_LIMITED\020\002\022%\n!F" +
+      "AVORITE_ITEM_STATUS_OUT_OF_STOCK\020\003\022$\n FA" +
+      "VORITE_ITEM_STATUS_UNAVAILABLE\020\004\022 \n\034FAVO" +
+      "RITE_ITEM_STATUS_UNKNOWN\020\0052\344\006\n\013CartServi" +
+      "ce\022P\n\007GetCart\022!.ecommerce.cart.v1.GetCar" +
+      "tRequest\032\".ecommerce.cart.v1.GetCartResp" +
+      "onse\022P\n\007AddItem\022!.ecommerce.cart.v1.AddI" +
+      "temRequest\032\".ecommerce.cart.v1.AddItemRe" +
+      "sponse\022q\n\022UpdateItemQuantity\022,.ecommerce" +
+      ".cart.v1.UpdateItemQuantityRequest\032-.eco" +
+      "mmerce.cart.v1.UpdateItemQuantityRespons" +
+      "e\022Y\n\nRemoveItem\022$.ecommerce.cart.v1.Remo" +
+      "veItemRequest\032%.ecommerce.cart.v1.Remove" +
+      "ItemResponse\022V\n\tClearCart\022#.ecommerce.ca" +
+      "rt.v1.ClearCartRequest\032$.ecommerce.cart." +
+      "v1.ClearCartResponse\022_\n\014GetFavorites\022&.e" +
+      "commerce.cart.v1.GetFavoritesRequest\032\'.e" +
+      "commerce.cart.v1.GetFavoritesResponse\022\\\n" +
+      "\013AddFavorite\022%.ecommerce.cart.v1.AddFavo" +
+      "riteRequest\032&.ecommerce.cart.v1.AddFavor" +
+      "iteResponse\022e\n\016RemoveFavorite\022(.ecommerc" +
+      "e.cart.v1.RemoveFavoriteRequest\032).ecomme" +
+      "rce.cart.v1.RemoveFavoriteResponse\022e\n\016Cl" +
+      "earFavorites\022(.ecommerce.cart.v1.ClearFa" +
+      "voritesRequest\032).ecommerce.cart.v1.Clear" +
+      "FavoritesResponseBP\n\037com.ecommerce.contr" +
+      "acts.cart.v1P\001Z+ecommerce.local/contract" +
+      "s/go/cart/v1;cartv1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -331,7 +329,7 @@ public final class CartOuterClass {
     internal_static_ecommerce_cart_v1_CartItem_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_ecommerce_cart_v1_CartItem_descriptor,
-        new java.lang.String[] { "ItemId", "ProductId", "SkuId", "VariantLabel", "VariantColorHex", "Quantity", "Name", "Brand", "CategoryName", "UnitPrice", "OriginalPrice", "ImageEmoji", "ImageHue", "ImageUrl", "Status", "AvailableQuantity", "ProductVersion", });
+        new java.lang.String[] { "ItemId", "ProductId", "SkuId", "VariantLabel", "Quantity", "Name", "Brand", "CategoryName", "UnitPrice", "OriginalPrice", "ImageEmoji", "ImageUrl", "Status", "AvailableQuantity", "ProductVersion", });
     internal_static_ecommerce_cart_v1_GetFavoritesRequest_descriptor =
       getDescriptor().getMessageTypes().get(12);
     internal_static_ecommerce_cart_v1_GetFavoritesRequest_fieldAccessorTable = new
@@ -391,13 +389,13 @@ public final class CartOuterClass {
     internal_static_ecommerce_cart_v1_FavoriteVariant_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_ecommerce_cart_v1_FavoriteVariant_descriptor,
-        new java.lang.String[] { "SkuId", "Label", "ColorHex", "Price", "OriginalPrice", });
+        new java.lang.String[] { "SkuId", "Label", "Price", "OriginalPrice", });
     internal_static_ecommerce_cart_v1_FavoriteItem_descriptor =
       getDescriptor().getMessageTypes().get(22);
     internal_static_ecommerce_cart_v1_FavoriteItem_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_ecommerce_cart_v1_FavoriteItem_descriptor,
-        new java.lang.String[] { "ItemId", "ProductId", "Name", "Brand", "CategoryId", "CategoryName", "Price", "OriginalPrice", "Rating", "ReviewCount", "SoldCount", "ImageUrl", "ImageEmoji", "ImageHue", "Badge", "Variants", "Status", "AvailableQuantity", "MaxPrice", });
+        new java.lang.String[] { "ItemId", "ProductId", "Name", "Brand", "CategoryId", "CategoryName", "Price", "OriginalPrice", "Rating", "ReviewCount", "SoldCount", "ImageUrl", "ImageEmoji", "Badge", "Variants", "Status", "AvailableQuantity", "MaxPrice", });
     com.ecommerce.contracts.common.v1.Common.getDescriptor();
   }
 

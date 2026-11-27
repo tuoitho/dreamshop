@@ -76,7 +76,8 @@ message CartItem {
   string product_id = 2;
   string sku_id = 3;
   string variant_label = 4;
-  string variant_color_hex = 5;
+  reserved 5, 13;
+  reserved "variant_color_hex", "image_hue";
   int32 quantity = 6;
   string name = 7;
   string brand = 8;
@@ -84,7 +85,6 @@ message CartItem {
   ecommerce.common.v1.Money unit_price = 10;
   ecommerce.common.v1.Money original_price = 11;
   string image_emoji = 12;
-  repeated uint32 image_hue = 13;
   string image_url = 14;
   CartItemStatus status = 15;
   int32 available_quantity = 16;
@@ -141,7 +141,8 @@ message FavoriteList {
 message FavoriteVariant {
   string sku_id = 1;
   string label = 2;
-  string color_hex = 3;
+  reserved 3;
+  reserved "color_hex";
   ecommerce.common.v1.Money price = 4;
   ecommerce.common.v1.Money original_price = 5;
 }
@@ -160,7 +161,8 @@ message FavoriteItem {
   int64 sold_count = 11;
   string image_url = 12;
   string image_emoji = 13;
-  repeated uint32 image_hue = 14;
+  reserved 14;
+  reserved "image_hue";
   string badge = 15;
   repeated FavoriteVariant variants = 16;
   FavoriteItemStatus status = 17;

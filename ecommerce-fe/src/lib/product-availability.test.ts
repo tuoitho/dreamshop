@@ -22,7 +22,6 @@ const BASE_SUMMARY: ProductSummary = {
 const BASE_VARIANT: ProductVariant = {
   skuId: "dt-1-v1",
   label: "Đen",
-  colorHex: "#1f2937",
   price: 18990000,
   originalPrice: 21990000,
   status: "AVAILABLE",

@@ -79,10 +79,8 @@ func orderDetailFixture() *orderv1.OrderDetail {
 				Brand:                  "Nova",
 				CategoryName:           "Điện thoại",
 				VariantLabel:           "Đen 256GB",
-				VariantColorHex:        "#111111",
 				ImageUrl:               "https://cdn.example/dt-1.png",
 				ImageEmoji:             "📱",
-				ImageHue:               []uint32{210, 250},
 				ExpectedProductVersion: 3,
 				UnitPrice:              &commonv1.Money{Currency: "VND", AmountMinor: 150000},
 				LineTotal:              &commonv1.Money{Currency: "VND", AmountMinor: 300000},
@@ -140,8 +138,7 @@ func TestCreateOrderRequiresIdempotencyKeyAndReturns201WithPayUrl(t *testing.T) 
 			"unitPrice":150000,
 			"expectedName":"Nova X15",
 			"variantLabel":"Đen 256GB",
-			"expectedProductVersion":3,
-			"imageHue":[210,250]
+			"expectedProductVersion":3
 		}]
 	}`
 

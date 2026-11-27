@@ -19,7 +19,6 @@ const BASE_PRODUCT: ProductSummary = {
   reviewCount: 1200,
   soldCount: 2300,
   emoji: "📱",
-  imageHue: [220, 260],
 }
 
 function renderCard(overrides: Partial<ProductSummary> = {}) {

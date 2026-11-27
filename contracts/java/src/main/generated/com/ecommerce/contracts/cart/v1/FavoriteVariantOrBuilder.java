@@ -33,18 +33,6 @@ public interface FavoriteVariantOrBuilder extends
       getLabelBytes();
 
   /**
-   * <code>string color_hex = 3 [json_name = "colorHex"];</code>
-   * @return The colorHex.
-   */
-  java.lang.String getColorHex();
-  /**
-   * <code>string color_hex = 3 [json_name = "colorHex"];</code>
-   * @return The bytes for colorHex.
-   */
-  com.google.protobuf.ByteString
-      getColorHexBytes();
-
-  /**
    * <code>.ecommerce.common.v1.Money price = 4 [json_name = "price"];</code>
    * @return Whether the price field is set.
    */

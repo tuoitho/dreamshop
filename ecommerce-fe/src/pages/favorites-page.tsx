@@ -125,9 +125,6 @@ function FavoriteItemCard({
     />
   ) : (
     <ProductImage
-      emoji={item.imageEmoji || "🛍️"}
-      hue={[item.imageHue[0] ?? 200, item.imageHue[1] ?? 240]}
-      seed={item.productId}
       label={displayName}
       className={cn(!purchasable && "opacity-75 grayscale-[25%]")}
     />

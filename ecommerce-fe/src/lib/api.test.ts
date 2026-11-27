@@ -403,7 +403,6 @@ describe("storefront product adapters", () => {
         {
           skuId: "dt-1-v1",
           label: "Đen",
-          colorHex: "#1f2937",
           price: 18990000,
           originalPrice: 21990000,
           status: "AVAILABLE",
@@ -549,7 +548,6 @@ describe("cart adapters", () => {
               unitPrice: 1000000,
               originalPrice: 1200000,
               imageEmoji: "📱",
-              imageHue: [200, 240],
               imageUrl: "",
               status: "OUT_OF_STOCK",
               availableQuantity: 0,
@@ -586,7 +584,6 @@ describe("cart adapters", () => {
               unitPrice: 1000000,
               originalPrice: 1200000,
               imageEmoji: "📱",
-              imageHue: [200, 240],
               imageUrl: "",
               status: "UNAVAILABLE",
               availableQuantity: 0,
