@@ -116,10 +116,13 @@ test.describe("Mode 2 (Shape-Locked Mock): Storefront Notification Bell & WebSoc
         path: "/api/v1/notifications",
         auth: "bearer",
         unauthenticatedSnapshot: "notifications_unauthorized_401",
-        handle: () => {
+        handle: ({ url }) => {
+          const unreadOnly = url.searchParams.get("unreadOnly") === "true"
+          const filtered = unreadOnly ? state.items.filter((i) => !i.read) : state.items
           const body = structuredClone(baseList)
-          body.data.items = structuredClone(state.items)
-          body.data.totalItems = state.items.length
+          body.data.items = structuredClone(filtered)
+          body.data.totalItems = filtered.length
+          body.data.totalPages = filtered.length > 0 ? 1 : 0
           body.data.unreadCount = state.unreadCount
           return { snapshot: "notifications_list_200", body }
         },
@@ -210,6 +213,20 @@ test.describe("Mode 2 (Shape-Locked Mock): Storefront Notification Bell & WebSoc
     await page.screenshot({
       path: path.join(IMGS_DIR, "02-storefront-bell-after-read-reload-desktop.png"),
       fullPage: false,
+    })
+
+    // Navigate to full notifications page via "Xem tất cả thông báo"
+    await page.getByTestId("notification-view-all").click()
+    await expect(page).toHaveURL(/\/thong-bao$/)
+    await expect(page.getByRole("heading", { name: "Thông báo của tôi" })).toBeVisible()
+    await expect(page.getByText("Đơn hàng #ORD-20261127-002 đang được giao")).toBeVisible()
+    await page.getByTestId("notifications-filter-unread").click()
+    await expect(page.getByText("Bạn đã đọc hết mọi thông báo")).toBeVisible()
+    await page.getByTestId("notifications-filter-all").click()
+
+    await page.screenshot({
+      path: path.join(IMGS_DIR, "05-storefront-notifications-page-desktop.png"),
+      fullPage: true,
     })
   })
 })

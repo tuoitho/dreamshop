@@ -1,10 +1,12 @@
-import { AlertOctagon, AlertTriangle, Bell, CheckCheck, Info } from "lucide-react"
+import { AlertOctagon, AlertTriangle, ArrowRight, Bell, CheckCheck, Info } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { useAdminNotifications } from "@/hooks/use-admin-notifications"
 import type { AdminNotificationItem } from "@/lib/types"
 import { cn } from "@/lib/utils"
+
+const POPOVER_MAX_ITEMS = 8
 
 function formatRelativeTime(iso: string): string {
   const ts = Date.parse(iso)
@@ -154,7 +156,7 @@ export function AdminNotificationBell({ enabled }: { enabled: boolean }) {
                 </p>
               </div>
             ) : (
-              items.map((item) => (
+              items.slice(0, POPOVER_MAX_ITEMS).map((item) => (
                 <button
                   key={item.id}
                   type="button"
@@ -188,6 +190,18 @@ export function AdminNotificationBell({ enabled }: { enabled: boolean }) {
                 </button>
               ))
             )}
+          </div>
+
+          <div className="border-t border-border bg-muted/30 p-2">
+            <Link
+              to="/notifications"
+              data-testid="admin-notification-view-all"
+              onClick={() => setOpen(false)}
+              className="flex w-full items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary/10"
+            >
+              <span>Xem tất cả cảnh báo</span>
+              <ArrowRight className="size-3.5" />
+            </Link>
           </div>
         </div>
       )}

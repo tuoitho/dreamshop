@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/use-auth"
 import { CategoriesPage } from "@/pages/categories-page"
 import { InventoryPage } from "@/pages/inventory-page"
 import { LoginPage } from "@/pages/login-page"
+import { NotificationsPage } from "@/pages/notifications-page"
 import { OrdersPage } from "@/pages/orders-page"
 import { OverviewPage } from "@/pages/overview-page"
 import { ProductsPage } from "@/pages/products-page"
@@ -100,6 +101,14 @@ export function App() {
                 element={
                   <PermissionGate permission="rbac.view">
                     <RbacPage />
+                  </PermissionGate>
+                }
+              />
+              <Route
+                path="notifications"
+                element={
+                  <PermissionGate permission="notification.admin.view">
+                    <NotificationsPage />
                   </PermissionGate>
                 }
               />

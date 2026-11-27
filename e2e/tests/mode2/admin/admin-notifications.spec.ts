@@ -122,10 +122,16 @@ test.describe("Mode 2 (Shape-Locked Mock): Admin Operational Alerts & WebSocket"
         path: "/api/v1/admin/notifications",
         auth: "bearer",
         unauthenticatedSnapshot: "notifications_unauthorized_401",
-        handle: () => {
+        handle: ({ url }) => {
+          const unreadOnly = url.searchParams.get("unreadOnly") === "true"
+          const severity = (url.searchParams.get("severity") ?? "").toUpperCase()
+          let filtered = state.items
+          if (unreadOnly) filtered = filtered.filter((i) => !i.read)
+          if (severity) filtered = filtered.filter((i) => String(i.severity).toUpperCase() === severity)
           const body = structuredClone(baseList)
-          body.data.items = structuredClone(state.items)
-          body.data.totalItems = state.items.length
+          body.data.items = structuredClone(filtered)
+          body.data.totalItems = filtered.length
+          body.data.totalPages = filtered.length > 0 ? 1 : 0
           body.data.unreadCount = state.unreadCount
           return { snapshot: "admin_notifications_list_200", body }
         },
@@ -210,6 +216,23 @@ test.describe("Mode 2 (Shape-Locked Mock): Admin Operational Alerts & WebSocket"
     await page.screenshot({
       path: path.join(IMGS_DIR, "04-admin-bell-after-ack-desktop.png"),
       fullPage: false,
+    })
+
+    // Close the deep-linked OrderDetailSheet first, then navigate to full admin notifications page
+    await page.keyboard.press("Escape")
+    await expect(page.getByRole("dialog")).toHaveCount(0)
+    await page.getByTestId("admin-notification-bell-trigger").click()
+    await page.getByTestId("admin-notification-view-all").click()
+    await expect(page).toHaveURL(/\/notifications$/)
+    await expect(page.getByRole("heading", { name: "Trung tâm thông báo & Cảnh báo" })).toBeVisible()
+    await page.getByTestId("admin-notifications-severity-CRITICAL").click()
+    await expect(page.getByText("CẦN XỬ LÝ: Hoàn tiền MoMo thất bại #ORD-20261127-009")).toBeVisible()
+    await expect(page.getByText("Giao hàng thất bại #ORD-20261127-010")).toHaveCount(0)
+    await page.getByTestId("admin-notifications-severity-ALL").click()
+
+    await page.screenshot({
+      path: path.join(IMGS_DIR, "06-admin-notifications-page-desktop.png"),
+      fullPage: true,
     })
   })
 })

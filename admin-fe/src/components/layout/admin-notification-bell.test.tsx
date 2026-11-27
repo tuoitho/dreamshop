@@ -140,4 +140,50 @@ describe("AdminNotificationBell", () => {
     )
     expect(screen.queryByTestId("admin-notification-bell-trigger")).not.toBeInTheDocument()
   })
+
+  it("caps popover preview at 8 alerts and navigates to /notifications via view-all link", async () => {
+    const tenAlerts = Array.from({ length: 10 }, (_, idx) => ({
+      id: `adm-${idx + 1}`,
+      audience: "ADMIN",
+      eventType: "OrderDeliveryFailed",
+      severity: "WARNING",
+      title: `Cảnh báo #${idx + 1}`,
+      body: "Chi tiết sự cố",
+      actionUrl: `/orders?orderId=ord-${idx + 1}`,
+      referenceType: "ORDER",
+      referenceId: `ord-${idx + 1}`,
+      read: false,
+      createdAt: new Date().toISOString(),
+    }))
+    apiMocks.listAdminNotifications.mockResolvedValue({
+      items: tenAlerts,
+      page: 1,
+      pageSize: 20,
+      totalItems: 10,
+      totalPages: 1,
+      unreadCount: 10,
+    })
+    apiMocks.createAdminNotificationWSTicket.mockResolvedValue({
+      ticket: "adm-tk-cap",
+      expiresInSeconds: 30,
+      wsPath: "/api/v1/ws/notifications",
+    })
+
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <AdminNotificationBell enabled />
+        <Routes>
+          <Route path="*" element={<LocationProbe />} />
+        </Routes>
+      </MemoryRouter>
+    )
+
+    expect(await screen.findByTestId("admin-notification-unread-badge")).toHaveTextContent("10")
+    await userEvent.click(screen.getByTestId("admin-notification-bell-trigger"))
+    expect(await screen.findByTestId("admin-notification-item-adm-8")).toBeInTheDocument()
+    expect(screen.queryByTestId("admin-notification-item-adm-9")).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByTestId("admin-notification-view-all"))
+    expect(await screen.findByTestId("loc")).toHaveTextContent("/notifications")
+  })
 })

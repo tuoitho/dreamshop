@@ -143,4 +143,50 @@ describe("NotificationBell", () => {
     expect(screen.queryByTestId("notification-bell-trigger")).not.toBeInTheDocument()
     expect(apiMocks.listNotifications).not.toHaveBeenCalled()
   })
+
+  it("caps popover preview at 8 items and navigates to /thong-bao via view-all link", async () => {
+    const tenItems = Array.from({ length: 10 }, (_, idx) => ({
+      id: `n-${idx + 1}`,
+      audience: "CUSTOMER",
+      eventType: "OrderPlaced",
+      severity: "INFO",
+      title: `Thông báo #${idx + 1}`,
+      body: "Chi tiết đơn hàng",
+      actionUrl: `/don-hang/ord-${idx + 1}`,
+      referenceType: "ORDER",
+      referenceId: `ord-${idx + 1}`,
+      read: false,
+      createdAt: new Date().toISOString(),
+    }))
+    apiMocks.listNotifications.mockResolvedValue({
+      items: tenItems,
+      page: 1,
+      pageSize: 20,
+      totalItems: 10,
+      totalPages: 1,
+      unreadCount: 10,
+    })
+    apiMocks.createNotificationWSTicket.mockResolvedValue({
+      ticket: "tk-cap",
+      expiresInSeconds: 30,
+      wsPath: "/api/v1/ws/notifications",
+    })
+
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <NotificationBell enabled />
+        <Routes>
+          <Route path="*" element={<LocationProbe />} />
+        </Routes>
+      </MemoryRouter>
+    )
+
+    expect(await screen.findByTestId("notification-unread-badge")).toHaveTextContent("10")
+    await userEvent.click(screen.getByTestId("notification-bell-trigger"))
+    expect(await screen.findByTestId("notification-item-n-8")).toBeInTheDocument()
+    expect(screen.queryByTestId("notification-item-n-9")).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByTestId("notification-view-all"))
+    expect(await screen.findByTestId("loc")).toHaveTextContent("/thong-bao")
+  })
 })

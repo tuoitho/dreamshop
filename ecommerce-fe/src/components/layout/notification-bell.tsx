@@ -1,10 +1,12 @@
-import { Bell, CheckCheck, CheckCircle2, AlertTriangle, Info, Package } from "lucide-react"
+import { ArrowRight, Bell, CheckCheck, CheckCircle2, AlertTriangle, Info, Package } from "lucide-react"
 import { DropdownMenu } from "radix-ui"
-import { useNavigate } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { useNotifications } from "@/hooks/use-notifications"
 import type { NotificationItem } from "@/lib/types"
 import { cn } from "@/lib/utils"
+
+const POPOVER_MAX_ITEMS = 8
 
 function formatRelativeTime(iso: string): string {
   const ts = Date.parse(iso)
@@ -123,7 +125,7 @@ export function NotificationBell({ enabled }: { enabled: boolean }) {
                 </p>
               </div>
             ) : (
-              items.map((item) => (
+              items.slice(0, POPOVER_MAX_ITEMS).map((item) => (
                 <DropdownMenu.Item
                   key={item.id}
                   data-testid={`notification-item-${item.id}`}
@@ -156,6 +158,19 @@ export function NotificationBell({ enabled }: { enabled: boolean }) {
                 </DropdownMenu.Item>
               ))
             )}
+          </div>
+
+          <div className="border-t border-border bg-muted/30 p-2">
+            <DropdownMenu.Item asChild>
+              <Link
+                to="/thong-bao"
+                data-testid="notification-view-all"
+                className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-primary outline-none transition-colors hover:bg-primary/10 focus:bg-primary/10"
+              >
+                <span>Xem tất cả thông báo</span>
+                <ArrowRight className="size-3.5" />
+              </Link>
+            </DropdownMenu.Item>
           </div>
         </DropdownMenu.Content>
       </DropdownMenu.Portal>

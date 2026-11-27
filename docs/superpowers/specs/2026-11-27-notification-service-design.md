@@ -18,9 +18,9 @@ Xây dựng `notification-service` bằng Go 1.24 cùng toàn bộ chuỗi tích
    - Customer REST: `/api/v1/notifications`, `/api/v1/notifications/unread-count`, `/api/v1/notifications/{id}/read`, `/api/v1/notifications/read-all`, `/api/v1/notifications/ws-ticket`.
    - Admin REST: `/api/v1/admin/notifications`, `/api/v1/admin/notifications/unread-count`, `/api/v1/admin/notifications/{id}/read`, `/api/v1/admin/notifications/read-all`, `/api/v1/admin/notifications/ws-ticket`.
    - WebSocket: `GET /api/v1/ws/notifications?ticket=<one-time-ticket>` (BFF bridge giữa WebSocket chuẩn RFC 6455 và gRPC server streaming `NotificationService.StreamNotifications`).
-6. **Frontend Notification Bells (`ecommerce-fe` & `admin-fe`):**
-   - `ecommerce-fe`: Chuông thông báo trên `SiteHeader` cho khách hàng đã đăng nhập (unread badge, dropdown, đánh dấu đã đọc/tất cả, điều hướng tới đơn hàng, nhận realtime qua WebSocket + toast + reconnect re-sync).
-   - `admin-fe`: Chuông cảnh báo vận hành trên `AdminShell` (ẩn nếu thiếu quyền `notification.admin.view`, phân biệt mức độ `CRITICAL`/`WARNING`/`INFO`, đánh dấu đã đọc theo từng admin, realtime WebSocket + toast).
+6. **Frontend Notification Bells & Full Pages (`ecommerce-fe` & `admin-fe`):**
+   - `ecommerce-fe`: Chuông thông báo trên `SiteHeader` cho khách hàng đã đăng nhập (unread badge, dropdown hiển thị tối đa **8 thông báo gần nhất** + nút **"Xem tất cả thông báo"**, đánh dấu đã đọc/tất cả, điều hướng tới đơn hàng, nhận realtime qua WebSocket + toast + reconnect re-sync) và trang đầy đủ **`/thong-bao`** (lọc `Tất cả` / `Chưa đọc`, phân trang, đồng bộ tức thời với badge chuông).
+   - `admin-fe`: Chuông cảnh báo vận hành trên `AdminShell` (ẩn nếu thiếu quyền `notification.admin.view`, phân biệt mức độ `CRITICAL`/`WARNING`/`INFO`, popover hiển thị tối đa **8 cảnh báo gần nhất** + nút **"Xem tất cả cảnh báo"**, đánh dấu đã đọc theo từng admin, realtime WebSocket + toast) và trang đầy đủ **`/notifications`** trên sidebar (lọc `Tất cả` / `Chưa đọc` và theo mức độ `CRITICAL`/`WARNING`/`INFO`, phân trang, deep-link mở thẳng `OrderDetailSheet`).
 
 ---
 

@@ -10,6 +10,12 @@ import {
 import type { NotificationItem, NotificationWSFrame } from "@/lib/types"
 
 const RECONNECT_DELAYS_MS = [2000, 5000, 10000, 20000, 30000]
+export const NOTIFICATIONS_CHANGED_EVENT = "dreamshop:notifications-changed"
+export const NOTIFICATION_RECEIVED_EVENT = "dreamshop:notification-received"
+
+export function notifyNotificationsChanged() {
+  window.dispatchEvent(new CustomEvent(NOTIFICATIONS_CHANGED_EVENT))
+}
 
 export function useNotifications(enabled: boolean) {
   const [items, setItems] = useState<NotificationItem[]>([])
@@ -108,6 +114,7 @@ export function useNotifications(enabled: boolean) {
               } else {
                 setUnreadCount((c) => c + 1)
               }
+              window.dispatchEvent(new CustomEvent(NOTIFICATION_RECEIVED_EVENT, { detail: incoming }))
               if (incoming.severity === "SUCCESS") {
                 toast.success(incoming.title, { description: incoming.body })
               } else if (incoming.severity === "WARNING" || incoming.severity === "CRITICAL") {
@@ -144,10 +151,16 @@ export function useNotifications(enabled: boolean) {
 
     void connectWebSocket(false)
 
+    const onExternalChange = () => {
+      void refresh()
+    }
+    window.addEventListener(NOTIFICATIONS_CHANGED_EVENT, onExternalChange)
+
     return () => {
       disposed = true
       mountedRef.current = false
       controller.abort()
+      window.removeEventListener(NOTIFICATIONS_CHANGED_EVENT, onExternalChange)
       if (reconnectTimerRef.current !== null) {
         window.clearTimeout(reconnectTimerRef.current)
         reconnectTimerRef.current = null

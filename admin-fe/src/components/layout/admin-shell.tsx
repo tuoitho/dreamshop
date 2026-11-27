@@ -1,4 +1,5 @@
 import {
+  Bell,
   Boxes,
   ChevronLeft,
   ChevronRight,
@@ -8,7 +9,6 @@ import {
   LogOut,
   Menu,
   Package,
-  Plus,
   Search,
   ShieldCheck,
   Star,
@@ -107,6 +107,13 @@ const NAV_GROUPS: NavGroupConfig[] = [
         icon: ShieldCheck,
         permission: "rbac.view",
       },
+      {
+        to: "/notifications",
+        label: "Thông báo",
+        keywords: "thong bao canh bao notification alert su co",
+        icon: Bell,
+        permission: "notification.admin.view",
+      },
     ],
   },
 ]
@@ -120,6 +127,7 @@ const ROUTE_TITLES: Record<string, string> = {
   "/reviews": "Kiểm duyệt đánh giá sản phẩm",
   "/users": "Quản trị tài khoản người dùng",
   "/rbac": "Cây phân quyền RBAC",
+  "/notifications": "Trung tâm thông báo & Cảnh báo",
 }
 
 function getInitials(fullName?: string, email?: string): string {
@@ -206,12 +214,6 @@ export function AdminShell() {
     setJumpOpen(false)
     navigate(to)
   }
-
-  const quickAction = can("product.view")
-    ? { to: "/products", label: "Sản phẩm" }
-    : can("order.admin.view")
-      ? { to: "/orders", label: "Đơn hàng" }
-      : null
 
   return (
     <div className="flex min-h-screen w-full bg-background text-foreground">
@@ -439,20 +441,6 @@ export function AdminShell() {
 
           <div className="flex shrink-0 items-center gap-2.5">
             <AdminNotificationBell enabled={can("notification.admin.view")} />
-
-            <div className="hidden items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50/70 px-2.5 py-1 text-[11px] font-medium text-emerald-700 md:flex">
-              <span className="size-1.5 rounded-full bg-emerald-500" />
-              <span>Gateway Live</span>
-            </div>
-
-            {quickAction && (
-              <Button asChild size="sm">
-                <Link to={quickAction.to}>
-                  <Plus className="size-3.5" />
-                  <span className="hidden sm:inline">{quickAction.label}</span>
-                </Link>
-              </Button>
-            )}
           </div>
         </header>
 

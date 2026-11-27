@@ -83,4 +83,14 @@ describe("AdminShell", () => {
     expect(logoutSpy).toHaveBeenCalledTimes(1)
     expect(await screen.findByText("Trang Đăng Nhập")).toBeInTheDocument()
   })
+
+  it("renders quick search and breadcrumb in the header without status badges or shortcut links", () => {
+    renderShell(makeAuth(["product.view", "order.admin.view"]))
+
+    const header = screen.getByRole("banner")
+    expect(within(header).getByPlaceholderText(/tìm nhanh trang/i)).toBeInTheDocument()
+    expect(within(header).getByLabelText("Breadcrumb")).toBeInTheDocument()
+    expect(within(header).queryByText("Gateway Live")).not.toBeInTheDocument()
+    expect(within(header).queryByRole("link")).not.toBeInTheDocument()
+  })
 })

@@ -10,6 +10,12 @@ import {
 import type { AdminNotificationItem, AdminNotificationWSFrame } from "@/lib/types"
 
 const RECONNECT_DELAYS_MS = [2000, 5000, 10000, 20000, 30000]
+export const ADMIN_NOTIFICATIONS_CHANGED_EVENT = "dreamshop:admin-notifications-changed"
+export const ADMIN_NOTIFICATION_RECEIVED_EVENT = "dreamshop:admin-notification-received"
+
+export function notifyAdminNotificationsChanged() {
+  window.dispatchEvent(new CustomEvent(ADMIN_NOTIFICATIONS_CHANGED_EVENT))
+}
 
 export function useAdminNotifications(enabled: boolean) {
   const [items, setItems] = useState<AdminNotificationItem[]>([])
@@ -108,6 +114,7 @@ export function useAdminNotifications(enabled: boolean) {
               } else {
                 setUnreadCount((c) => c + 1)
               }
+              window.dispatchEvent(new CustomEvent(ADMIN_NOTIFICATION_RECEIVED_EVENT, { detail: incoming }))
               if (incoming.severity === "CRITICAL") {
                 toast.error(incoming.title, { description: incoming.body })
               } else if (incoming.severity === "WARNING") {
@@ -144,10 +151,16 @@ export function useAdminNotifications(enabled: boolean) {
 
     void connectWebSocket(false)
 
+    const onExternalChange = () => {
+      void refresh()
+    }
+    window.addEventListener(ADMIN_NOTIFICATIONS_CHANGED_EVENT, onExternalChange)
+
     return () => {
       disposed = true
       mountedRef.current = false
       controller.abort()
+      window.removeEventListener(ADMIN_NOTIFICATIONS_CHANGED_EVENT, onExternalChange)
       if (reconnectTimerRef.current !== null) {
         window.clearTimeout(reconnectTimerRef.current)
         reconnectTimerRef.current = null
