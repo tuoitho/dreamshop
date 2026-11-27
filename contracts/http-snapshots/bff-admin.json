@@ -88,7 +88,7 @@
           "productCount": "2"
         },
         "message": "Cannot delete a category while products are still assigned to it.",
-        "traceId": "a7fec3f93849b8c1"
+        "traceId": "70c8aa62fbc7a9e4"
       }
     },
     "admin_category_update_200": {
@@ -132,7 +132,6 @@
               "categoryName": "Điện thoại",
               "deleted": false,
               "emoji": "",
-              "imageHue": [],
               "imageUrl": "",
               "name": "Nova X15",
               "originalPrice": 21990000,
@@ -142,7 +141,6 @@
               "reserved": 2,
               "skuId": "dt-1-v1",
               "stockStatus": "IN_STOCK",
-              "variantColorHex": "#111827",
               "variantLabel": "Đen 256GB"
             }
           ],
@@ -182,17 +180,12 @@
                 "expectedName": "Nova X15",
                 "expectedProductVersion": 3,
                 "imageEmoji": "📱",
-                "imageHue": [
-                  210,
-                  250
-                ],
                 "imageUrl": "https://cdn.example/dt-1.png",
                 "lineTotal": 300000,
                 "productId": "dt-1",
                 "quantity": 2,
                 "skuId": "dt-1-v1",
                 "unitPrice": 150000,
-                "variantColorHex": "#111111",
                 "variantLabel": "Đen 256GB"
               }
             ],
@@ -257,17 +250,12 @@
                 "expectedName": "Nova X15",
                 "expectedProductVersion": 3,
                 "imageEmoji": "📱",
-                "imageHue": [
-                  210,
-                  250
-                ],
                 "imageUrl": "https://cdn.example/dt-1.png",
                 "lineTotal": 300000,
                 "productId": "dt-1",
                 "quantity": 2,
                 "skuId": "dt-1-v1",
                 "unitPrice": 150000,
-                "variantColorHex": "#111111",
                 "variantLabel": "Đen 256GB"
               }
             ],
@@ -328,17 +316,12 @@
                   "expectedName": "Nova X15",
                   "expectedProductVersion": 3,
                   "imageEmoji": "📱",
-                  "imageHue": [
-                    210,
-                    250
-                  ],
                   "imageUrl": "https://cdn.example/dt-1.png",
                   "lineTotal": 300000,
                   "productId": "dt-1",
                   "quantity": 2,
                   "skuId": "dt-1-v1",
                   "unitPrice": 150000,
-                  "variantColorHex": "#111111",
                   "variantLabel": "Đen 256GB"
                 }
               ],
@@ -406,10 +389,6 @@
           "emoji": "📱",
           "featured": true,
           "id": "dt-1",
-          "imageHue": [
-            220,
-            260
-          ],
           "images": [
             "https://picsum.photos/seed/dt-1-1/800/800"
           ],
@@ -429,7 +408,7 @@
           },
           "variants": [
             {
-              "colorHex": "#111111",
+              "imageUrl": "",
               "label": "Đen 256GB",
               "originalPrice": 21990000,
               "price": 18990000,
@@ -493,7 +472,6 @@
               "emoji": "",
               "featured": false,
               "id": "dt-1",
-              "imageHue": [],
               "images": [],
               "isNew": false,
               "maxPrice": 20990000,
@@ -536,6 +514,7 @@
           "authorName": "Customer One",
           "comment": "Máy chạy mượt, đóng gói cẩn thận.",
           "createdAt": "2026-11-26T05:00:00Z",
+          "editCount": 0,
           "hidden": false,
           "id": "rev-101",
           "images": [
@@ -564,11 +543,10 @@
       },
       "responseBody": {
         "data": {
-          "adminRepliedAt": "2026-11-26T06:00:00Z",
-          "adminReply": "Cảm ơn bạn đã ủng hộ DreamShop!",
           "authorName": "Customer One",
           "comment": "Máy chạy mượt, đóng gói cẩn thận.",
           "createdAt": "2026-11-26T05:00:00Z",
+          "editCount": 0,
           "hidden": true,
           "hiddenReason": "Nội dung quảng cáo không liên quan",
           "id": "rev-101",
@@ -598,11 +576,10 @@
           "hiddenCount": 1,
           "items": [
             {
-              "adminRepliedAt": "2026-11-26T06:00:00Z",
-              "adminReply": "Cảm ơn bạn đã ủng hộ DreamShop!",
               "authorName": "Customer One",
               "comment": "Máy chạy mượt, đóng gói cẩn thận.",
               "createdAt": "2026-11-26T05:00:00Z",
+              "editCount": 0,
               "hidden": false,
               "id": "rev-101",
               "images": [
@@ -619,11 +596,32 @@
               "verifiedPurchase": true
             },
             {
+              "adminRepliedAt": "2026-11-26T06:00:00Z",
+              "adminReply": "Cảm ơn bạn đã ủng hộ DreamShop!",
+              "authorName": "Customer Three",
+              "comment": "Giao hàng rất nhanh.",
+              "createdAt": "2026-11-26T05:05:00Z",
+              "editCount": 1,
+              "hidden": false,
+              "id": "rev-103",
+              "images": [],
+              "orderId": "ord-126",
+              "productId": "dt-1",
+              "productName": "Điện thoại Nova X",
+              "rating": 5,
+              "skuId": "dt-1-v1",
+              "updatedAt": "2026-11-26T06:00:00Z",
+              "userId": "user-3",
+              "variantLabel": "256GB · Tiêu chuẩn",
+              "verifiedPurchase": true
+            },
+            {
               "adminRepliedAt": "2026-11-26T06:10:00Z",
               "adminReply": "Đã xử lý kiểm duyệt.",
               "authorName": "Customer Two",
               "comment": "Link quảng cáo spam.",
               "createdAt": "2026-11-26T05:10:00Z",
+              "editCount": 0,
               "hidden": true,
               "hiddenReason": "Nội dung quảng cáo không liên quan",
               "id": "rev-102",
@@ -641,10 +639,10 @@
           ],
           "page": 1,
           "pageSize": 20,
-          "totalItems": 2,
+          "totalItems": 3,
           "totalPages": 1,
-          "unrepliedCount": 0,
-          "visibleCount": 1
+          "unrepliedCount": 1,
+          "visibleCount": 2
         },
         "message": "Admin reviews retrieved."
       }

@@ -46,7 +46,6 @@ const samplePage: AdminProductsPage = {
       badge: "Mới",
       featured: true,
       emoji: "💻",
-      imageHue: [210, 20],
       deleted: false,
       variantCount: 2,
       videoCount: 1,
@@ -92,12 +91,10 @@ const sampleDetail: AdminProductDetail = {
   badge: "Mới",
   featured: true,
   emoji: "💻",
-  imageHue: [210, 20],
   variants: [
     {
       skuId: "p-macbook-v1",
       label: "Space Black · 16GB/512GB",
-      colorHex: "#1c1c1e",
       price: 39990000,
       originalPrice: 42990000,
       stock: {
@@ -109,7 +106,6 @@ const sampleDetail: AdminProductDetail = {
     {
       skuId: "p-macbook-v2",
       label: "Silver · 24GB/1TB",
-      colorHex: "#cbd5e1",
       price: 49990000,
       originalPrice: 49990000,
       stock: {
@@ -587,7 +583,16 @@ describe("ProductsPage & ProductDrawer", () => {
   it("opens admin product detail sheet with SKU pricing & stock table and interactive media lightbox", async () => {
     mockAdminCategories()
     vi.spyOn(api, "listAdminProducts").mockResolvedValue(samplePage)
-    vi.spyOn(api, "getAdminProduct").mockResolvedValue(sampleDetail)
+    vi.spyOn(api, "getAdminProduct").mockResolvedValue({
+      ...sampleDetail,
+      variants: [
+        sampleDetail.variants[0],
+        {
+          ...sampleDetail.variants[1],
+          imageUrl: sampleDetail.images[1],
+        },
+      ],
+    })
 
     render(
       <MemoryRouter>
@@ -609,6 +614,17 @@ describe("ProductsPage & ProductDrawer", () => {
     expect(within(detailDialog).getByText(/49\.990\.000/i)).toBeInTheDocument()
     expect(within(detailDialog).getByText("Màn hình 120Hz ProMotion")).toBeInTheDocument()
 
+    // Clicking variant thumbnail in the SKU table switches the active preview image
+    const variantThumbBtn = within(detailDialog).getByRole("button", {
+      name: /xem ảnh biến thể Silver · 24GB\/1TB/i,
+    })
+    expect(variantThumbBtn.querySelector("img")).toHaveAttribute("src", sampleDetail.images[1])
+    await userEvent.click(variantThumbBtn)
+    expect(within(detailDialog).getByAltText("MacBook Pro 14 M4")).toHaveAttribute(
+      "src",
+      sampleDetail.images[1]
+    )
+
     await userEvent.click(screen.getByRole("button", { name: /chọn media 3 \(video\)/i }))
     const inlineVideo = await screen.findByTestId("detail-video-player")
     expect(inlineVideo).toHaveAttribute(
@@ -629,5 +645,77 @@ describe("ProductsPage & ProductDrawer", () => {
       "src",
       "http://localhost:9000/product-media/images/macbook-2.webp"
     )
+  })
+
+  it("assigns variant image only from uploaded gallery and clears it if removed from gallery", async () => {
+    mockAdminCategories()
+    vi.spyOn(api, "listAdminProducts").mockResolvedValue(samplePage)
+    vi.spyOn(api, "getAdminProduct").mockResolvedValue({
+      ...sampleDetail,
+      variants: [
+        {
+          ...sampleDetail.variants[0],
+          imageUrl: sampleDetail.images[0],
+        },
+        {
+          ...sampleDetail.variants[1],
+          imageUrl: "",
+        },
+      ],
+    })
+    const updateSpy = vi.spyOn(api, "updateAdminProduct").mockResolvedValue(sampleDetail)
+
+    render(
+      <MemoryRouter>
+        <AuthContext.Provider value={makeAuth(["product.view", "product.update"])}>
+          <ProductsPage />
+        </AuthContext.Provider>
+      </MemoryRouter>
+    )
+
+    await screen.findByText("MacBook Pro 14 M4")
+    await userEvent.click(screen.getByRole("button", { name: /chỉnh sửa macbook pro 14 m4/i }))
+
+    const row0 = await screen.findByTestId("variant-row-0")
+    const row1 = screen.getByTestId("variant-row-1")
+
+    // Variant rows must not have their own file upload input (gallery-only selection)
+    expect(row0.querySelector('input[type="file"]')).toBeNull()
+    expect(row1.querySelector('input[type="file"]')).toBeNull()
+
+    // Variant 0 pre-selects image 1 from gallery; pick image 2 for Variant 1
+    expect(
+      within(row0).getByRole("button", { name: /chọn ảnh 1 cho biến thể/i })
+    ).toHaveAttribute("aria-pressed", "true")
+    await userEvent.click(
+      within(row1).getByRole("button", { name: /chọn ảnh 2 cho biến thể/i })
+    )
+    expect(
+      within(row1).getByRole("button", { name: /chọn ảnh 2 cho biến thể/i })
+    ).toHaveAttribute("aria-pressed", "true")
+
+    // Removing image 1 from gallery clears variant 0's imageUrl so no stale URL is submitted
+    await userEvent.click(screen.getByRole("button", { name: "Gỡ media 1" }))
+    expect(
+      within(row0).getByRole("button", { name: /dùng ảnh bìa mặc định cho biến thể/i })
+    ).toHaveAttribute("aria-pressed", "true")
+
+    await userEvent.click(screen.getByRole("button", { name: /lưu sản phẩm/i }))
+    await waitFor(() => expect(updateSpy).toHaveBeenCalledTimes(1))
+    expect(updateSpy).toHaveBeenCalledWith(
+      "p-macbook",
+      expect.objectContaining({
+        images: ["http://localhost:9000/product-media/images/macbook-2.webp"],
+        variants: [
+          expect.objectContaining({ skuId: "p-macbook-v1" }),
+          expect.objectContaining({
+            skuId: "p-macbook-v2",
+            imageUrl: "http://localhost:9000/product-media/images/macbook-2.webp",
+          }),
+        ],
+      })
+    )
+    const sentVariants = updateSpy.mock.calls[0][1].variants
+    expect(sentVariants[0].imageUrl).toBeUndefined()
   })
 })

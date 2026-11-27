@@ -411,7 +411,6 @@ func enrichLine(
 	item.UnitPrice = product.GetPrice()
 	item.OriginalPrice = product.GetOriginalPrice()
 	item.ImageEmoji = product.GetEmoji()
-	item.ImageHue = product.GetImageHue()
 	item.ImageUrl = firstString(product.GetImages())
 	productVersion := product.GetVersion()
 	if productVersion <= 0 {
@@ -422,9 +421,11 @@ func enrichLine(
 	matchedVariant := findVariantBySku(product, line.SkuID)
 	if matchedVariant != nil {
 		item.VariantLabel = matchedVariant.GetLabel()
-		item.VariantColorHex = matchedVariant.GetColorHex()
 		item.UnitPrice = matchedVariant.GetPrice()
 		item.OriginalPrice = matchedVariant.GetOriginalPrice()
+		if variantImg := strings.TrimSpace(matchedVariant.GetImageUrl()); variantImg != "" {
+			item.ImageUrl = variantImg
+		}
 	}
 	if product.GetDeleted() || matchedVariant == nil {
 		return item, false

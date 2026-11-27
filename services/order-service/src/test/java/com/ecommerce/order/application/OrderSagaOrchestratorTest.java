@@ -159,6 +159,45 @@ class OrderSagaOrchestratorTest extends PostgresRabbitIntegrationTestSupport {
     }
 
     @Test
+    void createOrderSnapshotsVariantImageUrlWhenPresentAndFallsBackToProductCover() {
+        UUID userId = UUID.randomUUID();
+        GetProductResponse product = GetProductResponse.newBuilder()
+                .setId("p-img")
+                .setName("Nova Phone")
+                .setBrand("Nova")
+                .setCategoryName("Phones")
+                .setDeleted(false)
+                .setVersion(1L)
+                .addImages("https://cdn.example/cover.webp")
+                .addImages("https://cdn.example/titan.webp")
+                .setPrice(Money.newBuilder().setCurrency("VND").setAmountMinor(200_000L).build())
+                .addVariants(ProductVariant.newBuilder()
+                        .setSkuId("p-img-v1")
+                        .setLabel("Titan")
+                        .setPrice(Money.newBuilder().setCurrency("VND").setAmountMinor(200_000L).build())
+                        .setImageUrl("https://cdn.example/titan.webp")
+                        .build())
+                .addVariants(ProductVariant.newBuilder()
+                        .setSkuId("p-img-v2")
+                        .setLabel("Standard")
+                        .setPrice(Money.newBuilder().setCurrency("VND").setAmountMinor(200_000L).build())
+                        .setImageUrl("")
+                        .build())
+                .build();
+        when(catalogAdapter.getProduct("p-img")).thenReturn(Optional.of(product));
+
+        CreateOrderRequest reqWithVariantImage = buildRequest(
+                userId, "idem-var-img-1", "COD", "p-img", "p-img-v1", "Nova Phone", "Titan", 200_000L, 1L);
+        CreateOrderResponse resp1 = orchestrator.createOrder(reqWithVariantImage);
+        assertThat(resp1.getOrder().getItems(0).getImageUrl()).isEqualTo("https://cdn.example/titan.webp");
+
+        CreateOrderRequest reqFallback = buildRequest(
+                userId, "idem-var-img-2", "COD", "p-img", "p-img-v2", "Nova Phone", "Standard", 200_000L, 1L);
+        CreateOrderResponse resp2 = orchestrator.createOrder(reqFallback);
+        assertThat(resp2.getOrder().getItems(0).getImageUrl()).isEqualTo("https://cdn.example/cover.webp");
+    }
+
+    @Test
     void codReplayAfterAutoConfirmReturnsOriginalResponse() {
         UUID userId = UUID.randomUUID();
         when(catalogAdapter.getProduct("p-cod")).thenReturn(Optional.of(sampleCatalogProduct("p-cod", "p-cod-v1", "Headset", "White", 200_000L, 1L, false)));

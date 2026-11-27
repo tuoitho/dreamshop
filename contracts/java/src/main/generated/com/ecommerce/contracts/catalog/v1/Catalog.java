@@ -306,7 +306,7 @@ public final class Catalog {
     java.lang.String[] descriptorData = {
       "\n\030catalog/v1/catalog.proto\022\024ecommerce.ca" +
       "talog.v1\032\026common/v1/common.proto\"#\n\021GetP" +
-      "roductRequest\022\016\n\002id\030\001 \001(\tR\002id\"\247\006\n\022GetPro" +
+      "roductRequest\022\016\n\002id\030\001 \001(\tR\002id\"\233\006\n\022GetPro" +
       "ductResponse\022\016\n\002id\030\001 \001(\tR\002id\022\022\n\004name\030\002 \001" +
       "(\tR\004name\022 \n\013description\030\003 \001(\tR\013descripti" +
       "on\0220\n\005price\030\004 \001(\0132\032.ecommerce.common.v1." +
@@ -320,356 +320,355 @@ public final class Catalog {
       "\030\014 \001(\003R\013reviewCount\022\035\n\nsold_count\030\r \001(\003R" +
       "\tsoldCount\022\025\n\006is_new\030\016 \001(\010R\005isNew\022\024\n\005bad" +
       "ge\030\017 \001(\tR\005badge\022\032\n\010featured\030\020 \001(\010R\010featu" +
-      "red\022\024\n\005emoji\030\021 \001(\tR\005emoji\022\033\n\timage_hue\030\022" +
-      " \003(\rR\010imageHue\022@\n\010variants\030\023 \003(\0132$.ecomm" +
-      "erce.catalog.v1.ProductVariantR\010variants" +
-      "\022\030\n\007details\030\024 \003(\tR\007details\022\030\n\007deleted\030\025 " +
-      "\001(\010R\007deleted\022\026\n\006videos\030\026 \003(\tR\006videos\0227\n\t" +
-      "max_price\030\027 \001(\0132\032.ecommerce.common.v1.Mo" +
-      "neyR\010maxPrice\022\030\n\007version\030\030 \001(\003R\007version\"" +
-      "\317\001\n\016ProductVariant\022\025\n\006sku_id\030\001 \001(\tR\005skuI" +
-      "d\022\024\n\005label\030\002 \001(\tR\005label\022\033\n\tcolor_hex\030\003 \001" +
-      "(\tR\010colorHex\0220\n\005price\030\004 \001(\0132\032.ecommerce." +
-      "common.v1.MoneyR\005price\022A\n\016original_price" +
-      "\030\005 \001(\0132\032.ecommerce.common.v1.MoneyR\rorig" +
-      "inalPrice\"]\n\030SoftDeleteProductRequest\022\016\n" +
-      "\002id\030\001 \001(\tR\002id\022\030\n\007deleted\030\002 \001(\010R\007deleted\022" +
-      "\027\n\007user_id\030\003 \001(\tR\006userId\"E\n\031SoftDeletePr" +
-      "oductResponse\022\016\n\002id\030\001 \001(\tR\002id\022\030\n\007deleted" +
-      "\030\002 \001(\010R\007deleted\"\337\004\n\016ProductSummary\022\016\n\002id" +
-      "\030\001 \001(\tR\002id\022\022\n\004name\030\002 \001(\tR\004name\022\024\n\005brand\030" +
-      "\003 \001(\tR\005brand\022\037\n\013category_id\030\004 \001(\tR\ncateg" +
-      "oryId\022#\n\rcategory_name\030\005 \001(\tR\014categoryNa" +
-      "me\0220\n\005price\030\006 \001(\0132\032.ecommerce.common.v1." +
-      "MoneyR\005price\022A\n\016original_price\030\007 \001(\0132\032.e" +
-      "commerce.common.v1.MoneyR\roriginalPrice\022" +
-      "\026\n\006images\030\010 \003(\tR\006images\022\026\n\006rating\030\t \001(\001R" +
-      "\006rating\022!\n\014review_count\030\n \001(\003R\013reviewCou" +
-      "nt\022\035\n\nsold_count\030\013 \001(\003R\tsoldCount\022\025\n\006is_" +
-      "new\030\014 \001(\010R\005isNew\022\024\n\005badge\030\r \001(\tR\005badge\022\032" +
-      "\n\010featured\030\016 \001(\010R\010featured\022\024\n\005emoji\030\017 \001(" +
-      "\tR\005emoji\022\033\n\timage_hue\030\020 \003(\rR\010imageHue\0227\n" +
-      "\tmax_price\030\021 \001(\0132\032.ecommerce.common.v1.M" +
-      "oneyR\010maxPrice\022\027\n\007sku_ids\030\022 \003(\tR\006skuIds\022" +
-      "\030\n\007version\030\023 \001(\003R\007version\"\205\002\n\025SearchProd" +
-      "uctsRequest\022\024\n\005query\030\001 \001(\tR\005query\022\037\n\013cat" +
-      "egory_id\030\002 \001(\tR\ncategoryId\022\022\n\004sort\030\003 \001(\t" +
-      "R\004sort\022\033\n\tprice_min\030\004 \001(\003R\010priceMin\022\033\n\tp" +
-      "rice_max\030\005 \001(\003R\010priceMax\022\027\n\007on_sale\030\006 \001(" +
-      "\010R\006onSale\022\035\n\nrating_min\030\007 \001(\005R\tratingMin" +
-      "\022\022\n\004page\030\010 \001(\005R\004page\022\033\n\tpage_size\030\t \001(\005R" +
-      "\010pageSize\"\307\001\n\026SearchProductsResponse\022:\n\005" +
-      "items\030\001 \003(\0132$.ecommerce.catalog.v1.Produ" +
-      "ctSummaryR\005items\022\022\n\004page\030\002 \001(\005R\004page\022\033\n\t" +
-      "page_size\030\003 \001(\005R\010pageSize\022\037\n\013total_items" +
-      "\030\004 \001(\003R\ntotalItems\022\037\n\013total_pages\030\005 \001(\005R" +
-      "\ntotalPages\"\202\006\n\023AdminProductSummary\022\016\n\002i" +
-      "d\030\001 \001(\tR\002id\022\022\n\004name\030\002 \001(\tR\004name\022\024\n\005brand" +
-      "\030\003 \001(\tR\005brand\022\037\n\013category_id\030\004 \001(\tR\ncate" +
-      "goryId\022#\n\rcategory_name\030\005 \001(\tR\014categoryN" +
-      "ame\0220\n\005price\030\006 \001(\0132\032.ecommerce.common.v1" +
-      ".MoneyR\005price\022A\n\016original_price\030\007 \001(\0132\032." +
-      "ecommerce.common.v1.MoneyR\roriginalPrice" +
-      "\022\026\n\006images\030\010 \003(\tR\006images\022\026\n\006rating\030\t \001(\001" +
-      "R\006rating\022!\n\014review_count\030\n \001(\003R\013reviewCo" +
-      "unt\022\035\n\nsold_count\030\013 \001(\003R\tsoldCount\022\025\n\006is" +
-      "_new\030\014 \001(\010R\005isNew\022\024\n\005badge\030\r \001(\tR\005badge\022" +
-      "\032\n\010featured\030\016 \001(\010R\010featured\022\024\n\005emoji\030\017 \001" +
-      "(\tR\005emoji\022\033\n\timage_hue\030\020 \003(\rR\010imageHue\022\030" +
-      "\n\007deleted\030\021 \001(\010R\007deleted\022#\n\rvariant_coun" +
-      "t\030\022 \001(\005R\014variantCount\022\035\n\ncreated_at\030\023 \001(" +
-      "\tR\tcreatedAt\022\035\n\nupdated_at\030\024 \001(\tR\tupdate" +
-      "dAt\022\037\n\013video_count\030\025 \001(\005R\nvideoCount\0227\n\t" +
-      "max_price\030\026 \001(\0132\032.ecommerce.common.v1.Mo" +
-      "neyR\010maxPrice\022\027\n\007sku_ids\030\027 \003(\tR\006skuIds\022\030" +
-      "\n\007version\030\030 \001(\003R\007version\"\210\001\n\016CategoryMet" +
-      "ric\022\037\n\013category_id\030\001 \001(\tR\ncategoryId\022#\n\r" +
-      "category_name\030\002 \001(\tR\014categoryName\0220\n\024act" +
-      "ive_product_count\030\003 \001(\003R\022activeProductCo" +
-      "unt\"\302\002\n\024InventoryCatalogItem\022\016\n\002id\030\001 \001(\t" +
+      "red\022\024\n\005emoji\030\021 \001(\tR\005emoji\022@\n\010variants\030\023 " +
+      "\003(\0132$.ecommerce.catalog.v1.ProductVarian" +
+      "tR\010variants\022\030\n\007details\030\024 \003(\tR\007details\022\030\n" +
+      "\007deleted\030\025 \001(\010R\007deleted\022\026\n\006videos\030\026 \003(\tR" +
+      "\006videos\0227\n\tmax_price\030\027 \001(\0132\032.ecommerce.c" +
+      "ommon.v1.MoneyR\010maxPrice\022\030\n\007version\030\030 \001(" +
+      "\003R\007versionJ\004\010\022\020\023R\timage_hue\"\340\001\n\016ProductV" +
+      "ariant\022\025\n\006sku_id\030\001 \001(\tR\005skuId\022\024\n\005label\030\002" +
+      " \001(\tR\005label\0220\n\005price\030\004 \001(\0132\032.ecommerce.c" +
+      "ommon.v1.MoneyR\005price\022A\n\016original_price\030" +
+      "\005 \001(\0132\032.ecommerce.common.v1.MoneyR\rorigi" +
+      "nalPrice\022\033\n\timage_url\030\006 \001(\tR\010imageUrlJ\004\010" +
+      "\003\020\004R\tcolor_hex\"]\n\030SoftDeleteProductReque" +
+      "st\022\016\n\002id\030\001 \001(\tR\002id\022\030\n\007deleted\030\002 \001(\010R\007del" +
+      "eted\022\027\n\007user_id\030\003 \001(\tR\006userId\"E\n\031SoftDel" +
+      "eteProductResponse\022\016\n\002id\030\001 \001(\tR\002id\022\030\n\007de" +
+      "leted\030\002 \001(\010R\007deleted\"\323\004\n\016ProductSummary\022" +
+      "\016\n\002id\030\001 \001(\tR\002id\022\022\n\004name\030\002 \001(\tR\004name\022\024\n\005b" +
+      "rand\030\003 \001(\tR\005brand\022\037\n\013category_id\030\004 \001(\tR\n" +
+      "categoryId\022#\n\rcategory_name\030\005 \001(\tR\014categ" +
+      "oryName\0220\n\005price\030\006 \001(\0132\032.ecommerce.commo" +
+      "n.v1.MoneyR\005price\022A\n\016original_price\030\007 \001(" +
+      "\0132\032.ecommerce.common.v1.MoneyR\roriginalP" +
+      "rice\022\026\n\006images\030\010 \003(\tR\006images\022\026\n\006rating\030\t" +
+      " \001(\001R\006rating\022!\n\014review_count\030\n \001(\003R\013revi" +
+      "ewCount\022\035\n\nsold_count\030\013 \001(\003R\tsoldCount\022\025" +
+      "\n\006is_new\030\014 \001(\010R\005isNew\022\024\n\005badge\030\r \001(\tR\005ba" +
+      "dge\022\032\n\010featured\030\016 \001(\010R\010featured\022\024\n\005emoji" +
+      "\030\017 \001(\tR\005emoji\0227\n\tmax_price\030\021 \001(\0132\032.ecomm" +
+      "erce.common.v1.MoneyR\010maxPrice\022\027\n\007sku_id" +
+      "s\030\022 \003(\tR\006skuIds\022\030\n\007version\030\023 \001(\003R\007versio" +
+      "nJ\004\010\020\020\021R\timage_hue\"\205\002\n\025SearchProductsReq" +
+      "uest\022\024\n\005query\030\001 \001(\tR\005query\022\037\n\013category_i" +
+      "d\030\002 \001(\tR\ncategoryId\022\022\n\004sort\030\003 \001(\tR\004sort\022" +
+      "\033\n\tprice_min\030\004 \001(\003R\010priceMin\022\033\n\tprice_ma" +
+      "x\030\005 \001(\003R\010priceMax\022\027\n\007on_sale\030\006 \001(\010R\006onSa" +
+      "le\022\035\n\nrating_min\030\007 \001(\005R\tratingMin\022\022\n\004pag" +
+      "e\030\010 \001(\005R\004page\022\033\n\tpage_size\030\t \001(\005R\010pageSi" +
+      "ze\"\307\001\n\026SearchProductsResponse\022:\n\005items\030\001" +
+      " \003(\0132$.ecommerce.catalog.v1.ProductSumma" +
+      "ryR\005items\022\022\n\004page\030\002 \001(\005R\004page\022\033\n\tpage_si" +
+      "ze\030\003 \001(\005R\010pageSize\022\037\n\013total_items\030\004 \001(\003R" +
+      "\ntotalItems\022\037\n\013total_pages\030\005 \001(\005R\ntotalP" +
+      "ages\"\366\005\n\023AdminProductSummary\022\016\n\002id\030\001 \001(\t" +
       "R\002id\022\022\n\004name\030\002 \001(\tR\004name\022\024\n\005brand\030\003 \001(\tR" +
       "\005brand\022\037\n\013category_id\030\004 \001(\tR\ncategoryId\022" +
-      "#\n\rcategory_name\030\005 \001(\tR\014categoryName\022\033\n\t" +
-      "image_url\030\006 \001(\tR\010imageUrl\022\024\n\005emoji\030\007 \001(\t" +
-      "R\005emoji\022\033\n\timage_hue\030\010 \003(\rR\010imageHue\022\030\n\007" +
-      "deleted\030\t \001(\010R\007deleted\022@\n\010variants\030\n \003(\013" +
-      "2$.ecommerce.catalog.v1.ProductVariantR\010" +
-      "variants\"\307\001\n\030ListAdminProductsRequest\022\027\n" +
-      "\007user_id\030\001 \001(\tR\006userId\022\024\n\005query\030\002 \001(\tR\005q" +
-      "uery\022\037\n\013category_id\030\003 \001(\tR\ncategoryId\022\026\n" +
-      "\006status\030\004 \001(\tR\006status\022\022\n\004sort\030\005 \001(\tR\004sor" +
-      "t\022\022\n\004page\030\006 \001(\005R\004page\022\033\n\tpage_size\030\007 \001(\005" +
-      "R\010pageSize\"\335\002\n\031ListAdminProductsResponse" +
-      "\022?\n\005items\030\001 \003(\0132).ecommerce.catalog.v1.A" +
-      "dminProductSummaryR\005items\022\022\n\004page\030\002 \001(\005R" +
-      "\004page\022\033\n\tpage_size\030\003 \001(\005R\010pageSize\022\037\n\013to" +
-      "tal_items\030\004 \001(\003R\ntotalItems\022\037\n\013total_pag" +
-      "es\030\005 \001(\005R\ntotalPages\022!\n\014active_count\030\006 \001" +
-      "(\003R\013activeCount\022#\n\rdeleted_count\030\007 \001(\003R\014" +
-      "deletedCount\022D\n\ncategories\030\010 \003(\0132$.ecomm" +
-      "erce.catalog.v1.CategoryMetricR\ncategori" +
-      "es\"\233\001\n ListInventoryCatalogItemsRequest\022" +
-      "\027\n\007user_id\030\001 \001(\tR\006userId\022\024\n\005query\030\002 \001(\tR" +
-      "\005query\022\037\n\013category_id\030\003 \001(\tR\ncategoryId\022" +
-      "\'\n\017include_deleted\030\004 \001(\010R\016includeDeleted" +
-      "\"e\n!ListInventoryCatalogItemsResponse\022@\n" +
-      "\005items\030\001 \003(\0132*.ecommerce.catalog.v1.Inve" +
-      "ntoryCatalogItemR\005items\"A\n\026GetAdminProdu" +
-      "ctRequest\022\016\n\002id\030\001 \001(\tR\002id\022\027\n\007user_id\030\002 \001" +
-      "(\tR\006userId\"]\n\027GetAdminProductResponse\022B\n" +
-      "\007product\030\001 \001(\0132(.ecommerce.catalog.v1.Ge" +
-      "tProductResponseR\007product\"[\n\025CreateProdu" +
-      "ctResponse\022B\n\007product\030\001 \001(\0132(.ecommerce." +
-      "catalog.v1.GetProductResponseR\007product\"[" +
-      "\n\025UpdateProductResponse\022B\n\007product\030\001 \001(\013" +
-      "2(.ecommerce.catalog.v1.GetProductRespon" +
-      "seR\007product\"\230\001\n\037CreateProductMediaUpload" +
-      "Request\022\027\n\007user_id\030\001 \001(\tR\006userId\022\032\n\010file" +
-      "name\030\002 \001(\tR\010filename\022!\n\014content_type\030\003 \001" +
-      "(\tR\013contentType\022\035\n\nsize_bytes\030\004 \001(\003R\tsiz" +
-      "eBytes\"\351\001\n CreateProductMediaUploadRespo" +
-      "nse\022\033\n\tupload_id\030\001 \001(\tR\010uploadId\022\035\n\nmedi" +
-      "a_type\030\002 \001(\tR\tmediaType\022\035\n\nupload_url\030\003 " +
-      "\001(\tR\tuploadUrl\022\035\n\npublic_url\030\004 \001(\tR\tpubl" +
-      "icUrl\022\035\n\nobject_key\030\005 \001(\tR\tobjectKey\022,\n\022" +
-      "expires_in_seconds\030\006 \001(\005R\020expiresInSecon" +
-      "ds\"\206\004\n\024CreateProductRequest\022\027\n\007user_id\030\001" +
-      " \001(\tR\006userId\022\016\n\002id\030\002 \001(\tR\002id\022\022\n\004name\030\003 \001" +
-      "(\tR\004name\022+\n\021short_description\030\004 \001(\tR\020sho" +
-      "rtDescription\022 \n\013description\030\005 \001(\tR\013desc" +
-      "ription\022\024\n\005brand\030\006 \001(\tR\005brand\022\037\n\013categor" +
-      "y_id\030\007 \001(\tR\ncategoryId\022#\n\rcategory_name\030" +
-      "\010 \001(\tR\014categoryName\022\026\n\006images\030\t \003(\tR\006ima" +
-      "ges\022\025\n\006is_new\030\n \001(\010R\005isNew\022\024\n\005badge\030\013 \001(" +
-      "\tR\005badge\022\032\n\010featured\030\014 \001(\010R\010featured\022\024\n\005" +
-      "emoji\030\r \001(\tR\005emoji\022\033\n\timage_hue\030\016 \003(\rR\010i" +
-      "mageHue\022@\n\010variants\030\017 \003(\0132$.ecommerce.ca" +
-      "talog.v1.ProductVariantR\010variants\022\030\n\007det" +
-      "ails\030\020 \003(\tR\007details\022\026\n\006videos\030\021 \003(\tR\006vid" +
-      "eos\"\206\004\n\024UpdateProductRequest\022\027\n\007user_id\030" +
-      "\001 \001(\tR\006userId\022\016\n\002id\030\002 \001(\tR\002id\022\022\n\004name\030\003 " +
-      "\001(\tR\004name\022+\n\021short_description\030\004 \001(\tR\020sh" +
-      "ortDescription\022 \n\013description\030\005 \001(\tR\013des" +
-      "cription\022\024\n\005brand\030\006 \001(\tR\005brand\022\037\n\013catego" +
-      "ry_id\030\007 \001(\tR\ncategoryId\022#\n\rcategory_name" +
-      "\030\010 \001(\tR\014categoryName\022\026\n\006images\030\t \003(\tR\006im" +
-      "ages\022\025\n\006is_new\030\n \001(\010R\005isNew\022\024\n\005badge\030\013 \001" +
-      "(\tR\005badge\022\032\n\010featured\030\014 \001(\010R\010featured\022\024\n" +
-      "\005emoji\030\r \001(\tR\005emoji\022\033\n\timage_hue\030\016 \003(\rR\010" +
-      "imageHue\022@\n\010variants\030\017 \003(\0132$.ecommerce.c" +
-      "atalog.v1.ProductVariantR\010variants\022\030\n\007de" +
-      "tails\030\020 \003(\tR\007details\022\026\n\006videos\030\021 \003(\tR\006vi" +
-      "deos\"\257\004\n\rProductReview\022\016\n\002id\030\001 \001(\tR\002id\022\035" +
-      "\n\nproduct_id\030\002 \001(\tR\tproductId\022!\n\014product" +
-      "_name\030\003 \001(\tR\013productName\022\027\n\007user_id\030\004 \001(" +
-      "\tR\006userId\022\031\n\010order_id\030\005 \001(\tR\007orderId\022\025\n\006" +
-      "sku_id\030\006 \001(\tR\005skuId\022#\n\rvariant_label\030\007 \001" +
-      "(\tR\014variantLabel\022\037\n\013author_name\030\010 \001(\tR\na" +
-      "uthorName\022\026\n\006rating\030\t \001(\005R\006rating\022\030\n\007com" +
-      "ment\030\n \001(\tR\007comment\022\026\n\006images\030\013 \003(\tR\006ima" +
-      "ges\022+\n\021verified_purchase\030\014 \001(\010R\020verified" +
-      "Purchase\022\026\n\006hidden\030\r \001(\010R\006hidden\022#\n\rhidd" +
-      "en_reason\030\016 \001(\tR\014hiddenReason\022\037\n\013admin_r" +
-      "eply\030\017 \001(\tR\nadminReply\022(\n\020admin_replied_" +
-      "at\030\020 \001(\tR\016adminRepliedAt\022\035\n\ncreated_at\030\021" +
-      " \001(\tR\tcreatedAt\022\035\n\nupdated_at\030\022 \001(\tR\tupd" +
-      "atedAt\"?\n\017RatingBreakdown\022\026\n\006rating\030\001 \001(" +
-      "\005R\006rating\022\024\n\005count\030\002 \001(\003R\005count\"\246\001\n\023Revi" +
-      "ewRatingSummary\022%\n\016average_rating\030\001 \001(\001R" +
-      "\raverageRating\022#\n\rtotal_reviews\030\002 \001(\003R\014t" +
-      "otalReviews\022C\n\tbreakdown\030\003 \003(\0132%.ecommer" +
-      "ce.catalog.v1.RatingBreakdownR\tbreakdown" +
-      "\"\266\001\n\031ListProductReviewsRequest\022\035\n\nproduc" +
-      "t_id\030\001 \001(\tR\tproductId\022\026\n\006rating\030\002 \001(\005R\006r" +
-      "ating\022\035\n\nhas_images\030\003 \001(\010R\thasImages\022\022\n\004" +
-      "sort\030\004 \001(\tR\004sort\022\022\n\004page\030\005 \001(\005R\004page\022\033\n\t" +
-      "page_size\030\006 \001(\005R\010pageSize\"\217\002\n\032ListProduc" +
-      "tReviewsResponse\0229\n\005items\030\001 \003(\0132#.ecomme" +
-      "rce.catalog.v1.ProductReviewR\005items\022\022\n\004p" +
-      "age\030\002 \001(\005R\004page\022\033\n\tpage_size\030\003 \001(\005R\010page" +
-      "Size\022\037\n\013total_items\030\004 \001(\003R\ntotalItems\022\037\n" +
-      "\013total_pages\030\005 \001(\005R\ntotalPages\022C\n\007summar" +
-      "y\030\006 \001(\0132).ecommerce.catalog.v1.ReviewRat" +
-      "ingSummaryR\007summary\"\347\001\n\023EligibleReviewOr" +
-      "der\022\031\n\010order_id\030\001 \001(\tR\007orderId\022\035\n\norder_" +
-      "code\030\002 \001(\tR\torderCode\022\025\n\006sku_id\030\003 \001(\tR\005s" +
-      "kuId\022#\n\rvariant_label\030\004 \001(\tR\014variantLabe" +
-      "l\022!\n\014delivered_at\030\005 \001(\tR\013deliveredAt\022\032\n\010" +
-      "reviewed\030\006 \001(\010R\010reviewed\022\033\n\treview_id\030\007 " +
-      "\001(\tR\010reviewId\"U\n\033GetReviewEligibilityReq" +
-      "uest\022\027\n\007user_id\030\001 \001(\tR\006userId\022\035\n\nproduct" +
-      "_id\030\002 \001(\tR\tproductId\"\325\001\n\034GetReviewEligib" +
-      "ilityResponse\022\035\n\ncan_review\030\001 \001(\010R\tcanRe" +
-      "view\022R\n\017eligible_orders\030\002 \003(\0132).ecommerc" +
-      "e.catalog.v1.EligibleReviewOrderR\016eligib" +
-      "leOrders\022B\n\nmy_reviews\030\003 \003(\0132#.ecommerce" +
-      ".catalog.v1.ProductReviewR\tmyReviews\"\332\001\n" +
-      "\032CreateProductReviewRequest\022\027\n\007user_id\030\001" +
-      " \001(\tR\006userId\022\035\n\nproduct_id\030\002 \001(\tR\tproduc" +
-      "tId\022\031\n\010order_id\030\003 \001(\tR\007orderId\022\037\n\013author" +
-      "_name\030\004 \001(\tR\nauthorName\022\026\n\006rating\030\005 \001(\005R" +
-      "\006rating\022\030\n\007comment\030\006 \001(\tR\007comment\022\026\n\006ima" +
-      "ges\030\007 \003(\tR\006images\"\237\001\n\033CreateProductRevie" +
-      "wResponse\022;\n\006review\030\001 \001(\0132#.ecommerce.ca" +
-      "talog.v1.ProductReviewR\006review\022C\n\007summar" +
-      "y\030\002 \001(\0132).ecommerce.catalog.v1.ReviewRat" +
-      "ingSummaryR\007summary\"\234\001\n\032UpdateProductRev" +
-      "iewRequest\022\027\n\007user_id\030\001 \001(\tR\006userId\022\033\n\tr" +
-      "eview_id\030\002 \001(\tR\010reviewId\022\026\n\006rating\030\003 \001(\005" +
-      "R\006rating\022\030\n\007comment\030\004 \001(\tR\007comment\022\026\n\006im" +
-      "ages\030\005 \003(\tR\006images\"\237\001\n\033UpdateProductRevi" +
-      "ewResponse\022;\n\006review\030\001 \001(\0132#.ecommerce.c" +
-      "atalog.v1.ProductReviewR\006review\022C\n\007summa" +
-      "ry\030\002 \001(\0132).ecommerce.catalog.v1.ReviewRa" +
-      "tingSummaryR\007summary\"R\n\032DeleteProductRev" +
-      "iewRequest\022\027\n\007user_id\030\001 \001(\tR\006userId\022\033\n\tr" +
-      "eview_id\030\002 \001(\tR\010reviewId\"\236\001\n\033DeleteProdu" +
-      "ctReviewResponse\022\033\n\treview_id\030\001 \001(\tR\010rev" +
-      "iewId\022\035\n\nproduct_id\030\002 \001(\tR\tproductId\022C\n\007" +
-      "summary\030\003 \001(\0132).ecommerce.catalog.v1.Rev" +
-      "iewRatingSummaryR\007summary\"\227\001\n\036CreateRevi" +
-      "ewMediaUploadRequest\022\027\n\007user_id\030\001 \001(\tR\006u" +
-      "serId\022\032\n\010filename\030\002 \001(\tR\010filename\022!\n\014con" +
-      "tent_type\030\003 \001(\tR\013contentType\022\035\n\nsize_byt" +
-      "es\030\004 \001(\003R\tsizeBytes\"\350\001\n\037CreateReviewMedi" +
-      "aUploadResponse\022\033\n\tupload_id\030\001 \001(\tR\010uplo" +
-      "adId\022\035\n\nmedia_type\030\002 \001(\tR\tmediaType\022\035\n\nu" +
-      "pload_url\030\003 \001(\tR\tuploadUrl\022\035\n\npublic_url" +
-      "\030\004 \001(\tR\tpublicUrl\022\035\n\nobject_key\030\005 \001(\tR\to" +
-      "bjectKey\022,\n\022expires_in_seconds\030\006 \001(\005R\020ex" +
-      "piresInSeconds\"\353\001\n\027ListAdminReviewsReque" +
-      "st\022\027\n\007user_id\030\001 \001(\tR\006userId\022\024\n\005query\030\002 \001" +
-      "(\tR\005query\022\035\n\nproduct_id\030\003 \001(\tR\tproductId" +
-      "\022\026\n\006rating\030\004 \001(\005R\006rating\022\026\n\006status\030\005 \001(\t" +
-      "R\006status\022!\n\014reply_status\030\006 \001(\tR\013replySta" +
-      "tus\022\022\n\004page\030\007 \001(\005R\004page\022\033\n\tpage_size\030\010 \001" +
-      "(\005R\010pageSize\"\340\002\n\030ListAdminReviewsRespons" +
-      "e\0229\n\005items\030\001 \003(\0132#.ecommerce.catalog.v1." +
-      "ProductReviewR\005items\022\022\n\004page\030\002 \001(\005R\004page" +
-      "\022\033\n\tpage_size\030\003 \001(\005R\010pageSize\022\037\n\013total_i" +
-      "tems\030\004 \001(\003R\ntotalItems\022\037\n\013total_pages\030\005 " +
-      "\001(\005R\ntotalPages\022#\n\rvisible_count\030\006 \001(\003R\014" +
-      "visibleCount\022!\n\014hidden_count\030\007 \001(\003R\013hidd" +
-      "enCount\022\'\n\017unreplied_count\030\010 \001(\003R\016unrepl" +
-      "iedCount\022%\n\016average_rating\030\t \001(\001R\raverag" +
-      "eRating\"\202\001\n\032SetReviewVisibilityRequest\022\027" +
-      "\n\007user_id\030\001 \001(\tR\006userId\022\033\n\treview_id\030\002 \001" +
-      "(\tR\010reviewId\022\026\n\006hidden\030\003 \001(\010R\006hidden\022\026\n\006" +
-      "reason\030\004 \001(\tR\006reason\"Z\n\033SetReviewVisibil" +
-      "ityResponse\022;\n\006review\030\001 \001(\0132#.ecommerce." +
-      "catalog.v1.ProductReviewR\006review\"g\n\031Repl" +
-      "yProductReviewRequest\022\027\n\007user_id\030\001 \001(\tR\006" +
-      "userId\022\033\n\treview_id\030\002 \001(\tR\010reviewId\022\024\n\005r" +
-      "eply\030\003 \001(\tR\005reply\"Y\n\032ReplyProductReviewR" +
-      "esponse\022;\n\006review\030\001 \001(\0132#.ecommerce.cata" +
-      "log.v1.ProductReviewR\006review\"\302\002\n\010Categor" +
-      "y\022\016\n\002id\030\001 \001(\tR\002id\022\022\n\004name\030\002 \001(\tR\004name\022\024\n" +
-      "\005emoji\030\003 \001(\tR\005emoji\022 \n\013description\030\004 \001(\t" +
-      "R\013description\022\035\n\nsort_order\030\005 \001(\005R\tsortO" +
-      "rder\022\033\n\tis_active\030\006 \001(\010R\010isActive\0220\n\024act" +
-      "ive_product_count\030\007 \001(\003R\022activeProductCo" +
-      "unt\022.\n\023total_product_count\030\010 \001(\003R\021totalP" +
-      "roductCount\022\035\n\ncreated_at\030\t \001(\tR\tcreated" +
-      "At\022\035\n\nupdated_at\030\n \001(\tR\tupdatedAt\"!\n\037Lis" +
-      "tStorefrontCategoriesRequest\"X\n ListStor" +
-      "efrontCategoriesResponse\0224\n\005items\030\001 \003(\0132" +
-      "\036.ecommerce.catalog.v1.CategoryR\005items\"c" +
-      "\n\032ListAdminCategoriesRequest\022\027\n\007user_id\030" +
-      "\001 \001(\tR\006userId\022\024\n\005query\030\002 \001(\tR\005query\022\026\n\006s" +
-      "tatus\030\003 \001(\tR\006status\"\231\001\n\033ListAdminCategor" +
-      "iesResponse\0224\n\005items\030\001 \003(\0132\036.ecommerce.c" +
-      "atalog.v1.CategoryR\005items\022!\n\014active_coun" +
-      "t\030\002 \001(\003R\013activeCount\022!\n\014hidden_count\030\003 \001" +
-      "(\003R\013hiddenCount\"\310\001\n\025CreateCategoryReques" +
-      "t\022\027\n\007user_id\030\001 \001(\tR\006userId\022\016\n\002id\030\002 \001(\tR\002" +
-      "id\022\022\n\004name\030\003 \001(\tR\004name\022\024\n\005emoji\030\004 \001(\tR\005e" +
-      "moji\022 \n\013description\030\005 \001(\tR\013description\022\035" +
-      "\n\nsort_order\030\006 \001(\005R\tsortOrder\022\033\n\tis_acti" +
-      "ve\030\007 \001(\010R\010isActive\"T\n\026CreateCategoryResp" +
-      "onse\022:\n\010category\030\001 \001(\0132\036.ecommerce.catal" +
-      "og.v1.CategoryR\010category\"\310\001\n\025UpdateCateg" +
-      "oryRequest\022\027\n\007user_id\030\001 \001(\tR\006userId\022\016\n\002i" +
-      "d\030\002 \001(\tR\002id\022\022\n\004name\030\003 \001(\tR\004name\022\024\n\005emoji" +
-      "\030\004 \001(\tR\005emoji\022 \n\013description\030\005 \001(\tR\013desc" +
-      "ription\022\035\n\nsort_order\030\006 \001(\005R\tsortOrder\022\033" +
-      "\n\tis_active\030\007 \001(\010R\010isActive\"T\n\026UpdateCat" +
-      "egoryResponse\022:\n\010category\030\001 \001(\0132\036.ecomme" +
-      "rce.catalog.v1.CategoryR\010category\"@\n\025Del" +
-      "eteCategoryRequest\022\027\n\007user_id\030\001 \001(\tR\006use" +
-      "rId\022\016\n\002id\030\002 \001(\tR\002id\"(\n\026DeleteCategoryRes" +
-      "ponse\022\016\n\002id\030\001 \001(\tR\002id2\325\025\n\016CatalogService" +
-      "\022_\n\nGetProduct\022\'.ecommerce.catalog.v1.Ge" +
-      "tProductRequest\032(.ecommerce.catalog.v1.G" +
-      "etProductResponse\022k\n\016SearchProducts\022+.ec" +
-      "ommerce.catalog.v1.SearchProductsRequest" +
-      "\032,.ecommerce.catalog.v1.SearchProductsRe" +
-      "sponse\022t\n\021SoftDeleteProduct\022..ecommerce." +
-      "catalog.v1.SoftDeleteProductRequest\032/.ec" +
-      "ommerce.catalog.v1.SoftDeleteProductResp" +
-      "onse\022t\n\021ListAdminProducts\022..ecommerce.ca" +
-      "talog.v1.ListAdminProductsRequest\032/.ecom" +
-      "merce.catalog.v1.ListAdminProductsRespon" +
-      "se\022\214\001\n\031ListInventoryCatalogItems\0226.ecomm" +
-      "erce.catalog.v1.ListInventoryCatalogItem" +
-      "sRequest\0327.ecommerce.catalog.v1.ListInve" +
-      "ntoryCatalogItemsResponse\022n\n\017GetAdminPro" +
-      "duct\022,.ecommerce.catalog.v1.GetAdminProd" +
-      "uctRequest\032-.ecommerce.catalog.v1.GetAdm" +
-      "inProductResponse\022h\n\rCreateProduct\022*.eco" +
-      "mmerce.catalog.v1.CreateProductRequest\032+" +
-      ".ecommerce.catalog.v1.CreateProductRespo" +
-      "nse\022h\n\rUpdateProduct\022*.ecommerce.catalog" +
-      ".v1.UpdateProductRequest\032+.ecommerce.cat" +
-      "alog.v1.UpdateProductResponse\022\211\001\n\030Create" +
-      "ProductMediaUpload\0225.ecommerce.catalog.v" +
-      "1.CreateProductMediaUploadRequest\0326.ecom" +
-      "merce.catalog.v1.CreateProductMediaUploa" +
-      "dResponse\022w\n\022ListProductReviews\022/.ecomme" +
-      "rce.catalog.v1.ListProductReviewsRequest" +
-      "\0320.ecommerce.catalog.v1.ListProductRevie" +
-      "wsResponse\022}\n\024GetReviewEligibility\0221.eco" +
-      "mmerce.catalog.v1.GetReviewEligibilityRe" +
-      "quest\0322.ecommerce.catalog.v1.GetReviewEl" +
-      "igibilityResponse\022z\n\023CreateProductReview" +
-      "\0220.ecommerce.catalog.v1.CreateProductRev" +
-      "iewRequest\0321.ecommerce.catalog.v1.Create" +
-      "ProductReviewResponse\022z\n\023UpdateProductRe" +
-      "view\0220.ecommerce.catalog.v1.UpdateProduc" +
-      "tReviewRequest\0321.ecommerce.catalog.v1.Up" +
-      "dateProductReviewResponse\022z\n\023DeleteProdu" +
-      "ctReview\0220.ecommerce.catalog.v1.DeletePr" +
-      "oductReviewRequest\0321.ecommerce.catalog.v" +
-      "1.DeleteProductReviewResponse\022\206\001\n\027Create" +
-      "ReviewMediaUpload\0224.ecommerce.catalog.v1" +
-      ".CreateReviewMediaUploadRequest\0325.ecomme" +
-      "rce.catalog.v1.CreateReviewMediaUploadRe" +
-      "sponse\022q\n\020ListAdminReviews\022-.ecommerce.c" +
-      "atalog.v1.ListAdminReviewsRequest\032..ecom" +
-      "merce.catalog.v1.ListAdminReviewsRespons" +
-      "e\022z\n\023SetReviewVisibility\0220.ecommerce.cat" +
-      "alog.v1.SetReviewVisibilityRequest\0321.eco" +
-      "mmerce.catalog.v1.SetReviewVisibilityRes" +
-      "ponse\022w\n\022ReplyProductReview\022/.ecommerce." +
-      "catalog.v1.ReplyProductReviewRequest\0320.e" +
-      "commerce.catalog.v1.ReplyProductReviewRe" +
-      "sponse\022\211\001\n\030ListStorefrontCategories\0225.ec" +
-      "ommerce.catalog.v1.ListStorefrontCategor" +
-      "iesRequest\0326.ecommerce.catalog.v1.ListSt" +
-      "orefrontCategoriesResponse\022z\n\023ListAdminC" +
-      "ategories\0220.ecommerce.catalog.v1.ListAdm" +
-      "inCategoriesRequest\0321.ecommerce.catalog." +
-      "v1.ListAdminCategoriesResponse\022k\n\016Create" +
-      "Category\022+.ecommerce.catalog.v1.CreateCa" +
-      "tegoryRequest\032,.ecommerce.catalog.v1.Cre" +
-      "ateCategoryResponse\022k\n\016UpdateCategory\022+." +
-      "ecommerce.catalog.v1.UpdateCategoryReque" +
-      "st\032,.ecommerce.catalog.v1.UpdateCategory" +
-      "Response\022k\n\016DeleteCategory\022+.ecommerce.c" +
-      "atalog.v1.DeleteCategoryRequest\032,.ecomme" +
-      "rce.catalog.v1.DeleteCategoryResponseBY\n" +
-      "\"com.ecommerce.contracts.catalog.v1P\001Z1e" +
-      "commerce.local/contracts/go/catalog/v1;c" +
-      "atalogv1b\006proto3"
+      "#\n\rcategory_name\030\005 \001(\tR\014categoryName\0220\n\005" +
+      "price\030\006 \001(\0132\032.ecommerce.common.v1.MoneyR" +
+      "\005price\022A\n\016original_price\030\007 \001(\0132\032.ecommer" +
+      "ce.common.v1.MoneyR\roriginalPrice\022\026\n\006ima" +
+      "ges\030\010 \003(\tR\006images\022\026\n\006rating\030\t \001(\001R\006ratin" +
+      "g\022!\n\014review_count\030\n \001(\003R\013reviewCount\022\035\n\n" +
+      "sold_count\030\013 \001(\003R\tsoldCount\022\025\n\006is_new\030\014 " +
+      "\001(\010R\005isNew\022\024\n\005badge\030\r \001(\tR\005badge\022\032\n\010feat" +
+      "ured\030\016 \001(\010R\010featured\022\024\n\005emoji\030\017 \001(\tR\005emo" +
+      "ji\022\030\n\007deleted\030\021 \001(\010R\007deleted\022#\n\rvariant_" +
+      "count\030\022 \001(\005R\014variantCount\022\035\n\ncreated_at\030" +
+      "\023 \001(\tR\tcreatedAt\022\035\n\nupdated_at\030\024 \001(\tR\tup" +
+      "datedAt\022\037\n\013video_count\030\025 \001(\005R\nvideoCount" +
+      "\0227\n\tmax_price\030\026 \001(\0132\032.ecommerce.common.v" +
+      "1.MoneyR\010maxPrice\022\027\n\007sku_ids\030\027 \003(\tR\006skuI" +
+      "ds\022\030\n\007version\030\030 \001(\003R\007versionJ\004\010\020\020\021R\timag" +
+      "e_hue\"\210\001\n\016CategoryMetric\022\037\n\013category_id\030" +
+      "\001 \001(\tR\ncategoryId\022#\n\rcategory_name\030\002 \001(\t" +
+      "R\014categoryName\0220\n\024active_product_count\030\003" +
+      " \001(\003R\022activeProductCount\"\266\002\n\024InventoryCa" +
+      "talogItem\022\016\n\002id\030\001 \001(\tR\002id\022\022\n\004name\030\002 \001(\tR" +
+      "\004name\022\024\n\005brand\030\003 \001(\tR\005brand\022\037\n\013category_" +
+      "id\030\004 \001(\tR\ncategoryId\022#\n\rcategory_name\030\005 " +
+      "\001(\tR\014categoryName\022\033\n\timage_url\030\006 \001(\tR\010im" +
+      "ageUrl\022\024\n\005emoji\030\007 \001(\tR\005emoji\022\030\n\007deleted\030" +
+      "\t \001(\010R\007deleted\022@\n\010variants\030\n \003(\0132$.ecomm" +
+      "erce.catalog.v1.ProductVariantR\010variants" +
+      "J\004\010\010\020\tR\timage_hue\"\307\001\n\030ListAdminProductsR" +
+      "equest\022\027\n\007user_id\030\001 \001(\tR\006userId\022\024\n\005query" +
+      "\030\002 \001(\tR\005query\022\037\n\013category_id\030\003 \001(\tR\ncate" +
+      "goryId\022\026\n\006status\030\004 \001(\tR\006status\022\022\n\004sort\030\005" +
+      " \001(\tR\004sort\022\022\n\004page\030\006 \001(\005R\004page\022\033\n\tpage_s" +
+      "ize\030\007 \001(\005R\010pageSize\"\335\002\n\031ListAdminProduct" +
+      "sResponse\022?\n\005items\030\001 \003(\0132).ecommerce.cat" +
+      "alog.v1.AdminProductSummaryR\005items\022\022\n\004pa" +
+      "ge\030\002 \001(\005R\004page\022\033\n\tpage_size\030\003 \001(\005R\010pageS" +
+      "ize\022\037\n\013total_items\030\004 \001(\003R\ntotalItems\022\037\n\013" +
+      "total_pages\030\005 \001(\005R\ntotalPages\022!\n\014active_" +
+      "count\030\006 \001(\003R\013activeCount\022#\n\rdeleted_coun" +
+      "t\030\007 \001(\003R\014deletedCount\022D\n\ncategories\030\010 \003(" +
+      "\0132$.ecommerce.catalog.v1.CategoryMetricR" +
+      "\ncategories\"\233\001\n ListInventoryCatalogItem" +
+      "sRequest\022\027\n\007user_id\030\001 \001(\tR\006userId\022\024\n\005que" +
+      "ry\030\002 \001(\tR\005query\022\037\n\013category_id\030\003 \001(\tR\nca" +
+      "tegoryId\022\'\n\017include_deleted\030\004 \001(\010R\016inclu" +
+      "deDeleted\"e\n!ListInventoryCatalogItemsRe" +
+      "sponse\022@\n\005items\030\001 \003(\0132*.ecommerce.catalo" +
+      "g.v1.InventoryCatalogItemR\005items\"A\n\026GetA" +
+      "dminProductRequest\022\016\n\002id\030\001 \001(\tR\002id\022\027\n\007us" +
+      "er_id\030\002 \001(\tR\006userId\"]\n\027GetAdminProductRe" +
+      "sponse\022B\n\007product\030\001 \001(\0132(.ecommerce.cata" +
+      "log.v1.GetProductResponseR\007product\"[\n\025Cr" +
+      "eateProductResponse\022B\n\007product\030\001 \001(\0132(.e" +
+      "commerce.catalog.v1.GetProductResponseR\007" +
+      "product\"[\n\025UpdateProductResponse\022B\n\007prod" +
+      "uct\030\001 \001(\0132(.ecommerce.catalog.v1.GetProd" +
+      "uctResponseR\007product\"\230\001\n\037CreateProductMe" +
+      "diaUploadRequest\022\027\n\007user_id\030\001 \001(\tR\006userI" +
+      "d\022\032\n\010filename\030\002 \001(\tR\010filename\022!\n\014content" +
+      "_type\030\003 \001(\tR\013contentType\022\035\n\nsize_bytes\030\004" +
+      " \001(\003R\tsizeBytes\"\351\001\n CreateProductMediaUp" +
+      "loadResponse\022\033\n\tupload_id\030\001 \001(\tR\010uploadI" +
+      "d\022\035\n\nmedia_type\030\002 \001(\tR\tmediaType\022\035\n\nuplo" +
+      "ad_url\030\003 \001(\tR\tuploadUrl\022\035\n\npublic_url\030\004 " +
+      "\001(\tR\tpublicUrl\022\035\n\nobject_key\030\005 \001(\tR\tobje" +
+      "ctKey\022,\n\022expires_in_seconds\030\006 \001(\005R\020expir" +
+      "esInSeconds\"\372\003\n\024CreateProductRequest\022\027\n\007" +
+      "user_id\030\001 \001(\tR\006userId\022\016\n\002id\030\002 \001(\tR\002id\022\022\n" +
+      "\004name\030\003 \001(\tR\004name\022+\n\021short_description\030\004" +
+      " \001(\tR\020shortDescription\022 \n\013description\030\005 " +
+      "\001(\tR\013description\022\024\n\005brand\030\006 \001(\tR\005brand\022\037" +
+      "\n\013category_id\030\007 \001(\tR\ncategoryId\022#\n\rcateg" +
+      "ory_name\030\010 \001(\tR\014categoryName\022\026\n\006images\030\t" +
+      " \003(\tR\006images\022\025\n\006is_new\030\n \001(\010R\005isNew\022\024\n\005b" +
+      "adge\030\013 \001(\tR\005badge\022\032\n\010featured\030\014 \001(\010R\010fea" +
+      "tured\022\024\n\005emoji\030\r \001(\tR\005emoji\022@\n\010variants\030" +
+      "\017 \003(\0132$.ecommerce.catalog.v1.ProductVari" +
+      "antR\010variants\022\030\n\007details\030\020 \003(\tR\007details\022" +
+      "\026\n\006videos\030\021 \003(\tR\006videosJ\004\010\016\020\017R\timage_hue" +
+      "\"\372\003\n\024UpdateProductRequest\022\027\n\007user_id\030\001 \001" +
+      "(\tR\006userId\022\016\n\002id\030\002 \001(\tR\002id\022\022\n\004name\030\003 \001(\t" +
+      "R\004name\022+\n\021short_description\030\004 \001(\tR\020short" +
+      "Description\022 \n\013description\030\005 \001(\tR\013descri" +
+      "ption\022\024\n\005brand\030\006 \001(\tR\005brand\022\037\n\013category_" +
+      "id\030\007 \001(\tR\ncategoryId\022#\n\rcategory_name\030\010 " +
+      "\001(\tR\014categoryName\022\026\n\006images\030\t \003(\tR\006image" +
+      "s\022\025\n\006is_new\030\n \001(\010R\005isNew\022\024\n\005badge\030\013 \001(\tR" +
+      "\005badge\022\032\n\010featured\030\014 \001(\010R\010featured\022\024\n\005em" +
+      "oji\030\r \001(\tR\005emoji\022@\n\010variants\030\017 \003(\0132$.eco" +
+      "mmerce.catalog.v1.ProductVariantR\010varian" +
+      "ts\022\030\n\007details\030\020 \003(\tR\007details\022\026\n\006videos\030\021" +
+      " \003(\tR\006videosJ\004\010\016\020\017R\timage_hue\"\316\004\n\rProduc" +
+      "tReview\022\016\n\002id\030\001 \001(\tR\002id\022\035\n\nproduct_id\030\002 " +
+      "\001(\tR\tproductId\022!\n\014product_name\030\003 \001(\tR\013pr" +
+      "oductName\022\027\n\007user_id\030\004 \001(\tR\006userId\022\031\n\010or" +
+      "der_id\030\005 \001(\tR\007orderId\022\025\n\006sku_id\030\006 \001(\tR\005s" +
+      "kuId\022#\n\rvariant_label\030\007 \001(\tR\014variantLabe" +
+      "l\022\037\n\013author_name\030\010 \001(\tR\nauthorName\022\026\n\006ra" +
+      "ting\030\t \001(\005R\006rating\022\030\n\007comment\030\n \001(\tR\007com" +
+      "ment\022\026\n\006images\030\013 \003(\tR\006images\022+\n\021verified" +
+      "_purchase\030\014 \001(\010R\020verifiedPurchase\022\026\n\006hid" +
+      "den\030\r \001(\010R\006hidden\022#\n\rhidden_reason\030\016 \001(\t" +
+      "R\014hiddenReason\022\037\n\013admin_reply\030\017 \001(\tR\nadm" +
+      "inReply\022(\n\020admin_replied_at\030\020 \001(\tR\016admin" +
+      "RepliedAt\022\035\n\ncreated_at\030\021 \001(\tR\tcreatedAt" +
+      "\022\035\n\nupdated_at\030\022 \001(\tR\tupdatedAt\022\035\n\nedit_" +
+      "count\030\023 \001(\005R\teditCount\"?\n\017RatingBreakdow" +
+      "n\022\026\n\006rating\030\001 \001(\005R\006rating\022\024\n\005count\030\002 \001(\003" +
+      "R\005count\"\246\001\n\023ReviewRatingSummary\022%\n\016avera" +
+      "ge_rating\030\001 \001(\001R\raverageRating\022#\n\rtotal_" +
+      "reviews\030\002 \001(\003R\014totalReviews\022C\n\tbreakdown" +
+      "\030\003 \003(\0132%.ecommerce.catalog.v1.RatingBrea" +
+      "kdownR\tbreakdown\"\266\001\n\031ListProductReviewsR" +
+      "equest\022\035\n\nproduct_id\030\001 \001(\tR\tproductId\022\026\n" +
+      "\006rating\030\002 \001(\005R\006rating\022\035\n\nhas_images\030\003 \001(" +
+      "\010R\thasImages\022\022\n\004sort\030\004 \001(\tR\004sort\022\022\n\004page" +
+      "\030\005 \001(\005R\004page\022\033\n\tpage_size\030\006 \001(\005R\010pageSiz" +
+      "e\"\217\002\n\032ListProductReviewsResponse\0229\n\005item" +
+      "s\030\001 \003(\0132#.ecommerce.catalog.v1.ProductRe" +
+      "viewR\005items\022\022\n\004page\030\002 \001(\005R\004page\022\033\n\tpage_" +
+      "size\030\003 \001(\005R\010pageSize\022\037\n\013total_items\030\004 \001(" +
+      "\003R\ntotalItems\022\037\n\013total_pages\030\005 \001(\005R\ntota" +
+      "lPages\022C\n\007summary\030\006 \001(\0132).ecommerce.cata" +
+      "log.v1.ReviewRatingSummaryR\007summary\"\347\001\n\023" +
+      "EligibleReviewOrder\022\031\n\010order_id\030\001 \001(\tR\007o" +
+      "rderId\022\035\n\norder_code\030\002 \001(\tR\torderCode\022\025\n" +
+      "\006sku_id\030\003 \001(\tR\005skuId\022#\n\rvariant_label\030\004 " +
+      "\001(\tR\014variantLabel\022!\n\014delivered_at\030\005 \001(\tR" +
+      "\013deliveredAt\022\032\n\010reviewed\030\006 \001(\010R\010reviewed" +
+      "\022\033\n\treview_id\030\007 \001(\tR\010reviewId\"U\n\033GetRevi" +
+      "ewEligibilityRequest\022\027\n\007user_id\030\001 \001(\tR\006u" +
+      "serId\022\035\n\nproduct_id\030\002 \001(\tR\tproductId\"\325\001\n" +
+      "\034GetReviewEligibilityResponse\022\035\n\ncan_rev" +
+      "iew\030\001 \001(\010R\tcanReview\022R\n\017eligible_orders\030" +
+      "\002 \003(\0132).ecommerce.catalog.v1.EligibleRev" +
+      "iewOrderR\016eligibleOrders\022B\n\nmy_reviews\030\003" +
+      " \003(\0132#.ecommerce.catalog.v1.ProductRevie" +
+      "wR\tmyReviews\"\332\001\n\032CreateProductReviewRequ" +
+      "est\022\027\n\007user_id\030\001 \001(\tR\006userId\022\035\n\nproduct_" +
+      "id\030\002 \001(\tR\tproductId\022\031\n\010order_id\030\003 \001(\tR\007o" +
+      "rderId\022\037\n\013author_name\030\004 \001(\tR\nauthorName\022" +
+      "\026\n\006rating\030\005 \001(\005R\006rating\022\030\n\007comment\030\006 \001(\t" +
+      "R\007comment\022\026\n\006images\030\007 \003(\tR\006images\"\237\001\n\033Cr" +
+      "eateProductReviewResponse\022;\n\006review\030\001 \001(" +
+      "\0132#.ecommerce.catalog.v1.ProductReviewR\006" +
+      "review\022C\n\007summary\030\002 \001(\0132).ecommerce.cata" +
+      "log.v1.ReviewRatingSummaryR\007summary\"\234\001\n\032" +
+      "UpdateProductReviewRequest\022\027\n\007user_id\030\001 " +
+      "\001(\tR\006userId\022\033\n\treview_id\030\002 \001(\tR\010reviewId" +
+      "\022\026\n\006rating\030\003 \001(\005R\006rating\022\030\n\007comment\030\004 \001(" +
+      "\tR\007comment\022\026\n\006images\030\005 \003(\tR\006images\"\237\001\n\033U" +
+      "pdateProductReviewResponse\022;\n\006review\030\001 \001" +
+      "(\0132#.ecommerce.catalog.v1.ProductReviewR" +
+      "\006review\022C\n\007summary\030\002 \001(\0132).ecommerce.cat" +
+      "alog.v1.ReviewRatingSummaryR\007summary\"R\n\032" +
+      "DeleteProductReviewRequest\022\027\n\007user_id\030\001 " +
+      "\001(\tR\006userId\022\033\n\treview_id\030\002 \001(\tR\010reviewId" +
+      "\"\236\001\n\033DeleteProductReviewResponse\022\033\n\trevi" +
+      "ew_id\030\001 \001(\tR\010reviewId\022\035\n\nproduct_id\030\002 \001(" +
+      "\tR\tproductId\022C\n\007summary\030\003 \001(\0132).ecommerc" +
+      "e.catalog.v1.ReviewRatingSummaryR\007summar" +
+      "y\"\227\001\n\036CreateReviewMediaUploadRequest\022\027\n\007" +
+      "user_id\030\001 \001(\tR\006userId\022\032\n\010filename\030\002 \001(\tR" +
+      "\010filename\022!\n\014content_type\030\003 \001(\tR\013content" +
+      "Type\022\035\n\nsize_bytes\030\004 \001(\003R\tsizeBytes\"\350\001\n\037" +
+      "CreateReviewMediaUploadResponse\022\033\n\tuploa" +
+      "d_id\030\001 \001(\tR\010uploadId\022\035\n\nmedia_type\030\002 \001(\t" +
+      "R\tmediaType\022\035\n\nupload_url\030\003 \001(\tR\tuploadU" +
+      "rl\022\035\n\npublic_url\030\004 \001(\tR\tpublicUrl\022\035\n\nobj" +
+      "ect_key\030\005 \001(\tR\tobjectKey\022,\n\022expires_in_s" +
+      "econds\030\006 \001(\005R\020expiresInSeconds\"\353\001\n\027ListA" +
+      "dminReviewsRequest\022\027\n\007user_id\030\001 \001(\tR\006use" +
+      "rId\022\024\n\005query\030\002 \001(\tR\005query\022\035\n\nproduct_id\030" +
+      "\003 \001(\tR\tproductId\022\026\n\006rating\030\004 \001(\005R\006rating" +
+      "\022\026\n\006status\030\005 \001(\tR\006status\022!\n\014reply_status" +
+      "\030\006 \001(\tR\013replyStatus\022\022\n\004page\030\007 \001(\005R\004page\022" +
+      "\033\n\tpage_size\030\010 \001(\005R\010pageSize\"\340\002\n\030ListAdm" +
+      "inReviewsResponse\0229\n\005items\030\001 \003(\0132#.ecomm" +
+      "erce.catalog.v1.ProductReviewR\005items\022\022\n\004" +
+      "page\030\002 \001(\005R\004page\022\033\n\tpage_size\030\003 \001(\005R\010pag" +
+      "eSize\022\037\n\013total_items\030\004 \001(\003R\ntotalItems\022\037" +
+      "\n\013total_pages\030\005 \001(\005R\ntotalPages\022#\n\rvisib" +
+      "le_count\030\006 \001(\003R\014visibleCount\022!\n\014hidden_c" +
+      "ount\030\007 \001(\003R\013hiddenCount\022\'\n\017unreplied_cou" +
+      "nt\030\010 \001(\003R\016unrepliedCount\022%\n\016average_rati" +
+      "ng\030\t \001(\001R\raverageRating\"\202\001\n\032SetReviewVis" +
+      "ibilityRequest\022\027\n\007user_id\030\001 \001(\tR\006userId\022" +
+      "\033\n\treview_id\030\002 \001(\tR\010reviewId\022\026\n\006hidden\030\003" +
+      " \001(\010R\006hidden\022\026\n\006reason\030\004 \001(\tR\006reason\"Z\n\033" +
+      "SetReviewVisibilityResponse\022;\n\006review\030\001 " +
+      "\001(\0132#.ecommerce.catalog.v1.ProductReview" +
+      "R\006review\"g\n\031ReplyProductReviewRequest\022\027\n" +
+      "\007user_id\030\001 \001(\tR\006userId\022\033\n\treview_id\030\002 \001(" +
+      "\tR\010reviewId\022\024\n\005reply\030\003 \001(\tR\005reply\"Y\n\032Rep" +
+      "lyProductReviewResponse\022;\n\006review\030\001 \001(\0132" +
+      "#.ecommerce.catalog.v1.ProductReviewR\006re" +
+      "view\"\302\002\n\010Category\022\016\n\002id\030\001 \001(\tR\002id\022\022\n\004nam" +
+      "e\030\002 \001(\tR\004name\022\024\n\005emoji\030\003 \001(\tR\005emoji\022 \n\013d" +
+      "escription\030\004 \001(\tR\013description\022\035\n\nsort_or" +
+      "der\030\005 \001(\005R\tsortOrder\022\033\n\tis_active\030\006 \001(\010R" +
+      "\010isActive\0220\n\024active_product_count\030\007 \001(\003R" +
+      "\022activeProductCount\022.\n\023total_product_cou" +
+      "nt\030\010 \001(\003R\021totalProductCount\022\035\n\ncreated_a" +
+      "t\030\t \001(\tR\tcreatedAt\022\035\n\nupdated_at\030\n \001(\tR\t" +
+      "updatedAt\"!\n\037ListStorefrontCategoriesReq" +
+      "uest\"X\n ListStorefrontCategoriesResponse" +
+      "\0224\n\005items\030\001 \003(\0132\036.ecommerce.catalog.v1.C" +
+      "ategoryR\005items\"c\n\032ListAdminCategoriesReq" +
+      "uest\022\027\n\007user_id\030\001 \001(\tR\006userId\022\024\n\005query\030\002" +
+      " \001(\tR\005query\022\026\n\006status\030\003 \001(\tR\006status\"\231\001\n\033" +
+      "ListAdminCategoriesResponse\0224\n\005items\030\001 \003" +
+      "(\0132\036.ecommerce.catalog.v1.CategoryR\005item" +
+      "s\022!\n\014active_count\030\002 \001(\003R\013activeCount\022!\n\014" +
+      "hidden_count\030\003 \001(\003R\013hiddenCount\"\310\001\n\025Crea" +
+      "teCategoryRequest\022\027\n\007user_id\030\001 \001(\tR\006user" +
+      "Id\022\016\n\002id\030\002 \001(\tR\002id\022\022\n\004name\030\003 \001(\tR\004name\022\024" +
+      "\n\005emoji\030\004 \001(\tR\005emoji\022 \n\013description\030\005 \001(" +
+      "\tR\013description\022\035\n\nsort_order\030\006 \001(\005R\tsort" +
+      "Order\022\033\n\tis_active\030\007 \001(\010R\010isActive\"T\n\026Cr" +
+      "eateCategoryResponse\022:\n\010category\030\001 \001(\0132\036" +
+      ".ecommerce.catalog.v1.CategoryR\010category" +
+      "\"\310\001\n\025UpdateCategoryRequest\022\027\n\007user_id\030\001 " +
+      "\001(\tR\006userId\022\016\n\002id\030\002 \001(\tR\002id\022\022\n\004name\030\003 \001(" +
+      "\tR\004name\022\024\n\005emoji\030\004 \001(\tR\005emoji\022 \n\013descrip" +
+      "tion\030\005 \001(\tR\013description\022\035\n\nsort_order\030\006 " +
+      "\001(\005R\tsortOrder\022\033\n\tis_active\030\007 \001(\010R\010isAct" +
+      "ive\"T\n\026UpdateCategoryResponse\022:\n\010categor" +
+      "y\030\001 \001(\0132\036.ecommerce.catalog.v1.CategoryR" +
+      "\010category\"@\n\025DeleteCategoryRequest\022\027\n\007us" +
+      "er_id\030\001 \001(\tR\006userId\022\016\n\002id\030\002 \001(\tR\002id\"(\n\026D" +
+      "eleteCategoryResponse\022\016\n\002id\030\001 \001(\tR\002id2\325\025" +
+      "\n\016CatalogService\022_\n\nGetProduct\022\'.ecommer" +
+      "ce.catalog.v1.GetProductRequest\032(.ecomme" +
+      "rce.catalog.v1.GetProductResponse\022k\n\016Sea" +
+      "rchProducts\022+.ecommerce.catalog.v1.Searc" +
+      "hProductsRequest\032,.ecommerce.catalog.v1." +
+      "SearchProductsResponse\022t\n\021SoftDeleteProd" +
+      "uct\022..ecommerce.catalog.v1.SoftDeletePro" +
+      "ductRequest\032/.ecommerce.catalog.v1.SoftD" +
+      "eleteProductResponse\022t\n\021ListAdminProduct" +
+      "s\022..ecommerce.catalog.v1.ListAdminProduc" +
+      "tsRequest\032/.ecommerce.catalog.v1.ListAdm" +
+      "inProductsResponse\022\214\001\n\031ListInventoryCata" +
+      "logItems\0226.ecommerce.catalog.v1.ListInve" +
+      "ntoryCatalogItemsRequest\0327.ecommerce.cat" +
+      "alog.v1.ListInventoryCatalogItemsRespons" +
+      "e\022n\n\017GetAdminProduct\022,.ecommerce.catalog" +
+      ".v1.GetAdminProductRequest\032-.ecommerce.c" +
+      "atalog.v1.GetAdminProductResponse\022h\n\rCre" +
+      "ateProduct\022*.ecommerce.catalog.v1.Create" +
+      "ProductRequest\032+.ecommerce.catalog.v1.Cr" +
+      "eateProductResponse\022h\n\rUpdateProduct\022*.e" +
+      "commerce.catalog.v1.UpdateProductRequest" +
+      "\032+.ecommerce.catalog.v1.UpdateProductRes" +
+      "ponse\022\211\001\n\030CreateProductMediaUpload\0225.eco" +
+      "mmerce.catalog.v1.CreateProductMediaUplo" +
+      "adRequest\0326.ecommerce.catalog.v1.CreateP" +
+      "roductMediaUploadResponse\022w\n\022ListProduct" +
+      "Reviews\022/.ecommerce.catalog.v1.ListProdu" +
+      "ctReviewsRequest\0320.ecommerce.catalog.v1." +
+      "ListProductReviewsResponse\022}\n\024GetReviewE" +
+      "ligibility\0221.ecommerce.catalog.v1.GetRev" +
+      "iewEligibilityRequest\0322.ecommerce.catalo" +
+      "g.v1.GetReviewEligibilityResponse\022z\n\023Cre" +
+      "ateProductReview\0220.ecommerce.catalog.v1." +
+      "CreateProductReviewRequest\0321.ecommerce.c" +
+      "atalog.v1.CreateProductReviewResponse\022z\n" +
+      "\023UpdateProductReview\0220.ecommerce.catalog" +
+      ".v1.UpdateProductReviewRequest\0321.ecommer" +
+      "ce.catalog.v1.UpdateProductReviewRespons" +
+      "e\022z\n\023DeleteProductReview\0220.ecommerce.cat" +
+      "alog.v1.DeleteProductReviewRequest\0321.eco" +
+      "mmerce.catalog.v1.DeleteProductReviewRes" +
+      "ponse\022\206\001\n\027CreateReviewMediaUpload\0224.ecom" +
+      "merce.catalog.v1.CreateReviewMediaUpload" +
+      "Request\0325.ecommerce.catalog.v1.CreateRev" +
+      "iewMediaUploadResponse\022q\n\020ListAdminRevie" +
+      "ws\022-.ecommerce.catalog.v1.ListAdminRevie" +
+      "wsRequest\032..ecommerce.catalog.v1.ListAdm" +
+      "inReviewsResponse\022z\n\023SetReviewVisibility" +
+      "\0220.ecommerce.catalog.v1.SetReviewVisibil" +
+      "ityRequest\0321.ecommerce.catalog.v1.SetRev" +
+      "iewVisibilityResponse\022w\n\022ReplyProductRev" +
+      "iew\022/.ecommerce.catalog.v1.ReplyProductR" +
+      "eviewRequest\0320.ecommerce.catalog.v1.Repl" +
+      "yProductReviewResponse\022\211\001\n\030ListStorefron" +
+      "tCategories\0225.ecommerce.catalog.v1.ListS" +
+      "torefrontCategoriesRequest\0326.ecommerce.c" +
+      "atalog.v1.ListStorefrontCategoriesRespon" +
+      "se\022z\n\023ListAdminCategories\0220.ecommerce.ca" +
+      "talog.v1.ListAdminCategoriesRequest\0321.ec" +
+      "ommerce.catalog.v1.ListAdminCategoriesRe" +
+      "sponse\022k\n\016CreateCategory\022+.ecommerce.cat" +
+      "alog.v1.CreateCategoryRequest\032,.ecommerc" +
+      "e.catalog.v1.CreateCategoryResponse\022k\n\016U" +
+      "pdateCategory\022+.ecommerce.catalog.v1.Upd" +
+      "ateCategoryRequest\032,.ecommerce.catalog.v" +
+      "1.UpdateCategoryResponse\022k\n\016DeleteCatego" +
+      "ry\022+.ecommerce.catalog.v1.DeleteCategory" +
+      "Request\032,.ecommerce.catalog.v1.DeleteCat" +
+      "egoryResponseBY\n\"com.ecommerce.contracts" +
+      ".catalog.v1P\001Z1ecommerce.local/contracts" +
+      "/go/catalog/v1;catalogv1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -687,13 +686,13 @@ public final class Catalog {
     internal_static_ecommerce_catalog_v1_GetProductResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_ecommerce_catalog_v1_GetProductResponse_descriptor,
-        new java.lang.String[] { "Id", "Name", "Description", "Price", "ShortDescription", "Brand", "CategoryId", "CategoryName", "OriginalPrice", "Images", "Rating", "ReviewCount", "SoldCount", "IsNew", "Badge", "Featured", "Emoji", "ImageHue", "Variants", "Details", "Deleted", "Videos", "MaxPrice", "Version", });
+        new java.lang.String[] { "Id", "Name", "Description", "Price", "ShortDescription", "Brand", "CategoryId", "CategoryName", "OriginalPrice", "Images", "Rating", "ReviewCount", "SoldCount", "IsNew", "Badge", "Featured", "Emoji", "Variants", "Details", "Deleted", "Videos", "MaxPrice", "Version", });
     internal_static_ecommerce_catalog_v1_ProductVariant_descriptor =
       getDescriptor().getMessageTypes().get(2);
     internal_static_ecommerce_catalog_v1_ProductVariant_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_ecommerce_catalog_v1_ProductVariant_descriptor,
-        new java.lang.String[] { "SkuId", "Label", "ColorHex", "Price", "OriginalPrice", });
+        new java.lang.String[] { "SkuId", "Label", "Price", "OriginalPrice", "ImageUrl", });
     internal_static_ecommerce_catalog_v1_SoftDeleteProductRequest_descriptor =
       getDescriptor().getMessageTypes().get(3);
     internal_static_ecommerce_catalog_v1_SoftDeleteProductRequest_fieldAccessorTable = new
@@ -711,7 +710,7 @@ public final class Catalog {
     internal_static_ecommerce_catalog_v1_ProductSummary_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_ecommerce_catalog_v1_ProductSummary_descriptor,
-        new java.lang.String[] { "Id", "Name", "Brand", "CategoryId", "CategoryName", "Price", "OriginalPrice", "Images", "Rating", "ReviewCount", "SoldCount", "IsNew", "Badge", "Featured", "Emoji", "ImageHue", "MaxPrice", "SkuIds", "Version", });
+        new java.lang.String[] { "Id", "Name", "Brand", "CategoryId", "CategoryName", "Price", "OriginalPrice", "Images", "Rating", "ReviewCount", "SoldCount", "IsNew", "Badge", "Featured", "Emoji", "MaxPrice", "SkuIds", "Version", });
     internal_static_ecommerce_catalog_v1_SearchProductsRequest_descriptor =
       getDescriptor().getMessageTypes().get(6);
     internal_static_ecommerce_catalog_v1_SearchProductsRequest_fieldAccessorTable = new
@@ -729,7 +728,7 @@ public final class Catalog {
     internal_static_ecommerce_catalog_v1_AdminProductSummary_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_ecommerce_catalog_v1_AdminProductSummary_descriptor,
-        new java.lang.String[] { "Id", "Name", "Brand", "CategoryId", "CategoryName", "Price", "OriginalPrice", "Images", "Rating", "ReviewCount", "SoldCount", "IsNew", "Badge", "Featured", "Emoji", "ImageHue", "Deleted", "VariantCount", "CreatedAt", "UpdatedAt", "VideoCount", "MaxPrice", "SkuIds", "Version", });
+        new java.lang.String[] { "Id", "Name", "Brand", "CategoryId", "CategoryName", "Price", "OriginalPrice", "Images", "Rating", "ReviewCount", "SoldCount", "IsNew", "Badge", "Featured", "Emoji", "Deleted", "VariantCount", "CreatedAt", "UpdatedAt", "VideoCount", "MaxPrice", "SkuIds", "Version", });
     internal_static_ecommerce_catalog_v1_CategoryMetric_descriptor =
       getDescriptor().getMessageTypes().get(9);
     internal_static_ecommerce_catalog_v1_CategoryMetric_fieldAccessorTable = new
@@ -741,7 +740,7 @@ public final class Catalog {
     internal_static_ecommerce_catalog_v1_InventoryCatalogItem_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_ecommerce_catalog_v1_InventoryCatalogItem_descriptor,
-        new java.lang.String[] { "Id", "Name", "Brand", "CategoryId", "CategoryName", "ImageUrl", "Emoji", "ImageHue", "Deleted", "Variants", });
+        new java.lang.String[] { "Id", "Name", "Brand", "CategoryId", "CategoryName", "ImageUrl", "Emoji", "Deleted", "Variants", });
     internal_static_ecommerce_catalog_v1_ListAdminProductsRequest_descriptor =
       getDescriptor().getMessageTypes().get(11);
     internal_static_ecommerce_catalog_v1_ListAdminProductsRequest_fieldAccessorTable = new
@@ -807,19 +806,19 @@ public final class Catalog {
     internal_static_ecommerce_catalog_v1_CreateProductRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_ecommerce_catalog_v1_CreateProductRequest_descriptor,
-        new java.lang.String[] { "UserId", "Id", "Name", "ShortDescription", "Description", "Brand", "CategoryId", "CategoryName", "Images", "IsNew", "Badge", "Featured", "Emoji", "ImageHue", "Variants", "Details", "Videos", });
+        new java.lang.String[] { "UserId", "Id", "Name", "ShortDescription", "Description", "Brand", "CategoryId", "CategoryName", "Images", "IsNew", "Badge", "Featured", "Emoji", "Variants", "Details", "Videos", });
     internal_static_ecommerce_catalog_v1_UpdateProductRequest_descriptor =
       getDescriptor().getMessageTypes().get(22);
     internal_static_ecommerce_catalog_v1_UpdateProductRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_ecommerce_catalog_v1_UpdateProductRequest_descriptor,
-        new java.lang.String[] { "UserId", "Id", "Name", "ShortDescription", "Description", "Brand", "CategoryId", "CategoryName", "Images", "IsNew", "Badge", "Featured", "Emoji", "ImageHue", "Variants", "Details", "Videos", });
+        new java.lang.String[] { "UserId", "Id", "Name", "ShortDescription", "Description", "Brand", "CategoryId", "CategoryName", "Images", "IsNew", "Badge", "Featured", "Emoji", "Variants", "Details", "Videos", });
     internal_static_ecommerce_catalog_v1_ProductReview_descriptor =
       getDescriptor().getMessageTypes().get(23);
     internal_static_ecommerce_catalog_v1_ProductReview_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_ecommerce_catalog_v1_ProductReview_descriptor,
-        new java.lang.String[] { "Id", "ProductId", "ProductName", "UserId", "OrderId", "SkuId", "VariantLabel", "AuthorName", "Rating", "Comment", "Images", "VerifiedPurchase", "Hidden", "HiddenReason", "AdminReply", "AdminRepliedAt", "CreatedAt", "UpdatedAt", });
+        new java.lang.String[] { "Id", "ProductId", "ProductName", "UserId", "OrderId", "SkuId", "VariantLabel", "AuthorName", "Rating", "Comment", "Images", "VerifiedPurchase", "Hidden", "HiddenReason", "AdminReply", "AdminRepliedAt", "CreatedAt", "UpdatedAt", "EditCount", });
     internal_static_ecommerce_catalog_v1_RatingBreakdown_descriptor =
       getDescriptor().getMessageTypes().get(24);
     internal_static_ecommerce_catalog_v1_RatingBreakdown_fieldAccessorTable = new

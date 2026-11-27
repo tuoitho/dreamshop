@@ -44,18 +44,18 @@ export interface AdminStockSnapshot {
 export interface ProductVariant {
   skuId?: string
   label: string
-  colorHex?: string
   price: number
   originalPrice?: number
+  imageUrl?: string
   stock?: AdminStockSnapshot | null
 }
 
 export interface AdminProductVariantPayload {
   skuId?: string
   label: string
-  colorHex?: string
   price: number
   originalPrice?: number
+  imageUrl?: string
 }
 
 export interface AdminCategoryMetric {
@@ -114,7 +114,6 @@ export interface AdminProductSummary {
   badge: string
   featured: boolean
   emoji: string
-  imageHue: number[]
   deleted: boolean
   variantCount: number
   videoCount: number
@@ -155,7 +154,6 @@ export interface AdminProductDetail {
   badge: string
   featured: boolean
   emoji: string
-  imageHue: number[]
   variants: ProductVariant[]
   details: string[]
   deleted?: boolean
@@ -175,7 +173,6 @@ export interface AdminProductMutationPayload {
   badge: string
   featured: boolean
   emoji: string
-  imageHue: number[]
   variants: AdminProductVariantPayload[]
   details: string[]
 }
@@ -213,7 +210,6 @@ export interface AdminInventoryItem {
   productId: string
   name: string
   variantLabel: string
-  variantColorHex?: string
   brand: string
   categoryId: string
   categoryName: string
@@ -221,7 +217,6 @@ export interface AdminInventoryItem {
   originalPrice?: number
   imageUrl: string
   emoji: string
-  imageHue: number[]
   deleted: boolean
   quantity: number
   reserved: number
@@ -365,10 +360,8 @@ export interface AdminOrderItem {
   brand: string
   categoryName: string
   variantLabel: string
-  variantColorHex?: string
   imageUrl: string
   imageEmoji: string
-  imageHue: number[]
   expectedProductVersion: number
 }
 
@@ -448,6 +441,7 @@ export interface AdminReview {
   adminRepliedAt?: string
   createdAt: string
   updatedAt: string
+  editCount?: number
 }
 
 export interface AdminReviewPage {

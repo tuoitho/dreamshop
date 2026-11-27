@@ -243,7 +243,6 @@ func sampleSummary() *catalogv1.ProductSummary {
 		Badge:         "hot",
 		Featured:      true,
 		Emoji:         "📱",
-		ImageHue:      []uint32{220, 260},
 	}
 }
 
@@ -399,7 +398,7 @@ func TestSearchProductsHappyPathEnvelope(t *testing.T) {
 		t.Fatalf("expected Content-Type application/json, got %q", ct)
 	}
 
-	want := `{"data":{"items":[{"id":"dt-1","name":"Điện thoại Nova X","brand":"Nova","categoryId":"dien-thoai","categoryName":"Điện thoại","price":18990000,"originalPrice":21990000,"maxPrice":20990000,"rating":4.9,"reviewCount":1284,"soldCount":2310,"images":["https://picsum.photos/seed/dt-1-1/800/800"],"emoji":"📱","imageHue":[220,260],"isNew":false,"badge":"hot","featured":true,"status":"AVAILABLE","availableQuantity":20}],"page":1,"pageSize":20,"totalItems":1,"totalPages":1},"message":"Products retrieved."}` + "\n"
+	want := `{"data":{"items":[{"id":"dt-1","name":"Điện thoại Nova X","brand":"Nova","categoryId":"dien-thoai","categoryName":"Điện thoại","price":18990000,"originalPrice":21990000,"maxPrice":20990000,"rating":4.9,"reviewCount":1284,"soldCount":2310,"images":["https://picsum.photos/seed/dt-1-1/800/800"],"emoji":"📱","isNew":false,"badge":"hot","featured":true,"status":"AVAILABLE","availableQuantity":20}],"page":1,"pageSize":20,"totalItems":1,"totalPages":1},"message":"Products retrieved."}` + "\n"
 	if got := rec.Body.String(); got != want {
 		t.Fatalf("unexpected body\n got: %s\nwant: %s", got, want)
 	}
@@ -634,12 +633,10 @@ func TestGetProductHappyPathEnvelope(t *testing.T) {
 		Badge:            "hot",
 		Featured:         true,
 		Emoji:            "📱",
-		ImageHue:         []uint32{220, 260},
 		Variants: []*catalogv1.ProductVariant{
 			{
 				SkuId:         "dt-1-v1",
 				Label:         "Đen",
-				ColorHex:      "#1f2937",
 				Price:         money(18990000),
 				OriginalPrice: money(21990000),
 			},
@@ -667,9 +664,51 @@ func TestGetProductHappyPathEnvelope(t *testing.T) {
 		t.Fatalf("expected inventory lookup skipped for soft-deleted product, got %v", inv.called)
 	}
 
-	want := `{"data":{"id":"dt-1","name":"Điện thoại Nova X","brand":"Nova","categoryId":"dien-thoai","categoryName":"Điện thoại","price":18990000,"originalPrice":21990000,"maxPrice":20990000,"rating":4.9,"reviewCount":1284,"soldCount":2310,"images":["https://picsum.photos/seed/dt-1-1/800/800"],"emoji":"📱","imageHue":[220,260],"isNew":false,"badge":"hot","featured":true,"status":"UNAVAILABLE","availableQuantity":0,"shortDescription":"Mô tả ngắn gọn.","description":"Mô tả chi tiết sản phẩm.","details":["Hỗ trợ 5G","Pin 5000 mAh"],"variants":[{"skuId":"dt-1-v1","label":"Đen","colorHex":"#1f2937","price":18990000,"originalPrice":21990000,"status":"UNAVAILABLE","availableQuantity":0}],"deleted":true},"message":"Product retrieved."}` + "\n"
+	want := `{"data":{"id":"dt-1","name":"Điện thoại Nova X","brand":"Nova","categoryId":"dien-thoai","categoryName":"Điện thoại","price":18990000,"originalPrice":21990000,"maxPrice":20990000,"rating":4.9,"reviewCount":1284,"soldCount":2310,"images":["https://picsum.photos/seed/dt-1-1/800/800"],"emoji":"📱","isNew":false,"badge":"hot","featured":true,"status":"UNAVAILABLE","availableQuantity":0,"shortDescription":"Mô tả ngắn gọn.","description":"Mô tả chi tiết sản phẩm.","details":["Hỗ trợ 5G","Pin 5000 mAh"],"variants":[{"skuId":"dt-1-v1","label":"Đen","price":18990000,"originalPrice":21990000,"imageUrl":"","status":"UNAVAILABLE","availableQuantity":0}],"deleted":true},"message":"Product retrieved."}` + "\n"
 	if got := rec.Body.String(); got != want {
 		t.Fatalf("unexpected body\n got: %s\nwant: %s", got, want)
+	}
+}
+
+func TestGetProductMapsVariantImageURL(t *testing.T) {
+	imgCover := "https://picsum.photos/seed/dt-1-1/800/800"
+	imgSilver := "https://picsum.photos/seed/dt-1-2/800/800"
+	client := &fakeCatalogClient{
+		getProductFn: func(_ context.Context, id string) (*catalogv1.GetProductResponse, error) {
+			return &catalogv1.GetProductResponse{
+				Id:           id,
+				Name:         "Nova X Variant Img",
+				Brand:        "Nova",
+				CategoryId:   "dien-thoai",
+				CategoryName: "Điện thoại",
+				Price:        money(18990000),
+				Images:       []string{imgCover, imgSilver},
+				Variants: []*catalogv1.ProductVariant{
+					{SkuId: "dt-1-v1", Label: "Bạc", Price: money(18990000), ImageUrl: imgSilver},
+					{SkuId: "dt-1-v2", Label: "Mặc định", Price: money(18990000), ImageUrl: ""},
+				},
+			}, nil
+		},
+	}
+	inv := &fakeInventoryClient{
+		batchAvailFn: func(_ context.Context, _ []string) ([]*inventoryv1.AvailabilityItem, error) {
+			return []*inventoryv1.AvailabilityItem{
+				{SkuId: "dt-1-v1", AvailableQuantity: 10},
+				{SkuId: "dt-1-v2", AvailableQuantity: 5},
+			}, nil
+		},
+	}
+	mux := newTestMuxWithInventory(t, client, inv)
+	rec := doRequest(mux, http.MethodGet, "/api/v1/storefront/products/dt-1")
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d: %s", rec.Code, rec.Body.String())
+	}
+	body := decodeBody(t, rec)
+	variants := body["data"].(map[string]any)["variants"].([]any)
+	if len(variants) != 2 ||
+		variants[0].(map[string]any)["imageUrl"] != imgSilver ||
+		variants[1].(map[string]any)["imageUrl"] != "" {
+		t.Fatalf("expected storefront variant imageUrl mapped accurately, got %+v", variants)
 	}
 }
 
@@ -931,8 +970,8 @@ func TestGetProductAvailabilityStatesAndDegradation(t *testing.T) {
 		OriginalPrice: money(10990000),
 	}}
 	twoVariants := []*catalogv1.ProductVariant{
-		{SkuId: "dt-2-v1", Label: "Đen 128GB", ColorHex: "#111827", Price: money(9990000), OriginalPrice: money(10990000)},
-		{SkuId: "dt-2-v2", Label: "Bạc 256GB", ColorHex: "#e5e7eb", Price: money(11990000), OriginalPrice: money(12990000)},
+		{SkuId: "dt-2-v1", Label: "Đen 128GB", Price: money(9990000), OriginalPrice: money(10990000)},
+		{SkuId: "dt-2-v2", Label: "Bạc 256GB", Price: money(11990000), OriginalPrice: money(12990000)},
 	}
 
 	t.Run("multi-variant per-SKU status and summed product availability", func(t *testing.T) {

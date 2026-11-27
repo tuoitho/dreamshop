@@ -19,7 +19,7 @@ private static final long serialVersionUID = 0L;
   private ProductVariant() {
     skuId_ = "";
     label_ = "";
-    colorHex_ = "";
+    imageUrl_ = "";
   }
 
   @java.lang.Override
@@ -121,45 +121,6 @@ private static final long serialVersionUID = 0L;
     }
   }
 
-  public static final int COLOR_HEX_FIELD_NUMBER = 3;
-  @SuppressWarnings("serial")
-  private volatile java.lang.Object colorHex_ = "";
-  /**
-   * <code>string color_hex = 3 [json_name = "colorHex"];</code>
-   * @return The colorHex.
-   */
-  @java.lang.Override
-  public java.lang.String getColorHex() {
-    java.lang.Object ref = colorHex_;
-    if (ref instanceof java.lang.String) {
-      return (java.lang.String) ref;
-    } else {
-      com.google.protobuf.ByteString bs = 
-          (com.google.protobuf.ByteString) ref;
-      java.lang.String s = bs.toStringUtf8();
-      colorHex_ = s;
-      return s;
-    }
-  }
-  /**
-   * <code>string color_hex = 3 [json_name = "colorHex"];</code>
-   * @return The bytes for colorHex.
-   */
-  @java.lang.Override
-  public com.google.protobuf.ByteString
-      getColorHexBytes() {
-    java.lang.Object ref = colorHex_;
-    if (ref instanceof java.lang.String) {
-      com.google.protobuf.ByteString b = 
-          com.google.protobuf.ByteString.copyFromUtf8(
-              (java.lang.String) ref);
-      colorHex_ = b;
-      return b;
-    } else {
-      return (com.google.protobuf.ByteString) ref;
-    }
-  }
-
   public static final int PRICE_FIELD_NUMBER = 4;
   private com.ecommerce.contracts.common.v1.Money price_;
   /**
@@ -212,6 +173,45 @@ private static final long serialVersionUID = 0L;
     return originalPrice_ == null ? com.ecommerce.contracts.common.v1.Money.getDefaultInstance() : originalPrice_;
   }
 
+  public static final int IMAGE_URL_FIELD_NUMBER = 6;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object imageUrl_ = "";
+  /**
+   * <code>string image_url = 6 [json_name = "imageUrl"];</code>
+   * @return The imageUrl.
+   */
+  @java.lang.Override
+  public java.lang.String getImageUrl() {
+    java.lang.Object ref = imageUrl_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      imageUrl_ = s;
+      return s;
+    }
+  }
+  /**
+   * <code>string image_url = 6 [json_name = "imageUrl"];</code>
+   * @return The bytes for imageUrl.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getImageUrlBytes() {
+    java.lang.Object ref = imageUrl_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      imageUrl_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -232,14 +232,14 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(label_)) {
       com.google.protobuf.GeneratedMessageV3.writeString(output, 2, label_);
     }
-    if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(colorHex_)) {
-      com.google.protobuf.GeneratedMessageV3.writeString(output, 3, colorHex_);
-    }
     if (((bitField0_ & 0x00000001) != 0)) {
       output.writeMessage(4, getPrice());
     }
     if (((bitField0_ & 0x00000002) != 0)) {
       output.writeMessage(5, getOriginalPrice());
+    }
+    if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(imageUrl_)) {
+      com.google.protobuf.GeneratedMessageV3.writeString(output, 6, imageUrl_);
     }
     getUnknownFields().writeTo(output);
   }
@@ -256,9 +256,6 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(label_)) {
       size += com.google.protobuf.GeneratedMessageV3.computeStringSize(2, label_);
     }
-    if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(colorHex_)) {
-      size += com.google.protobuf.GeneratedMessageV3.computeStringSize(3, colorHex_);
-    }
     if (((bitField0_ & 0x00000001) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(4, getPrice());
@@ -266,6 +263,9 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000002) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(5, getOriginalPrice());
+    }
+    if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(imageUrl_)) {
+      size += com.google.protobuf.GeneratedMessageV3.computeStringSize(6, imageUrl_);
     }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
@@ -286,8 +286,6 @@ private static final long serialVersionUID = 0L;
         .equals(other.getSkuId())) return false;
     if (!getLabel()
         .equals(other.getLabel())) return false;
-    if (!getColorHex()
-        .equals(other.getColorHex())) return false;
     if (hasPrice() != other.hasPrice()) return false;
     if (hasPrice()) {
       if (!getPrice()
@@ -298,6 +296,8 @@ private static final long serialVersionUID = 0L;
       if (!getOriginalPrice()
           .equals(other.getOriginalPrice())) return false;
     }
+    if (!getImageUrl()
+        .equals(other.getImageUrl())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -313,8 +313,6 @@ private static final long serialVersionUID = 0L;
     hash = (53 * hash) + getSkuId().hashCode();
     hash = (37 * hash) + LABEL_FIELD_NUMBER;
     hash = (53 * hash) + getLabel().hashCode();
-    hash = (37 * hash) + COLOR_HEX_FIELD_NUMBER;
-    hash = (53 * hash) + getColorHex().hashCode();
     if (hasPrice()) {
       hash = (37 * hash) + PRICE_FIELD_NUMBER;
       hash = (53 * hash) + getPrice().hashCode();
@@ -323,6 +321,8 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + ORIGINAL_PRICE_FIELD_NUMBER;
       hash = (53 * hash) + getOriginalPrice().hashCode();
     }
+    hash = (37 * hash) + IMAGE_URL_FIELD_NUMBER;
+    hash = (53 * hash) + getImageUrl().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -463,7 +463,6 @@ private static final long serialVersionUID = 0L;
       bitField0_ = 0;
       skuId_ = "";
       label_ = "";
-      colorHex_ = "";
       price_ = null;
       if (priceBuilder_ != null) {
         priceBuilder_.dispose();
@@ -474,6 +473,7 @@ private static final long serialVersionUID = 0L;
         originalPriceBuilder_.dispose();
         originalPriceBuilder_ = null;
       }
+      imageUrl_ = "";
       return this;
     }
 
@@ -513,21 +513,21 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000002) != 0)) {
         result.label_ = label_;
       }
-      if (((from_bitField0_ & 0x00000004) != 0)) {
-        result.colorHex_ = colorHex_;
-      }
       int to_bitField0_ = 0;
-      if (((from_bitField0_ & 0x00000008) != 0)) {
+      if (((from_bitField0_ & 0x00000004) != 0)) {
         result.price_ = priceBuilder_ == null
             ? price_
             : priceBuilder_.build();
         to_bitField0_ |= 0x00000001;
       }
-      if (((from_bitField0_ & 0x00000010) != 0)) {
+      if (((from_bitField0_ & 0x00000008) != 0)) {
         result.originalPrice_ = originalPriceBuilder_ == null
             ? originalPrice_
             : originalPriceBuilder_.build();
         to_bitField0_ |= 0x00000002;
+      }
+      if (((from_bitField0_ & 0x00000010) != 0)) {
+        result.imageUrl_ = imageUrl_;
       }
       result.bitField0_ |= to_bitField0_;
     }
@@ -586,16 +586,16 @@ private static final long serialVersionUID = 0L;
         bitField0_ |= 0x00000002;
         onChanged();
       }
-      if (!other.getColorHex().isEmpty()) {
-        colorHex_ = other.colorHex_;
-        bitField0_ |= 0x00000004;
-        onChanged();
-      }
       if (other.hasPrice()) {
         mergePrice(other.getPrice());
       }
       if (other.hasOriginalPrice()) {
         mergeOriginalPrice(other.getOriginalPrice());
+      }
+      if (!other.getImageUrl().isEmpty()) {
+        imageUrl_ = other.imageUrl_;
+        bitField0_ |= 0x00000010;
+        onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -633,25 +633,25 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000002;
               break;
             } // case 18
-            case 26: {
-              colorHex_ = input.readStringRequireUtf8();
-              bitField0_ |= 0x00000004;
-              break;
-            } // case 26
             case 34: {
               input.readMessage(
                   getPriceFieldBuilder().getBuilder(),
                   extensionRegistry);
-              bitField0_ |= 0x00000008;
+              bitField0_ |= 0x00000004;
               break;
             } // case 34
             case 42: {
               input.readMessage(
                   getOriginalPriceFieldBuilder().getBuilder(),
                   extensionRegistry);
-              bitField0_ |= 0x00000010;
+              bitField0_ |= 0x00000008;
               break;
             } // case 42
+            case 50: {
+              imageUrl_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000010;
+              break;
+            } // case 50
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -813,78 +813,6 @@ private static final long serialVersionUID = 0L;
       return this;
     }
 
-    private java.lang.Object colorHex_ = "";
-    /**
-     * <code>string color_hex = 3 [json_name = "colorHex"];</code>
-     * @return The colorHex.
-     */
-    public java.lang.String getColorHex() {
-      java.lang.Object ref = colorHex_;
-      if (!(ref instanceof java.lang.String)) {
-        com.google.protobuf.ByteString bs =
-            (com.google.protobuf.ByteString) ref;
-        java.lang.String s = bs.toStringUtf8();
-        colorHex_ = s;
-        return s;
-      } else {
-        return (java.lang.String) ref;
-      }
-    }
-    /**
-     * <code>string color_hex = 3 [json_name = "colorHex"];</code>
-     * @return The bytes for colorHex.
-     */
-    public com.google.protobuf.ByteString
-        getColorHexBytes() {
-      java.lang.Object ref = colorHex_;
-      if (ref instanceof String) {
-        com.google.protobuf.ByteString b = 
-            com.google.protobuf.ByteString.copyFromUtf8(
-                (java.lang.String) ref);
-        colorHex_ = b;
-        return b;
-      } else {
-        return (com.google.protobuf.ByteString) ref;
-      }
-    }
-    /**
-     * <code>string color_hex = 3 [json_name = "colorHex"];</code>
-     * @param value The colorHex to set.
-     * @return This builder for chaining.
-     */
-    public Builder setColorHex(
-        java.lang.String value) {
-      if (value == null) { throw new NullPointerException(); }
-      colorHex_ = value;
-      bitField0_ |= 0x00000004;
-      onChanged();
-      return this;
-    }
-    /**
-     * <code>string color_hex = 3 [json_name = "colorHex"];</code>
-     * @return This builder for chaining.
-     */
-    public Builder clearColorHex() {
-      colorHex_ = getDefaultInstance().getColorHex();
-      bitField0_ = (bitField0_ & ~0x00000004);
-      onChanged();
-      return this;
-    }
-    /**
-     * <code>string color_hex = 3 [json_name = "colorHex"];</code>
-     * @param value The bytes for colorHex to set.
-     * @return This builder for chaining.
-     */
-    public Builder setColorHexBytes(
-        com.google.protobuf.ByteString value) {
-      if (value == null) { throw new NullPointerException(); }
-      checkByteStringIsUtf8(value);
-      colorHex_ = value;
-      bitField0_ |= 0x00000004;
-      onChanged();
-      return this;
-    }
-
     private com.ecommerce.contracts.common.v1.Money price_;
     private com.google.protobuf.SingleFieldBuilderV3<
         com.ecommerce.contracts.common.v1.Money, com.ecommerce.contracts.common.v1.Money.Builder, com.ecommerce.contracts.common.v1.MoneyOrBuilder> priceBuilder_;
@@ -893,7 +821,7 @@ private static final long serialVersionUID = 0L;
      * @return Whether the price field is set.
      */
     public boolean hasPrice() {
-      return ((bitField0_ & 0x00000008) != 0);
+      return ((bitField0_ & 0x00000004) != 0);
     }
     /**
      * <code>.ecommerce.common.v1.Money price = 4 [json_name = "price"];</code>
@@ -918,7 +846,7 @@ private static final long serialVersionUID = 0L;
       } else {
         priceBuilder_.setMessage(value);
       }
-      bitField0_ |= 0x00000008;
+      bitField0_ |= 0x00000004;
       onChanged();
       return this;
     }
@@ -932,7 +860,7 @@ private static final long serialVersionUID = 0L;
       } else {
         priceBuilder_.setMessage(builderForValue.build());
       }
-      bitField0_ |= 0x00000008;
+      bitField0_ |= 0x00000004;
       onChanged();
       return this;
     }
@@ -941,7 +869,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder mergePrice(com.ecommerce.contracts.common.v1.Money value) {
       if (priceBuilder_ == null) {
-        if (((bitField0_ & 0x00000008) != 0) &&
+        if (((bitField0_ & 0x00000004) != 0) &&
           price_ != null &&
           price_ != com.ecommerce.contracts.common.v1.Money.getDefaultInstance()) {
           getPriceBuilder().mergeFrom(value);
@@ -952,7 +880,7 @@ private static final long serialVersionUID = 0L;
         priceBuilder_.mergeFrom(value);
       }
       if (price_ != null) {
-        bitField0_ |= 0x00000008;
+        bitField0_ |= 0x00000004;
         onChanged();
       }
       return this;
@@ -961,7 +889,7 @@ private static final long serialVersionUID = 0L;
      * <code>.ecommerce.common.v1.Money price = 4 [json_name = "price"];</code>
      */
     public Builder clearPrice() {
-      bitField0_ = (bitField0_ & ~0x00000008);
+      bitField0_ = (bitField0_ & ~0x00000004);
       price_ = null;
       if (priceBuilder_ != null) {
         priceBuilder_.dispose();
@@ -974,7 +902,7 @@ private static final long serialVersionUID = 0L;
      * <code>.ecommerce.common.v1.Money price = 4 [json_name = "price"];</code>
      */
     public com.ecommerce.contracts.common.v1.Money.Builder getPriceBuilder() {
-      bitField0_ |= 0x00000008;
+      bitField0_ |= 0x00000004;
       onChanged();
       return getPriceFieldBuilder().getBuilder();
     }
@@ -1014,7 +942,7 @@ private static final long serialVersionUID = 0L;
      * @return Whether the originalPrice field is set.
      */
     public boolean hasOriginalPrice() {
-      return ((bitField0_ & 0x00000010) != 0);
+      return ((bitField0_ & 0x00000008) != 0);
     }
     /**
      * <code>.ecommerce.common.v1.Money original_price = 5 [json_name = "originalPrice"];</code>
@@ -1039,7 +967,7 @@ private static final long serialVersionUID = 0L;
       } else {
         originalPriceBuilder_.setMessage(value);
       }
-      bitField0_ |= 0x00000010;
+      bitField0_ |= 0x00000008;
       onChanged();
       return this;
     }
@@ -1053,7 +981,7 @@ private static final long serialVersionUID = 0L;
       } else {
         originalPriceBuilder_.setMessage(builderForValue.build());
       }
-      bitField0_ |= 0x00000010;
+      bitField0_ |= 0x00000008;
       onChanged();
       return this;
     }
@@ -1062,7 +990,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder mergeOriginalPrice(com.ecommerce.contracts.common.v1.Money value) {
       if (originalPriceBuilder_ == null) {
-        if (((bitField0_ & 0x00000010) != 0) &&
+        if (((bitField0_ & 0x00000008) != 0) &&
           originalPrice_ != null &&
           originalPrice_ != com.ecommerce.contracts.common.v1.Money.getDefaultInstance()) {
           getOriginalPriceBuilder().mergeFrom(value);
@@ -1073,7 +1001,7 @@ private static final long serialVersionUID = 0L;
         originalPriceBuilder_.mergeFrom(value);
       }
       if (originalPrice_ != null) {
-        bitField0_ |= 0x00000010;
+        bitField0_ |= 0x00000008;
         onChanged();
       }
       return this;
@@ -1082,7 +1010,7 @@ private static final long serialVersionUID = 0L;
      * <code>.ecommerce.common.v1.Money original_price = 5 [json_name = "originalPrice"];</code>
      */
     public Builder clearOriginalPrice() {
-      bitField0_ = (bitField0_ & ~0x00000010);
+      bitField0_ = (bitField0_ & ~0x00000008);
       originalPrice_ = null;
       if (originalPriceBuilder_ != null) {
         originalPriceBuilder_.dispose();
@@ -1095,7 +1023,7 @@ private static final long serialVersionUID = 0L;
      * <code>.ecommerce.common.v1.Money original_price = 5 [json_name = "originalPrice"];</code>
      */
     public com.ecommerce.contracts.common.v1.Money.Builder getOriginalPriceBuilder() {
-      bitField0_ |= 0x00000010;
+      bitField0_ |= 0x00000008;
       onChanged();
       return getOriginalPriceFieldBuilder().getBuilder();
     }
@@ -1125,6 +1053,78 @@ private static final long serialVersionUID = 0L;
         originalPrice_ = null;
       }
       return originalPriceBuilder_;
+    }
+
+    private java.lang.Object imageUrl_ = "";
+    /**
+     * <code>string image_url = 6 [json_name = "imageUrl"];</code>
+     * @return The imageUrl.
+     */
+    public java.lang.String getImageUrl() {
+      java.lang.Object ref = imageUrl_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        imageUrl_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <code>string image_url = 6 [json_name = "imageUrl"];</code>
+     * @return The bytes for imageUrl.
+     */
+    public com.google.protobuf.ByteString
+        getImageUrlBytes() {
+      java.lang.Object ref = imageUrl_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        imageUrl_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <code>string image_url = 6 [json_name = "imageUrl"];</code>
+     * @param value The imageUrl to set.
+     * @return This builder for chaining.
+     */
+    public Builder setImageUrl(
+        java.lang.String value) {
+      if (value == null) { throw new NullPointerException(); }
+      imageUrl_ = value;
+      bitField0_ |= 0x00000010;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>string image_url = 6 [json_name = "imageUrl"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearImageUrl() {
+      imageUrl_ = getDefaultInstance().getImageUrl();
+      bitField0_ = (bitField0_ & ~0x00000010);
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>string image_url = 6 [json_name = "imageUrl"];</code>
+     * @param value The bytes for imageUrl to set.
+     * @return This builder for chaining.
+     */
+    public Builder setImageUrlBytes(
+        com.google.protobuf.ByteString value) {
+      if (value == null) { throw new NullPointerException(); }
+      checkByteStringIsUtf8(value);
+      imageUrl_ = value;
+      bitField0_ |= 0x00000010;
+      onChanged();
+      return this;
     }
     @java.lang.Override
     public final Builder setUnknownFields(

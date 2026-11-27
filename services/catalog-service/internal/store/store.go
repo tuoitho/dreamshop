@@ -26,7 +26,7 @@ func New(pool *pgxpool.Pool) *Store {
 const productColumns = `
 	p.id, p.name, p.short_description, p.description, p.brand, p.category_id, c.name AS category_name,
 	p.price_amount_minor, p.original_price_amount_minor, p.max_price_amount_minor, p.rating, p.review_count,
-	p.sold_count, p.is_new, p.badge, p.featured, p.emoji, p.image_hue, p.version, p.deleted_at, p.created_at, p.updated_at`
+	p.sold_count, p.is_new, p.badge, p.featured, p.emoji, p.version, p.deleted_at, p.created_at, p.updated_at`
 
 // GetByID loads a full product including images, videos, variants, and details.
 // Soft-deleted products are returned with Deleted set.
@@ -34,13 +34,12 @@ func (s *Store) GetByID(ctx context.Context, id string) (*domain.Product, error)
 	row := s.pool.QueryRow(ctx, "SELECT "+productColumns+" FROM products p JOIN categories c ON c.id = p.category_id WHERE p.id = $1", id)
 
 	var p domain.Product
-	var imageHue []int16
 	var deletedAt *time.Time
 	err := row.Scan(
 		&p.ID, &p.Name, &p.ShortDescription, &p.Description, &p.Brand,
 		&p.CategoryID, &p.CategoryName, &p.PriceMinor, &p.OriginalPriceMinor, &p.MaxPriceMinor,
 		&p.Rating, &p.ReviewCount, &p.SoldCount, &p.IsNew, &p.Badge,
-		&p.Featured, &p.Emoji, &imageHue, &p.Version, &deletedAt, &p.CreatedAt, &p.UpdatedAt,
+		&p.Featured, &p.Emoji, &p.Version, &deletedAt, &p.CreatedAt, &p.UpdatedAt,
 	)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, domain.ErrProductNotFound
@@ -48,7 +47,6 @@ func (s *Store) GetByID(ctx context.Context, id string) (*domain.Product, error)
 	if err != nil {
 		return nil, fmt.Errorf("get product %q: %w", id, err)
 	}
-	p.ImageHue = toUint32Hue(imageHue)
 	p.Deleted = deletedAt != nil
 
 	images, err := s.loadChildStrings(ctx,
@@ -101,7 +99,7 @@ func (s *Store) loadChildStrings(ctx context.Context, query, id string) ([]strin
 
 func (s *Store) loadVariants(ctx context.Context, id string) ([]domain.ProductVariant, error) {
 	rows, err := s.pool.Query(ctx,
-		`SELECT sku_id, label, color_hex, price_amount_minor, original_price_amount_minor
+		`SELECT sku_id, label, price_amount_minor, original_price_amount_minor, image_url
 		 FROM product_variants WHERE product_id = $1 ORDER BY position`, id)
 	if err != nil {
 		return nil, err
@@ -111,12 +109,8 @@ func (s *Store) loadVariants(ctx context.Context, id string) ([]domain.ProductVa
 	var out []domain.ProductVariant
 	for rows.Next() {
 		var v domain.ProductVariant
-		var colorHex *string
-		if err := rows.Scan(&v.SkuID, &v.Label, &colorHex, &v.PriceMinor, &v.OriginalPriceMinor); err != nil {
+		if err := rows.Scan(&v.SkuID, &v.Label, &v.PriceMinor, &v.OriginalPriceMinor, &v.ImageURL); err != nil {
 			return nil, err
-		}
-		if colorHex != nil {
-			v.ColorHex = *colorHex
 		}
 		out = append(out, v)
 	}
@@ -159,7 +153,7 @@ func (s *Store) Search(ctx context.Context, filter domain.SearchFilter) (*domain
 	query := `
 		SELECT p.id, p.name, p.brand, p.category_id, c.name AS category_name, p.price_amount_minor,
 		       p.original_price_amount_minor, p.max_price_amount_minor, p.rating, p.review_count, p.sold_count,
-		       p.is_new, p.badge, p.featured, p.emoji, p.image_hue, p.version
+		       p.is_new, p.badge, p.featured, p.emoji, p.version
 		FROM products p
 		JOIN categories c ON c.id = p.category_id
 		WHERE ` + where + `
@@ -176,15 +170,13 @@ func (s *Store) Search(ctx context.Context, filter domain.SearchFilter) (*domain
 	pageIDs := make([]string, 0, filter.PageSize)
 	for rows.Next() {
 		s := &domain.Summary{}
-		var imageHue []int16
 		if err := rows.Scan(
 			&s.ID, &s.Name, &s.Brand, &s.CategoryID, &s.CategoryName,
 			&s.PriceMinor, &s.OriginalPriceMinor, &s.MaxPriceMinor, &s.Rating, &s.ReviewCount,
-			&s.SoldCount, &s.IsNew, &s.Badge, &s.Featured, &s.Emoji, &imageHue, &s.Version,
+			&s.SoldCount, &s.IsNew, &s.Badge, &s.Featured, &s.Emoji, &s.Version,
 		); err != nil {
 			return nil, fmt.Errorf("scan product row: %w", err)
 		}
-		s.ImageHue = toUint32Hue(imageHue)
 		items = append(items, s)
 		pageIDs = append(pageIDs, s.ID)
 	}
@@ -272,7 +264,7 @@ func (s *Store) loadVariantsFor(ctx context.Context, ids []string) (map[string][
 		return map[string][]domain.ProductVariant{}, nil
 	}
 	rows, err := s.pool.Query(ctx,
-		`SELECT product_id, sku_id, label, color_hex, price_amount_minor, original_price_amount_minor
+		`SELECT product_id, sku_id, label, price_amount_minor, original_price_amount_minor, image_url
 		 FROM product_variants
 		 WHERE product_id = ANY($1) ORDER BY product_id, position`, ids)
 	if err != nil {
@@ -284,12 +276,8 @@ func (s *Store) loadVariantsFor(ctx context.Context, ids []string) (map[string][
 	for rows.Next() {
 		var productID string
 		var v domain.ProductVariant
-		var colorHex *string
-		if err := rows.Scan(&productID, &v.SkuID, &v.Label, &colorHex, &v.PriceMinor, &v.OriginalPriceMinor); err != nil {
+		if err := rows.Scan(&productID, &v.SkuID, &v.Label, &v.PriceMinor, &v.OriginalPriceMinor, &v.ImageURL); err != nil {
 			return nil, err
-		}
-		if colorHex != nil {
-			v.ColorHex = *colorHex
 		}
 		out[productID] = append(out[productID], v)
 	}
@@ -340,7 +328,7 @@ func orderBy(sortKey string) string {
 	case domain.SortPriceDesc:
 		return "p.price_amount_minor DESC, p.id ASC"
 	case domain.SortNewest:
-		return "p.is_new DESC, p.id ASC"
+		return "p.created_at DESC, p.is_new DESC, p.id ASC"
 	case domain.SortRating:
 		return "p.rating DESC, p.id ASC"
 	case domain.SortPopularity:
@@ -348,16 +336,4 @@ func orderBy(sortKey string) string {
 	default:
 		return "p.sold_count DESC, p.id ASC"
 	}
-}
-
-// toUint32Hue converts a scanned smallint[] hue to the domain []uint32.
-func toUint32Hue(hue []int16) []uint32 {
-	if len(hue) == 0 {
-		return nil
-	}
-	out := make([]uint32, len(hue))
-	for i, h := range hue {
-		out[i] = uint32(h)
-	}
-	return out
 }

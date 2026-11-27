@@ -45,7 +45,6 @@ type productSummary struct {
 	SoldCount         int64    `json:"soldCount"`
 	Images            []string `json:"images"`
 	Emoji             string   `json:"emoji"`
-	ImageHue          []uint32 `json:"imageHue"`
 	IsNew             bool     `json:"isNew"`
 	Badge             string   `json:"badge"`
 	Featured          bool     `json:"featured"`
@@ -69,9 +68,9 @@ type productDetail struct {
 type productVariant struct {
 	SkuID             string `json:"skuId"`
 	Label             string `json:"label"`
-	ColorHex          string `json:"colorHex,omitempty"`
 	Price             int64  `json:"price"`
 	OriginalPrice     int64  `json:"originalPrice"`
+	ImageURL          string `json:"imageUrl"`
 	Status            string `json:"status"`
 	AvailableQuantity int32  `json:"availableQuantity"`
 }
@@ -449,7 +448,6 @@ func newProductSummary(p *catalogv1.ProductSummary) productSummary {
 		SoldCount:     p.GetSoldCount(),
 		Images:        stringsOrEmpty(p.GetImages()),
 		Emoji:         p.GetEmoji(),
-		ImageHue:      uintsOrEmpty(p.GetImageHue()),
 		IsNew:         p.GetIsNew(),
 		Badge:         p.GetBadge(),
 		Featured:      p.GetFeatured(),
@@ -462,9 +460,9 @@ func newProductDetail(p *catalogv1.GetProductResponse) productDetail {
 		variants = append(variants, productVariant{
 			SkuID:         v.GetSkuId(),
 			Label:         v.GetLabel(),
-			ColorHex:      v.GetColorHex(),
 			Price:         amountMinor(v.GetPrice()),
 			OriginalPrice: amountMinor(v.GetOriginalPrice()),
+			ImageURL:      v.GetImageUrl(),
 		})
 	}
 	return productDetail{
@@ -482,7 +480,6 @@ func newProductDetail(p *catalogv1.GetProductResponse) productDetail {
 			SoldCount:     p.GetSoldCount(),
 			Images:        stringsOrEmpty(p.GetImages()),
 			Emoji:         p.GetEmoji(),
-			ImageHue:      uintsOrEmpty(p.GetImageHue()),
 			IsNew:         p.GetIsNew(),
 			Badge:         p.GetBadge(),
 			Featured:      p.GetFeatured(),
@@ -508,13 +505,6 @@ func amountMinor(m *commonv1.Money) int64 {
 func stringsOrEmpty(in []string) []string {
 	if in == nil {
 		return []string{}
-	}
-	return in
-}
-
-func uintsOrEmpty(in []uint32) []uint32 {
-	if in == nil {
-		return []uint32{}
 	}
 	return in
 }

@@ -84,7 +84,6 @@ func (s *Server) ListInventoryCatalogItems(ctx context.Context, req *catalogv1.L
 			CategoryName: item.CategoryName,
 			ImageUrl:     item.ImageURL,
 			Emoji:        item.Emoji,
-			ImageHue:     item.ImageHue,
 			Deleted:      item.Deleted,
 			Variants:     variants,
 		})
@@ -136,7 +135,6 @@ func (s *Server) CreateProduct(ctx context.Context, req *catalogv1.CreateProduct
 		Badge:            req.GetBadge(),
 		Featured:         req.GetFeatured(),
 		Emoji:            req.GetEmoji(),
-		ImageHue:         req.GetImageHue(),
 		Variants:         variants,
 		Details:          req.GetDetails(),
 	})
@@ -194,7 +192,6 @@ func (s *Server) UpdateProduct(ctx context.Context, req *catalogv1.UpdateProduct
 		Badge:            req.GetBadge(),
 		Featured:         req.GetFeatured(),
 		Emoji:            req.GetEmoji(),
-		ImageHue:         req.GetImageHue(),
 		Variants:         variants,
 		Details:          req.GetDetails(),
 	})
@@ -322,9 +319,9 @@ func variantsFromProto(in []*catalogv1.ProductVariant) ([]domain.ProductVariant,
 		out = append(out, domain.ProductVariant{
 			SkuID:              v.GetSkuId(),
 			Label:              v.GetLabel(),
-			ColorHex:           v.GetColorHex(),
 			PriceMinor:         priceMinor,
 			OriginalPriceMinor: origMinor,
+			ImageURL:           v.GetImageUrl(),
 		})
 	}
 	return out, nil
@@ -359,7 +356,6 @@ func adminSummaryToProto(s *domain.AdminSummary) *catalogv1.AdminProductSummary 
 		Badge:         s.Badge,
 		Featured:      s.Featured,
 		Emoji:         s.Emoji,
-		ImageHue:      s.ImageHue,
 		Deleted:       s.Deleted,
 		VariantCount:  s.VariantCount,
 		CreatedAt:     createdAt,

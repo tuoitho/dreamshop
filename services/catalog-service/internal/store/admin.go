@@ -69,7 +69,7 @@ func (s *Store) ListAdmin(ctx context.Context, filter domain.AdminSearchFilter) 
 		SELECT p.id, p.name, p.brand, p.category_id, c.name AS category_name,
 		       p.price_amount_minor, p.original_price_amount_minor, p.max_price_amount_minor,
 		       p.rating, p.review_count, p.sold_count, p.is_new, p.badge,
-		       p.featured, p.emoji, p.image_hue, p.version, p.deleted_at,
+		       p.featured, p.emoji, p.version, p.deleted_at,
 		       p.created_at, p.updated_at,
 		       (SELECT COUNT(*)::int FROM product_variants pv WHERE pv.product_id = p.id) AS variant_count,
 		       (SELECT COUNT(*)::int FROM product_videos pvid WHERE pvid.product_id = p.id) AS video_count
@@ -89,18 +89,16 @@ func (s *Store) ListAdmin(ctx context.Context, filter domain.AdminSearchFilter) 
 	pageIDs := make([]string, 0, filter.PageSize)
 	for rows.Next() {
 		item := &domain.AdminSummary{}
-		var imageHue []int16
 		var deletedAt *time.Time
 		if err := rows.Scan(
 			&item.ID, &item.Name, &item.Brand, &item.CategoryID, &item.CategoryName,
 			&item.PriceMinor, &item.OriginalPriceMinor, &item.MaxPriceMinor, &item.Rating, &item.ReviewCount,
 			&item.SoldCount, &item.IsNew, &item.Badge, &item.Featured, &item.Emoji,
-			&imageHue, &item.Version, &deletedAt, &item.CreatedAt, &item.UpdatedAt,
+			&item.Version, &deletedAt, &item.CreatedAt, &item.UpdatedAt,
 			&item.VariantCount, &item.VideoCount,
 		); err != nil {
 			return nil, fmt.Errorf("scan admin product row: %w", err)
 		}
-		item.ImageHue = toUint32Hue(imageHue)
 		item.Deleted = deletedAt != nil
 		items = append(items, item)
 		pageIDs = append(pageIDs, item.ID)
@@ -165,7 +163,7 @@ func (s *Store) ListInventoryItems(ctx context.Context, filter domain.InventoryC
 	query := `
 		SELECT p.id, p.name, p.brand, p.category_id, c.name AS category_name,
 		       COALESCE((SELECT pi.url FROM product_images pi WHERE pi.product_id = p.id ORDER BY pi.position ASC LIMIT 1), '') AS image_url,
-		       p.emoji, p.image_hue, p.deleted_at
+		       p.emoji, p.deleted_at
 		FROM products p
 		JOIN categories c ON c.id = p.category_id
 		WHERE ` + strings.Join(clauses, " AND ") + `
@@ -182,15 +180,13 @@ func (s *Store) ListInventoryItems(ctx context.Context, filter domain.InventoryC
 	var itemIDs []string
 	for rows.Next() {
 		item := &domain.InventoryCatalogItem{}
-		var imageHue []int16
 		var deletedAt *time.Time
 		if err := rows.Scan(
 			&item.ID, &item.Name, &item.Brand, &item.CategoryID, &item.CategoryName,
-			&item.ImageURL, &item.Emoji, &imageHue, &deletedAt,
+			&item.ImageURL, &item.Emoji, &deletedAt,
 		); err != nil {
 			return nil, fmt.Errorf("scan inventory catalog item: %w", err)
 		}
-		item.ImageHue = toUint32Hue(imageHue)
 		item.Deleted = deletedAt != nil
 		out = append(out, item)
 		itemIDs = append(itemIDs, item.ID)
@@ -217,23 +213,19 @@ func (s *Store) Create(ctx context.Context, p *domain.Product, orphanGrace time.
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
 
-	hue := toInt16Hue(p.ImageHue)
-	if hue == nil {
-		hue = []int16{}
-	}
 	maxPrice := maxPriceMinor(p.PriceMinor, p.MaxPriceMinor)
 
 	_, err = tx.Exec(ctx, `
 		INSERT INTO products (
 			id, name, short_description, description, brand, category_id,
 			price_amount_minor, original_price_amount_minor, max_price_amount_minor,
-			rating, review_count, sold_count, is_new, badge, featured, emoji, image_hue,
+			rating, review_count, sold_count, is_new, badge, featured, emoji,
 			created_at, updated_at
-		) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 0, 0, 0, $10, $11, $12, $13, $14, now(), now())
+		) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 0, 0, 0, $10, $11, $12, $13, now(), now())
 	`,
 		p.ID, p.Name, p.ShortDescription, p.Description, p.Brand, p.CategoryID,
 		p.PriceMinor, p.OriginalPriceMinor, maxPrice,
-		p.IsNew, p.Badge, p.Featured, p.Emoji, hue,
+		p.IsNew, p.Badge, p.Featured, p.Emoji,
 	)
 	if err != nil {
 		var pgErr *pgconn.PgError
@@ -273,10 +265,6 @@ func (s *Store) Update(ctx context.Context, p *domain.Product, orphanGrace time.
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
 
-	hue := toInt16Hue(p.ImageHue)
-	if hue == nil {
-		hue = []int16{}
-	}
 	maxPrice := maxPriceMinor(p.PriceMinor, p.MaxPriceMinor)
 
 	tag, err := tx.Exec(ctx, `
@@ -293,14 +281,13 @@ func (s *Store) Update(ctx context.Context, p *domain.Product, orphanGrace time.
 		    badge = $11,
 		    featured = $12,
 		    emoji = $13,
-		    image_hue = $14,
 		    version = version + 1,
 		    updated_at = now()
 		WHERE id = $1
 	`,
 		p.ID, p.Name, p.ShortDescription, p.Description, p.Brand, p.CategoryID,
 		p.PriceMinor, p.OriginalPriceMinor, maxPrice,
-		p.IsNew, p.Badge, p.Featured, p.Emoji, hue,
+		p.IsNew, p.Badge, p.Featured, p.Emoji,
 	)
 	if err != nil {
 		var pgErr *pgconn.PgError
@@ -501,27 +488,22 @@ func upsertProductVariants(ctx context.Context, tx pgx.Tx, p *domain.Product) er
 	}
 
 	for i, v := range p.Variants {
-		var colorHex *string
-		if v.ColorHex != "" {
-			ch := v.ColorHex
-			colorHex = &ch
-		}
 		origMinor := v.OriginalPriceMinor
 		if origMinor < v.PriceMinor {
 			origMinor = v.PriceMinor
 		}
 		tag, err := tx.Exec(ctx, `
 			INSERT INTO product_variants (
-				sku_id, product_id, label, color_hex, price_amount_minor, original_price_amount_minor, position
+				sku_id, product_id, label, price_amount_minor, original_price_amount_minor, image_url, position
 			) VALUES ($1, $2, $3, $4, $5, $6, $7)
 			ON CONFLICT (sku_id) DO UPDATE SET
 				position = EXCLUDED.position,
 				label = EXCLUDED.label,
-				color_hex = EXCLUDED.color_hex,
 				price_amount_minor = EXCLUDED.price_amount_minor,
-				original_price_amount_minor = EXCLUDED.original_price_amount_minor
+				original_price_amount_minor = EXCLUDED.original_price_amount_minor,
+				image_url = EXCLUDED.image_url
 			WHERE product_variants.product_id = EXCLUDED.product_id
-		`, v.SkuID, p.ID, v.Label, colorHex, v.PriceMinor, origMinor, i)
+		`, v.SkuID, p.ID, v.Label, v.PriceMinor, origMinor, v.ImageURL, i)
 		if err != nil {
 			var pgErr *pgconn.PgError
 			if errors.As(err, &pgErr) && pgErr.Code == pgUniqueViolation {
@@ -664,7 +646,7 @@ func adminOrderBy(sortKey string) string {
 	case domain.SortPriceDesc:
 		return "p.price_amount_minor DESC, p.id ASC"
 	case domain.SortNewest:
-		return "p.is_new DESC, p.created_at DESC, p.id ASC"
+		return "p.created_at DESC, p.is_new DESC, p.id ASC"
 	case domain.SortRating:
 		return "p.rating DESC, p.id ASC"
 	case domain.SortPopularity:

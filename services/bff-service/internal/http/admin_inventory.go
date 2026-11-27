@@ -35,7 +35,6 @@ type adminInventoryItem struct {
 	ProductID         string   `json:"productId"`
 	Name              string   `json:"name"`
 	VariantLabel      string   `json:"variantLabel"`
-	VariantColorHex   string   `json:"variantColorHex,omitempty"`
 	Brand             string   `json:"brand"`
 	CategoryID        string   `json:"categoryId"`
 	CategoryName      string   `json:"categoryName"`
@@ -43,7 +42,6 @@ type adminInventoryItem struct {
 	OriginalPrice     int64    `json:"originalPrice"`
 	ImageURL          string   `json:"imageUrl"`
 	Emoji             string   `json:"emoji"`
-	ImageHue          []uint32 `json:"imageHue"`
 	Deleted           bool     `json:"deleted"`
 	Quantity          int32    `json:"quantity"`
 	Reserved          int32    `json:"reserved"`
@@ -210,20 +208,22 @@ func (h *AdminInventoryHandler) list(w http.ResponseWriter, r *http.Request) {
 				}
 			}
 
+			imageURL := strings.TrimSpace(variant.GetImageUrl())
+			if imageURL == "" {
+				imageURL = item.GetImageUrl()
+			}
 			filtered = append(filtered, adminInventoryItem{
 				SkuID:             skuID,
 				ProductID:         item.GetId(),
 				Name:              item.GetName(),
 				VariantLabel:      variant.GetLabel(),
-				VariantColorHex:   variant.GetColorHex(),
 				Brand:             item.GetBrand(),
 				CategoryID:        item.GetCategoryId(),
 				CategoryName:      item.GetCategoryName(),
 				Price:             amountMinor(variant.GetPrice()),
 				OriginalPrice:     amountMinor(variant.GetOriginalPrice()),
-				ImageURL:          item.GetImageUrl(),
+				ImageURL:          imageURL,
 				Emoji:             item.GetEmoji(),
-				ImageHue:          uintsOrEmpty(item.GetImageHue()),
 				Deleted:           item.GetDeleted(),
 				Quantity:          qty,
 				Reserved:          reserved,

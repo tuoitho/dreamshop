@@ -49,6 +49,8 @@ const (
 	reasonReviewNotEligible        = "REVIEW_NOT_ELIGIBLE"
 	reasonReviewAlreadyExists      = "REVIEW_ALREADY_EXISTS"
 	reasonReviewForbidden          = "REVIEW_FORBIDDEN"
+	reasonReviewEditLimitReached   = "REVIEW_EDIT_LIMIT_REACHED"
+	reasonReviewAlreadyReplied     = "REVIEW_ALREADY_REPLIED"
 	reasonReviewPermissionDenied   = "REVIEW_PERMISSION_DENIED"
 	reasonAuthorizationUnavailable = "AUTHORIZATION_UNAVAILABLE"
 	traceMetadataKey               = "x-trace-id"
@@ -253,7 +255,6 @@ func productToProto(p *domain.Product) *catalogv1.GetProductResponse {
 		Badge:            p.Badge,
 		Featured:         p.Featured,
 		Emoji:            p.Emoji,
-		ImageHue:         p.ImageHue,
 		Details:          p.Details,
 		Deleted:          p.Deleted,
 		Version:          version,
@@ -272,9 +273,9 @@ func productVariantToProto(v domain.ProductVariant) *catalogv1.ProductVariant {
 	return &catalogv1.ProductVariant{
 		SkuId:         v.SkuID,
 		Label:         v.Label,
-		ColorHex:      v.ColorHex,
 		Price:         moneyToProto(v.PriceMinor),
 		OriginalPrice: moneyToProto(orig),
+		ImageUrl:      v.ImageURL,
 	}
 }
 
@@ -320,7 +321,6 @@ func summaryToProto(s *domain.Summary) *catalogv1.ProductSummary {
 		Badge:         s.Badge,
 		Featured:      s.Featured,
 		Emoji:         s.Emoji,
-		ImageHue:      s.ImageHue,
 		SkuIds:        s.SkuIDs,
 		Version:       version,
 	}

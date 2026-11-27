@@ -38,7 +38,6 @@ const (
 var (
 	productIDRegex = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{1,63}$`)
 	skuIDRegex     = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{1,95}$`)
-	colorHexRegex  = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
 )
 
 // ValidationError carries field-level validation failures.
@@ -99,7 +98,6 @@ type AdminSummary struct {
 	Badge              string
 	Featured           bool
 	Emoji              string
-	ImageHue           []uint32
 	Deleted            bool
 	VariantCount       int32
 	VideoCount         int32
@@ -125,7 +123,6 @@ type InventoryCatalogItem struct {
 	CategoryName string
 	ImageURL     string
 	Emoji        string
-	ImageHue     []uint32
 	Deleted      bool
 	Variants     []ProductVariant
 }
@@ -307,14 +304,6 @@ func validateCommonFields(p *Product) (*Product, error) {
 	if utf8.RuneCountInString(p.Emoji) > 16 {
 		return nil, &ValidationError{Field: "emoji", Message: "must not exceed 16 characters"}
 	}
-	if len(p.ImageHue) > 4 {
-		return nil, &ValidationError{Field: "image_hue", Message: "must not exceed 4 values"}
-	}
-	for _, h := range p.ImageHue {
-		if h > 360 {
-			return nil, &ValidationError{Field: "image_hue", Message: "values must be between 0 and 360"}
-		}
-	}
 
 	images, err := sanitizeMediaURLs("images", p.Images, maxImagesCount)
 	if err != nil {
@@ -331,6 +320,10 @@ func validateCommonFields(p *Product) (*Product, error) {
 	if len(p.Variants) == 0 || len(p.Variants) > maxVariantsCount {
 		return nil, &ValidationError{Field: "variants", Message: "must contain between 1 and 20 variants"}
 	}
+	imageSet := make(map[string]struct{}, len(p.Images))
+	for _, img := range p.Images {
+		imageSet[img] = struct{}{}
+	}
 	cleanVariants := make([]ProductVariant, 0, len(p.Variants))
 	seenLabels := make(map[string]struct{}, len(p.Variants))
 	seenSkus := make(map[string]struct{}, len(p.Variants))
@@ -345,10 +338,6 @@ func validateCommonFields(p *Product) (*Product, error) {
 		}
 		seenLabels[lowerLabel] = struct{}{}
 
-		hexColor := strings.TrimSpace(v.ColorHex)
-		if hexColor != "" && !colorHexRegex.MatchString(hexColor) {
-			return nil, &ValidationError{Field: "variants.color_hex", Message: "must match ^#[0-9a-fA-F]{6}$"}
-		}
 		if v.PriceMinor <= 0 {
 			return nil, &ValidationError{Field: "variants.price", Message: "must be positive"}
 		}
@@ -375,12 +364,19 @@ func validateCommonFields(p *Product) (*Product, error) {
 		}
 		seenSkus[skuID] = struct{}{}
 
+		imageURL := strings.TrimSpace(v.ImageURL)
+		if imageURL != "" {
+			if _, ok := imageSet[imageURL]; !ok {
+				return nil, &ValidationError{Field: "variants.image_url", Message: "must match one of product images"}
+			}
+		}
+
 		cleanVariants = append(cleanVariants, ProductVariant{
 			SkuID:              skuID,
 			Label:              label,
-			ColorHex:           hexColor,
 			PriceMinor:         v.PriceMinor,
 			OriginalPriceMinor: origMinor,
+			ImageURL:           imageURL,
 		})
 	}
 	p.Variants = cleanVariants
@@ -581,11 +577,11 @@ func ListAdminProducts(products []*Product, filter AdminSearchFilter) *AdminSear
 			return matched[i].ID < matched[j].ID
 		}
 		if filter.Sort == SortNewest {
-			if c := boolDescCompare(matched[i].IsNew, matched[j].IsNew); c != 0 {
-				return c < 0
-			}
 			if !matched[i].CreatedAt.Equal(matched[j].CreatedAt) {
 				return matched[i].CreatedAt.After(matched[j].CreatedAt)
+			}
+			if c := boolDescCompare(matched[i].IsNew, matched[j].IsNew); c != 0 {
+				return c < 0
 			}
 			return matched[i].ID < matched[j].ID
 		}
@@ -653,7 +649,6 @@ func ListAdminProducts(products []*Product, filter AdminSearchFilter) *AdminSear
 			Badge:              p.Badge,
 			Featured:           p.Featured,
 			Emoji:              p.Emoji,
-			ImageHue:           p.ImageHue,
 			Deleted:            p.Deleted,
 			VariantCount:       int32(len(p.Variants)),
 			VideoCount:         int32(len(p.Videos)),
@@ -721,7 +716,6 @@ func ListInventoryCatalogItems(products []*Product, filter InventoryCatalogFilte
 			CategoryName: p.CategoryName,
 			ImageURL:     primaryImg,
 			Emoji:        p.Emoji,
-			ImageHue:     p.ImageHue,
 			Deleted:      p.Deleted,
 			Variants:     variants,
 		})

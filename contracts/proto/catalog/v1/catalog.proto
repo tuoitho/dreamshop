@@ -56,7 +56,8 @@ message GetProductResponse {
   string badge = 15;
   bool featured = 16;
   string emoji = 17;
-  repeated uint32 image_hue = 18;
+  reserved 18;
+  reserved "image_hue";
   repeated ProductVariant variants = 19;
   repeated string details = 20;
   bool deleted = 21;
@@ -68,9 +69,11 @@ message GetProductResponse {
 message ProductVariant {
   string sku_id = 1;
   string label = 2;
-  string color_hex = 3;
+  reserved 3;
+  reserved "color_hex";
   ecommerce.common.v1.Money price = 4;
   ecommerce.common.v1.Money original_price = 5;
+  string image_url = 6;
 }
 
 message SoftDeleteProductRequest {
@@ -100,7 +103,8 @@ message ProductSummary {
   string badge = 13;
   bool featured = 14;
   string emoji = 15;
-  repeated uint32 image_hue = 16;
+  reserved 16;
+  reserved "image_hue";
   ecommerce.common.v1.Money max_price = 17;
   repeated string sku_ids = 18;
   int64 version = 19;
@@ -145,7 +149,8 @@ message AdminProductSummary {
   string badge = 13;
   bool featured = 14;
   string emoji = 15;
-  repeated uint32 image_hue = 16;
+  reserved 16;
+  reserved "image_hue";
   bool deleted = 17;
   int32 variant_count = 18;
   string created_at = 19;
@@ -170,7 +175,8 @@ message InventoryCatalogItem {
   string category_name = 5;
   string image_url = 6;
   string emoji = 7;
-  repeated uint32 image_hue = 8;
+  reserved 8;
+  reserved "image_hue";
   bool deleted = 9;
   repeated ProductVariant variants = 10;
 }
@@ -254,7 +260,8 @@ message CreateProductRequest {
   string badge = 11;
   bool featured = 12;
   string emoji = 13;
-  repeated uint32 image_hue = 14;
+  reserved 14;
+  reserved "image_hue";
   repeated ProductVariant variants = 15;
   repeated string details = 16;
   repeated string videos = 17;
@@ -274,7 +281,8 @@ message UpdateProductRequest {
   string badge = 11;
   bool featured = 12;
   string emoji = 13;
-  repeated uint32 image_hue = 14;
+  reserved 14;
+  reserved "image_hue";
   repeated ProductVariant variants = 15;
   repeated string details = 16;
   repeated string videos = 17;
@@ -299,6 +307,7 @@ message ProductReview {
   string admin_replied_at = 16;
   string created_at = 17;
   string updated_at = 18;
+  int32 edit_count = 19;
 }
 
 message RatingBreakdown {

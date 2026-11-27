@@ -7,9 +7,9 @@ import "time"
 type ProductVariant struct {
 	SkuID              string
 	Label              string
-	ColorHex           string
 	PriceMinor         int64
 	OriginalPriceMinor int64
+	ImageURL           string
 }
 
 // Product is the full catalog product aggregate. Pure domain value: it has no
@@ -35,7 +35,6 @@ type Product struct {
 	Badge              string
 	Featured           bool
 	Emoji              string
-	ImageHue           []uint32
 	Variants           []ProductVariant
 	Details            []string
 	Deleted            bool
@@ -63,7 +62,6 @@ type Summary struct {
 	Badge              string
 	Featured           bool
 	Emoji              string
-	ImageHue           []uint32
 	SkuIDs             []string
 	Version            int64
 }
@@ -104,7 +102,6 @@ func (p *Product) Summary() *Summary {
 		Badge:              p.Badge,
 		Featured:           p.Featured,
 		Emoji:              p.Emoji,
-		ImageHue:           p.ImageHue,
 		SkuIDs:             skuIDs,
 		Version:            version,
 	}

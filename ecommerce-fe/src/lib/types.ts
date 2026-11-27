@@ -88,12 +88,12 @@ export type ProductAvailabilityStatus =
 export interface FavoriteVariant {
   skuId: string
   label: string
-  colorHex?: string
   price: number
   originalPrice?: number
 }
 
 export interface ProductVariant extends FavoriteVariant {
+  imageUrl?: string
   status: ProductAvailabilityStatus
   availableQuantity: number
 }
@@ -112,9 +112,7 @@ export interface CartItem {
   unitPrice: number
   originalPrice?: number
   imageEmoji: string
-  imageHue: [number, number] | number[]
   imageUrl: string
-  variantColorHex?: string
   status: CartItemStatus
   availableQuantity: number
   productVersion?: number
@@ -147,7 +145,6 @@ export interface FavoriteItem {
   soldCount: number
   imageUrl: string
   imageEmoji: string
-  imageHue: [number, number] | number[]
   badge: string
   variants: FavoriteVariant[]
   status: FavoriteItemStatus
@@ -173,7 +170,6 @@ export interface ProductSummary {
   soldCount: number
   images?: string[]
   emoji?: string
-  imageHue?: [number, number] | number[]
   isNew?: boolean
   badge?: "sale" | "hot" | "new" | ""
   featured?: boolean
@@ -290,10 +286,8 @@ export interface OrderItemSnapshot {
   brand: string
   categoryName: string
   variantLabel: string
-  variantColorHex?: string
   imageUrl: string
   imageEmoji: string
-  imageHue: [number, number] | number[]
   expectedProductVersion: number
 }
 
@@ -335,10 +329,8 @@ export interface CreateOrderItemPayload {
   brand?: string
   categoryName?: string
   variantLabel: string
-  variantColorHex?: string
   imageUrl?: string
   imageEmoji?: string
-  imageHue?: [number, number] | number[]
   expectedProductVersion: number
 }
 
@@ -381,6 +373,7 @@ export interface ProductReview {
   adminRepliedAt?: string
   createdAt: string
   updatedAt: string
+  editCount?: number
 }
 
 export interface RatingBreakdown {

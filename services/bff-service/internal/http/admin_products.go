@@ -42,9 +42,9 @@ type mediaPresignData struct {
 type adminProductVariantInput struct {
 	SkuID         string `json:"skuId,omitempty"`
 	Label         string `json:"label"`
-	ColorHex      string `json:"colorHex,omitempty"`
 	Price         int64  `json:"price"`
 	OriginalPrice int64  `json:"originalPrice,omitempty"`
+	ImageURL      string `json:"imageUrl,omitempty"`
 }
 
 type adminProductMutationRequest struct {
@@ -61,7 +61,6 @@ type adminProductMutationRequest struct {
 	Badge            string                     `json:"badge"`
 	Featured         bool                       `json:"featured"`
 	Emoji            string                     `json:"emoji"`
-	ImageHue         []uint32                   `json:"imageHue"`
 	Variants         []adminProductVariantInput `json:"variants"`
 	Details          []string                   `json:"details"`
 }
@@ -96,7 +95,6 @@ type adminProductSummary struct {
 	Badge         string              `json:"badge"`
 	Featured      bool                `json:"featured"`
 	Emoji         string              `json:"emoji"`
-	ImageHue      []uint32            `json:"imageHue"`
 	Deleted       bool                `json:"deleted"`
 	VariantCount  int32               `json:"variantCount"`
 	VideoCount    int32               `json:"videoCount"`
@@ -120,9 +118,9 @@ type adminProductsPageData struct {
 type adminProductVariant struct {
 	SkuID         string              `json:"skuId"`
 	Label         string              `json:"label"`
-	ColorHex      string              `json:"colorHex,omitempty"`
 	Price         int64               `json:"price"`
 	OriginalPrice int64               `json:"originalPrice"`
+	ImageURL      string              `json:"imageUrl"`
 	Stock         *adminStockSnapshot `json:"stock"`
 }
 
@@ -146,7 +144,6 @@ type adminProductDetail struct {
 	Badge            string                `json:"badge"`
 	Featured         bool                  `json:"featured"`
 	Emoji            string                `json:"emoji"`
-	ImageHue         []uint32              `json:"imageHue"`
 	Variants         []adminProductVariant `json:"variants"`
 	Details          []string              `json:"details"`
 	Deleted          bool                  `json:"deleted"`
@@ -178,9 +175,9 @@ func newAdminProductDetail(resp *catalogv1.GetProductResponse, stockBySku map[st
 		variants = append(variants, adminProductVariant{
 			SkuID:         v.GetSkuId(),
 			Label:         v.GetLabel(),
-			ColorHex:      v.GetColorHex(),
 			Price:         amountMinor(v.GetPrice()),
 			OriginalPrice: amountMinor(v.GetOriginalPrice()),
+			ImageURL:      v.GetImageUrl(),
 			Stock:         varStock,
 		})
 	}
@@ -206,7 +203,6 @@ func newAdminProductDetail(resp *catalogv1.GetProductResponse, stockBySku map[st
 		Badge:            base.Badge,
 		Featured:         base.Featured,
 		Emoji:            base.Emoji,
-		ImageHue:         base.ImageHue,
 		Variants:         variants,
 		Details:          base.Details,
 		Deleted:          base.Deleted,
@@ -342,7 +338,6 @@ func (h *AdminProductsHandler) list(w http.ResponseWriter, r *http.Request) {
 			Badge:         p.GetBadge(),
 			Featured:      p.GetFeatured(),
 			Emoji:         p.GetEmoji(),
-			ImageHue:      uintsOrEmpty(p.GetImageHue()),
 			Deleted:       p.GetDeleted(),
 			VariantCount:  p.GetVariantCount(),
 			VideoCount:    p.GetVideoCount(),
@@ -430,7 +425,6 @@ func (h *AdminProductsHandler) create(w http.ResponseWriter, r *http.Request) {
 		Badge:            input.Badge,
 		Featured:         input.Featured,
 		Emoji:            input.Emoji,
-		ImageHue:         input.ImageHue,
 		Variants:         toProtoVariants(input.Variants),
 		Details:          input.Details,
 	})
@@ -485,7 +479,6 @@ func (h *AdminProductsHandler) update(w http.ResponseWriter, r *http.Request) {
 		Badge:            input.Badge,
 		Featured:         input.Featured,
 		Emoji:            input.Emoji,
-		ImageHue:         input.ImageHue,
 		Variants:         toProtoVariants(input.Variants),
 		Details:          input.Details,
 	})
@@ -551,13 +544,12 @@ var upstreamFieldReplacer = strings.NewReplacer(
 	"category_name", "categoryName",
 	"category_id", "categoryId",
 	"content_type", "contentType",
-	"image_hue", "imageHue",
 	"size_bytes", "sizeBytes",
-	"color_hex", "colorHex",
 	"product_id", "productId",
 	"user_id", "userId",
 	"sku_ids", "skuIds",
 	"sku_id", "skuId",
+	"image_url", "imageUrl",
 	"is_new", "isNew",
 )
 
@@ -667,9 +659,9 @@ func toProtoVariants(variants []adminProductVariantInput) []*catalogv1.ProductVa
 		out = append(out, &catalogv1.ProductVariant{
 			SkuId:         strings.TrimSpace(v.SkuID),
 			Label:         v.Label,
-			ColorHex:      v.ColorHex,
 			Price:         &commonv1.Money{Currency: "VND", AmountMinor: v.Price},
 			OriginalPrice: &commonv1.Money{Currency: "VND", AmountMinor: v.OriginalPrice},
+			ImageUrl:      strings.TrimSpace(v.ImageURL),
 		})
 	}
 	return out

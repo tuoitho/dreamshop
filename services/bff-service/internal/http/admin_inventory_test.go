@@ -22,9 +22,10 @@ func TestAdminInventoryListMergeSummaryAndMutations(t *testing.T) {
 				Items: []*catalogv1.InventoryCatalogItem{
 					{
 						Id: "dt-1", Name: "Nova X15", Brand: "Nova", CategoryId: "dien-thoai", CategoryName: "Điện thoại",
+						ImageUrl: "https://cdn.example/dt-1-cover.webp",
 						Variants: []*catalogv1.ProductVariant{
-							{SkuId: "dt-1-v1", Label: "Đen 256GB", ColorHex: "#111827", Price: money(18990000), OriginalPrice: money(21990000)},
-							{SkuId: "dt-1-v2", Label: "Trắng 512GB", ColorHex: "#f3f4f6", Price: money(20990000), OriginalPrice: money(23990000)},
+							{SkuId: "dt-1-v1", Label: "Đen 256GB", Price: money(18990000), OriginalPrice: money(21990000), ImageUrl: "https://cdn.example/dt-1-black.webp"},
+							{SkuId: "dt-1-v2", Label: "Trắng 512GB", Price: money(20990000), OriginalPrice: money(23990000)},
 						},
 					},
 					{
@@ -107,6 +108,21 @@ func TestAdminInventoryListMergeSummaryAndMutations(t *testing.T) {
 		summary["lowStockCount"].(float64) != 1 ||
 		summary["outOfStockCount"].(float64) != 1 {
 		t.Fatalf("unexpected KPI summary: %+v", summary)
+	}
+
+	// 1b. GET /api/v1/admin/inventory?stockStatus=in_stock prefers variant imageUrl with product fallback
+	inStockReq := httptest.NewRequest(http.MethodGet, "/api/v1/admin/inventory?stockStatus=in_stock", nil)
+	inStockReq.Header.Set("X-User-Id", "admin-1")
+	inStockRec := httptest.NewRecorder()
+	mux.ServeHTTP(inStockRec, inStockReq)
+	if inStockRec.Code != http.StatusOK {
+		t.Fatalf("GET /admin/inventory in_stock status = %d: %s", inStockRec.Code, inStockRec.Body.String())
+	}
+	inStockItems := decodeBody(t, inStockRec)["data"].(map[string]any)["items"].([]any)
+	if len(inStockItems) != 2 ||
+		inStockItems[0].(map[string]any)["imageUrl"] != "https://cdn.example/dt-1-black.webp" ||
+		inStockItems[1].(map[string]any)["imageUrl"] != "https://cdn.example/dt-1-cover.webp" {
+		t.Fatalf("expected variant imageUrl with product cover fallback, got %+v", inStockItems)
 	}
 
 	// 2. PUT /api/v1/admin/inventory/skus/dt-1-v1 with missing product -> 404 PRODUCT_NOT_FOUND

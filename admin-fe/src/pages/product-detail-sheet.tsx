@@ -277,14 +277,41 @@ export function ProductDetailSheet({
                           {detail.variants.map((variant, idx) => (
                             <tr key={variant.skuId ?? `${variant.label}-${idx}`}>
                               <td className="px-3 py-2.5">
-                                <div className="font-medium text-foreground">
-                                  <span>{variant.label}</span>
-                                </div>
-                                {variant.skuId && (
-                                  <div className="mt-0.5 font-mono text-[11px] text-muted-foreground">
-                                    {variant.skuId}
+                                <div className="flex items-center gap-2.5">
+                                  {variant.imageUrl && (
+                                    <button
+                                      type="button"
+                                      aria-label={`Xem ảnh biến thể ${variant.label}`}
+                                      onClick={() => {
+                                        const matchedIdx = mediaItems.findIndex(
+                                          (item) =>
+                                            item.kind === "IMAGE" &&
+                                            item.url === variant.imageUrl
+                                        )
+                                        if (matchedIdx >= 0) {
+                                          setSelectedMediaIdx(matchedIdx)
+                                        }
+                                      }}
+                                      className="flex size-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-md border border-border bg-card p-0.5 hover:border-primary"
+                                    >
+                                      <img
+                                        src={variant.imageUrl}
+                                        alt={variant.label}
+                                        className="max-h-full max-w-full object-contain"
+                                      />
+                                    </button>
+                                  )}
+                                  <div>
+                                    <div className="font-medium text-foreground">
+                                      <span>{variant.label}</span>
+                                    </div>
+                                    {variant.skuId && (
+                                      <div className="mt-0.5 font-mono text-[11px] text-muted-foreground">
+                                        {variant.skuId}
+                                      </div>
+                                    )}
                                   </div>
-                                )}
+                                </div>
                               </td>
                               <td className="px-3 py-2.5 text-right font-mono tabular-nums">
                                 <div className="font-semibold text-foreground">

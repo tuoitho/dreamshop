@@ -23,7 +23,7 @@ func TestValidateAndPrepareCreateGeneratesVietnameseSlugWhenIDBlank(t *testing.T
 		Images:       []string{"/product-media/products/2026/10/img1.webp"},
 		Videos:       []string{"/product-media/products/2026/10/demo.mp4"},
 		Variants: []ProductVariant{
-			{Label: "Đen nhám", ColorHex: "#1F2937", PriceMinor: 2590000},
+			{Label: "Đen nhám", PriceMinor: 2590000},
 		},
 		Details: []string{"Pin 40 giờ"},
 	}
@@ -116,7 +116,6 @@ func TestValidateVariantsRejectsDuplicateLabelsInvalidPricesAndDuplicateSkus(t *
 			}
 		}},
 		{name: "invalid sku id format", mutate: func(p *Product) { p.Variants[0].SkuID = "BAD_SKU!" }},
-		{name: "invalid color hex", mutate: func(p *Product) { p.Variants[0].ColorHex = "red" }},
 		{name: "disallowed media scheme", mutate: func(p *Product) { p.Images = []string{"javascript:alert(1)"} }},
 		{name: "too many videos", mutate: func(p *Product) {
 			p.Videos = []string{
@@ -210,13 +209,13 @@ func TestListAdminProductsSortNewestTieBreakerAndPageSize200(t *testing.T) {
 		},
 		{
 			ID: "zeta-item", Name: "Zeta", CategoryID: "laptop", CategoryName: "Laptop",
-			PriceMinor: 15000000, MaxPriceMinor: 18000000, IsNew: true, CreatedAt: newer,
+			PriceMinor: 15000000, MaxPriceMinor: 18000000, IsNew: false, CreatedAt: newer,
 			Variants: []ProductVariant{{SkuID: "zeta-v1", Label: "16GB", PriceMinor: 15000000}},
 		},
 	}, AdminSearchFilter{Sort: SortNewest, Page: 1, PageSize: 20})
 
 	if len(res.Items) != 2 || res.Items[0].ID != "zeta-item" {
-		t.Fatalf("expected newer CreatedAt first under SortNewest, got %+v", res.Items)
+		t.Fatalf("expected newer CreatedAt first under SortNewest regardless of IsNew, got %+v", res.Items)
 	}
 	if res.Items[0].MaxPriceMinor != 18000000 || len(res.Items[0].SkuIDs) != 1 || res.Items[0].SkuIDs[0] != "zeta-v1" {
 		t.Fatalf("expected MaxPriceMinor and SkuIDs on AdminSummary, got %+v", res.Items[0])
@@ -246,5 +245,61 @@ func TestListInventoryCatalogItemsMatchesSkuAndVariantLabel(t *testing.T) {
 	byLabel := ListInventoryCatalogItems(products, InventoryCatalogFilter{Query: "titan", IncludeDeleted: true})
 	if len(byLabel) != 1 || byLabel[0].ID != "dt-1" {
 		t.Fatalf("expected dt-1 on variant label query, got %+v", byLabel)
+	}
+}
+
+func TestValidateVariantImageURLMustMatchProductGallery(t *testing.T) {
+	galleryImg1 := "/product-media/products/2026/11/black.webp"
+	galleryImg2 := "/product-media/products/2026/11/silver.webp"
+	galleryVideo := "/product-media/products/2026/11/demo.mp4"
+
+	valid := &Product{
+		ID:         "phone-variant-img",
+		Name:       "Nova Variant Media",
+		Brand:      "Nova",
+		CategoryID: "dien-thoai",
+		Images:     []string{galleryImg1, galleryImg2},
+		Videos:     []string{galleryVideo},
+		Variants: []ProductVariant{
+			{Label: "Đen", PriceMinor: 10000000, ImageURL: "  " + galleryImg1 + "  "},
+			{Label: "Bạc", PriceMinor: 11000000, ImageURL: galleryImg2},
+			{Label: "Mặc định", PriceMinor: 9900000, ImageURL: ""},
+		},
+	}
+
+	out, err := ValidateAndPrepareCreate(valid)
+	if err != nil {
+		t.Fatalf("ValidateAndPrepareCreate() error = %v", err)
+	}
+	if out.Variants[0].ImageURL != galleryImg1 || out.Variants[1].ImageURL != galleryImg2 || out.Variants[2].ImageURL != "" {
+		t.Fatalf("unexpected variant image URLs: %+v", out.Variants)
+	}
+
+	rejectCases := []struct {
+		name     string
+		imageURL string
+	}{
+		{name: "not in product images", imageURL: "/product-media/products/2026/11/other.webp"},
+		{name: "video url is not an image", imageURL: galleryVideo},
+	}
+	for _, tc := range rejectCases {
+		t.Run(tc.name, func(t *testing.T) {
+			p := &Product{
+				ID:         "phone-invalid-img",
+				Name:       "Nova Invalid Variant Image",
+				Brand:      "Nova",
+				CategoryID: "dien-thoai",
+				Images:     []string{galleryImg1},
+				Videos:     []string{galleryVideo},
+				Variants: []ProductVariant{
+					{Label: "Đen", PriceMinor: 10000000, ImageURL: tc.imageURL},
+				},
+			}
+			_, err := ValidateAndPrepareCreate(p)
+			var valErr *ValidationError
+			if !errors.As(err, &valErr) || valErr.Field != "variants.image_url" {
+				t.Fatalf("expected *ValidationError on variants.image_url, got %v", err)
+			}
+		})
 	}
 }

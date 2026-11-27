@@ -34,7 +34,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -135,10 +134,10 @@ public class OrderSagaOrchestrator {
             long lineTotalMinor = Math.multiplyExact(livePriceMinor, (long) reqItem.getQuantity());
             subtotalMinor = Math.addExact(subtotalMinor, lineTotalMinor);
 
-            String imageUrl = live.getImagesCount() > 0 ? live.getImages(0) : reqItem.getImageUrl();
-            String imageHue = live.getImageHueList().isEmpty()
-                    ? ""
-                    : live.getImageHueList().stream().map(String::valueOf).collect(Collectors.joining(","));
+            String variantImageUrl = variant.getImageUrl() == null ? "" : variant.getImageUrl().trim();
+            String imageUrl = !variantImageUrl.isEmpty()
+                    ? variantImageUrl
+                    : (live.getImagesCount() > 0 ? live.getImages(0) : reqItem.getImageUrl());
 
             verifiedItems.add(OrderItemEntity.builder()
                     .id(UUID.randomUUID())
@@ -150,10 +149,8 @@ public class OrderSagaOrchestrator {
                     .brand(live.getBrand())
                     .categoryName(live.getCategoryName())
                     .variantLabel(variant.getLabel())
-                    .variantColorHex(variant.getColorHex())
                     .imageUrl(imageUrl)
                     .imageEmoji(live.getEmoji())
-                    .imageHue(imageHue)
                     .unitPriceMinor(livePriceMinor)
                     .quantity(reqItem.getQuantity())
                     .lineTotalMinor(lineTotalMinor)

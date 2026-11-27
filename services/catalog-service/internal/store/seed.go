@@ -54,12 +54,12 @@ func insertProduct(ctx context.Context, tx pgx.Tx, p *domain.Product) error {
 		INSERT INTO products (
 			id, name, short_description, description, brand, category_id,
 			price_amount_minor, original_price_amount_minor, max_price_amount_minor,
-			rating, review_count, sold_count, is_new, badge, featured, emoji, image_hue
-		) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
+			rating, review_count, sold_count, is_new, badge, featured, emoji
+		) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
 		ON CONFLICT (id) DO NOTHING`,
 		p.ID, p.Name, p.ShortDescription, p.Description, p.Brand, p.CategoryID,
 		p.PriceMinor, p.OriginalPriceMinor, maxPrice, p.Rating, p.ReviewCount,
-		p.SoldCount, p.IsNew, p.Badge, p.Featured, p.Emoji, toInt16Hue(p.ImageHue),
+		p.SoldCount, p.IsNew, p.Badge, p.Featured, p.Emoji,
 	)
 	if err != nil {
 		return fmt.Errorf("insert product row: %w", err)
@@ -78,22 +78,17 @@ func insertProduct(ctx context.Context, tx pgx.Tx, p *domain.Product) error {
 	}
 
 	for i, v := range p.Variants {
-		var colorHex *string
-		if v.ColorHex != "" {
-			ch := v.ColorHex
-			colorHex = &ch
-		}
 		origMinor := v.OriginalPriceMinor
 		if origMinor < v.PriceMinor {
 			origMinor = v.PriceMinor
 		}
 		if _, err := tx.Exec(ctx, `
 			INSERT INTO product_variants (
-				sku_id, product_id, label, color_hex, price_amount_minor, original_price_amount_minor, position
+				sku_id, product_id, label, price_amount_minor, original_price_amount_minor, image_url, position
 			) VALUES ($1, $2, $3, $4, $5, $6, $7)
 			ON CONFLICT (sku_id) DO NOTHING
 		`,
-			v.SkuID, p.ID, v.Label, colorHex, v.PriceMinor, origMinor, i,
+			v.SkuID, p.ID, v.Label, v.PriceMinor, origMinor, v.ImageURL, i,
 		); err != nil {
 			return fmt.Errorf("insert variant %d: %w", i, err)
 		}
@@ -109,16 +104,4 @@ func insertProduct(ctx context.Context, tx pgx.Tx, p *domain.Product) error {
 	}
 
 	return nil
-}
-
-// toInt16Hue converts the domain hue to a smallint-compatible slice for insert.
-func toInt16Hue(hue []uint32) []int16 {
-	if len(hue) == 0 {
-		return nil
-	}
-	out := make([]int16, len(hue))
-	for i, h := range hue {
-		out[i] = int16(h)
-	}
-	return out
 }

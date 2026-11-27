@@ -65,7 +65,6 @@ const DETAIL: ProductDetail = {
     "https://picsum.photos/seed/dt-1-2/800/800",
   ],
   emoji: "📱",
-  imageHue: [220, 260],
   badge: "hot",
   shortDescription: "Chip xử lý mạnh mẽ, camera 200MP.",
   description: "Mô tả chi tiết sản phẩm Nova X15 Pro.",
@@ -102,7 +101,6 @@ const CART_ITEM: CartItem = {
   unitPrice: DETAIL.price,
   originalPrice: DETAIL.originalPrice,
   imageEmoji: DETAIL.emoji!,
-  imageHue: DETAIL.imageHue!,
   imageUrl: DETAIL.images![0],
   status: "AVAILABLE",
   availableQuantity: 10,
@@ -249,7 +247,6 @@ const FAVORITE_ITEM: FavoriteItem = {
   soldCount: DETAIL.soldCount,
   imageUrl: DETAIL.images![0],
   imageEmoji: DETAIL.emoji!,
-  imageHue: DETAIL.imageHue!,
   badge: DETAIL.badge ?? "",
   variants: DETAIL.variants,
   status: "AVAILABLE",
@@ -411,14 +408,13 @@ describe("ProductDetailPage", () => {
     expect(screen.getByText("Mua tối đa 10 sản phẩm mỗi lần")).toBeInTheDocument()
   })
 
-  it("renders a variant as a generic label without a color swatch even when legacy colorHex is present", async () => {
+  it("renders a variant as a generic label without a color swatch", async () => {
     vi.mocked(getProduct).mockResolvedValue({
       ...DETAIL,
       variants: [
         {
           skuId: "dt-1-v1",
           label: "Đen",
-          colorHex: "#1f2937",
           price: 18990000,
           originalPrice: 21990000,
           status: "AVAILABLE",
@@ -927,7 +923,6 @@ describe("ProductDetailPage", () => {
         {
           skuId: "dt-1-v1",
           label: "Đen",
-          colorHex: "#111827",
           price: 18990000,
           originalPrice: 21990000,
           availableQuantity: 5,
@@ -936,7 +931,6 @@ describe("ProductDetailPage", () => {
         {
           skuId: "dt-1-v2",
           label: "Trắng",
-          colorHex: "#f3f4f6",
           price: 19990000,
           originalPrice: undefined,
           availableQuantity: 5,
@@ -951,5 +945,85 @@ describe("ProductDetailPage", () => {
     await userEvent.click(screen.getByRole("button", { name: /Trắng/i }))
     expect(screen.queryByText("-9%")).not.toBeInTheDocument()
     expect(screen.queryByText(/21\.990\.000/)).not.toBeInTheDocument()
+  })
+
+  it("syncs main gallery image and renders thumbnail when switching between variants with imageUrl", async () => {
+    const img1 = "https://picsum.photos/seed/dt-1-1/800/800"
+    const img2 = "https://picsum.photos/seed/dt-1-2/800/800"
+    vi.mocked(getProduct).mockResolvedValueOnce({
+      ...DETAIL,
+      images: [img1, img2],
+      variants: [
+        {
+          skuId: "dt-1-v1",
+          label: "Bạc",
+          price: 18990000,
+          originalPrice: 21990000,
+          imageUrl: img2,
+          availableQuantity: 5,
+          status: "AVAILABLE",
+        },
+        {
+          skuId: "dt-1-v2",
+          label: "Đen",
+          price: 19990000,
+          originalPrice: 22990000,
+          imageUrl: img1,
+          availableQuantity: 5,
+          status: "AVAILABLE",
+        },
+        {
+          skuId: "dt-1-v3",
+          label: "Tiêu chuẩn",
+          price: 18500000,
+          originalPrice: 20500000,
+          imageUrl: "",
+          availableQuantity: 5,
+          status: "AVAILABLE",
+        },
+      ],
+    })
+
+    renderDetail()
+    // Initial load syncs main gallery to the initially selected variant's image (index 1, not default index 0)
+    const mainImg = (await screen.findByAltText(DETAIL.name)) as HTMLImageElement
+    expect(mainImg).toHaveAttribute("src", img2)
+    expect(screen.getByRole("button", { name: "Xem ảnh 2" })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    )
+
+    const blackBtn = screen.getByRole("button", { name: /Đen/i })
+    expect(blackBtn.querySelector("img")).toHaveAttribute("src", img1)
+    const defaultBtn = screen.getByRole("button", { name: /Tiêu chuẩn/i })
+    expect(defaultBtn.querySelector("img")).toBeNull()
+
+    // Switch to variant pointing to img1
+    await userEvent.click(blackBtn)
+    expect(screen.getByAltText(DETAIL.name)).toHaveAttribute("src", img1)
+
+    // Switch back to img2 variant, then to variant without imageUrl -> falls back to cover (img1)
+    await userEvent.click(screen.getByRole("button", { name: /Bạc/i }))
+    expect(screen.getByAltText(DETAIL.name)).toHaveAttribute("src", img2)
+
+    await userEvent.click(defaultBtn)
+    expect(screen.getByAltText(DETAIL.name)).toHaveAttribute("src", img1)
+    expect(screen.getByRole("button", { name: "Xem ảnh 1" })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    )
+  })
+
+  it("styles the add-to-cart control with the crimson commerce token alongside the primary buy-now action", async () => {
+    vi.mocked(getProduct).mockResolvedValueOnce(DETAIL)
+    renderDetail()
+
+    const addToCartBtn = await screen.findByRole("button", { name: "Thêm vào giỏ" })
+    expect(addToCartBtn).toHaveAttribute("data-variant", "commerce")
+    expect(addToCartBtn).toHaveClass("text-commerce")
+    expect(addToCartBtn.querySelector("svg")).not.toBeNull()
+
+    const buyNowBtn = screen.getByRole("button", { name: "Mua ngay" })
+    expect(buyNowBtn).toHaveAttribute("data-variant", "default")
   })
 })

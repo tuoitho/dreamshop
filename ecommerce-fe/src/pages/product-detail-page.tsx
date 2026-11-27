@@ -2,9 +2,12 @@ import { useEffect, useRef, useState } from "react"
 import { Link, useNavigate, useParams } from "react-router-dom"
 import {
   AlertTriangle,
+  CheckCircle2,
   ChevronRight,
+  Flame,
   Heart,
   Minus,
+  PackageSearch,
   Play,
   Plus,
   RotateCcw,
@@ -132,6 +135,14 @@ export default function ProductDetailPage() {
             data.variants[initialIndex]
           )
           setVariantIndex(initialIndex)
+          const initialVariantImg = data.variants[initialIndex]?.imageUrl
+          if (initialVariantImg && data.images && data.images.length > 0) {
+            const matchedImgIdx = data.images.indexOf(initialVariantImg)
+            if (matchedImgIdx >= 0) {
+              setActiveIndex(matchedImgIdx)
+              setGalleryError(false)
+            }
+          }
           if (nextAvailability.purchasable) {
             setQuantity((current) =>
               Math.max(1, Math.min(current, nextAvailability.maxQuantity))
@@ -281,8 +292,10 @@ export default function ProductDetailPage() {
     if (error.code === "PRODUCT_NOT_FOUND") {
       return (
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-center px-4 py-24 text-center">
-          <span className="text-5xl">🤷</span>
-          <h1 className="mt-4 text-xl font-bold">Không tìm thấy sản phẩm</h1>
+          <div className="grid size-16 place-items-center rounded-2xl bg-muted text-muted-foreground">
+            <PackageSearch className="size-8" />
+          </div>
+          <h1 className="mt-4 font-serif text-xl font-bold tracking-tight">Không tìm thấy sản phẩm</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Sản phẩm không tồn tại hoặc đã bị gỡ khỏi gian hàng.
           </p>
@@ -302,8 +315,10 @@ export default function ProductDetailPage() {
         role="alert"
         className="mx-auto flex max-w-7xl flex-col items-center justify-center px-4 py-24 text-center"
       >
-        <span className="text-5xl">⚠️</span>
-        <h1 className="mt-4 text-xl font-bold">Không tải được sản phẩm</h1>
+        <div className="grid size-16 place-items-center rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+          <AlertTriangle className="size-8" />
+        </div>
+        <h1 className="mt-4 font-serif text-xl font-bold tracking-tight">Không tải được sản phẩm</h1>
         <p className="mt-1 text-sm text-muted-foreground">{error.message}</p>
         <Button className="mt-6" onClick={() => setReloadKey((key) => key + 1)}>
           Thử lại
@@ -522,9 +537,6 @@ export default function ProductDetailPage() {
               />
             ) : (
               <ProductImage
-                emoji={product.emoji ?? "🛍️"}
-                hue={product.imageHue ?? [200, 240]}
-                seed={product.id}
                 label={product.name}
                 className={cn(
                   "aspect-square",
@@ -533,7 +545,7 @@ export default function ProductDetailPage() {
               />
             )}
             {discount > 0 && availability.purchasable && (
-              <span className="absolute top-4 left-4 rounded-lg bg-red-600 px-2 py-1 text-xs font-bold text-white">
+              <span className="absolute top-4 left-4 rounded-full bg-commerce px-2.5 py-1 text-xs font-bold text-commerce-foreground tabular-nums shadow-xs">
                 -{discount}%
               </span>
             )}
@@ -578,7 +590,10 @@ export default function ProductDetailPage() {
               <Badge variant="success">Mới về</Badge>
             )}
             {availability.purchasable && product.badge === "hot" && (
-              <Badge variant="sale">🔥 Bán chạy</Badge>
+              <Badge variant="sale" className="rounded-full px-2">
+                <Flame className="size-3 fill-current" aria-hidden="true" />
+                Bán chạy
+              </Badge>
             )}
             {availability.status === "LIMITED" && (
               <span className="rounded-md bg-amber-500/15 px-2 py-0.5 text-xs font-semibold text-amber-700 dark:text-amber-300">
@@ -602,7 +617,7 @@ export default function ProductDetailPage() {
             )}
           </div>
 
-          <h1 className="mt-3 text-2xl leading-snug font-bold sm:text-3xl">{product.name}</h1>
+          <h1 className="mt-3 font-serif text-2xl leading-snug font-bold tracking-tight sm:text-3xl">{product.name}</h1>
 
           <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
             <div className="flex items-center gap-1">
@@ -612,7 +627,7 @@ export default function ProductDetailPage() {
                   className={cn(
                     "size-4",
                     i < Math.round(product.rating)
-                      ? "fill-amber-400 text-amber-400"
+                      ? "fill-gold text-gold"
                       : "text-muted"
                   )}
                 />
@@ -632,8 +647,8 @@ export default function ProductDetailPage() {
             <div className="flex items-end gap-3">
               <span
                 className={cn(
-                  "text-3xl font-extrabold",
-                  availability.purchasable ? "text-red-600" : "text-muted-foreground"
+                  "text-3xl font-extrabold tabular-nums",
+                  availability.purchasable ? "text-commerce" : "text-muted-foreground"
                 )}
               >
                 {formatVND(displayPrice)}
@@ -673,6 +688,16 @@ export default function ProductDetailPage() {
                       disabled={productAvailability.status === "UNAVAILABLE"}
                       onClick={() => {
                         setVariantIndex(index)
+                        if (variant.imageUrl) {
+                          const matchedImgIdx = images.indexOf(variant.imageUrl)
+                          if (matchedImgIdx >= 0) {
+                            setGalleryError(false)
+                            setActiveIndex(matchedImgIdx)
+                          }
+                        } else if (images.length > 0) {
+                          setGalleryError(false)
+                          setActiveIndex(0)
+                        }
                         if (itemAvailability.purchasable) {
                           setQuantity((current) =>
                             Math.max(1, Math.min(current, itemAvailability.maxQuantity))
@@ -688,6 +713,13 @@ export default function ProductDetailPage() {
                       )}
                       aria-pressed={variantIndex === index}
                     >
+                      {variant.imageUrl && (
+                        <img
+                          src={variant.imageUrl}
+                          alt=""
+                          className="size-6 shrink-0 rounded object-cover"
+                        />
+                      )}
                       {variant.label}
                       {isVariantOutOfStock && (
                         <span className="text-xs text-muted-foreground">(Hết hàng)</span>
@@ -745,6 +777,7 @@ export default function ProductDetailPage() {
           <div className="mt-6 flex flex-wrap gap-3">
             <Button
               size="lg"
+              variant="commerce"
               className="flex-1 min-w-44"
               disabled={!availability.purchasable || addPending || buyNowPending}
               onClick={() => void handleAddToCart()}
@@ -760,8 +793,7 @@ export default function ProductDetailPage() {
             </Button>
             <Button
               size="lg"
-              variant="outline"
-              className="flex-1 min-w-36"
+              className="flex-1 min-w-36 font-semibold"
               disabled={!availability.purchasable || addPending || buyNowPending}
               onClick={() => void handleBuyNow()}
             >
@@ -770,18 +802,24 @@ export default function ProductDetailPage() {
             {!favoritesForbidden && (
               <Button
                 type="button"
-                size="icon"
+                size="icon-lg"
                 variant="outline"
+                className={cn(
+                  "transition-colors",
+                  favorited
+                    ? "border-commerce/35 bg-commerce-soft text-commerce hover:bg-commerce/15 hover:text-commerce dark:border-commerce/40 dark:bg-commerce-soft dark:hover:bg-commerce/20"
+                    : "text-muted-foreground hover:border-commerce/40 hover:bg-commerce-soft hover:text-commerce dark:hover:border-commerce/40 dark:hover:bg-commerce-soft"
+                )}
                 aria-label={favorited ? "Bỏ khỏi yêu thích" : "Thêm vào yêu thích"}
                 aria-pressed={favorited}
                 disabled={favoriteDisabled}
                 onClick={() => void handleToggleFavorite()}
               >
-                <Heart className={cn(favorited && "fill-red-500 text-red-500")} />
+                <Heart className={cn(favorited && "fill-commerce text-commerce")} />
               </Button>
             )}
             <Button
-              size="icon"
+              size="icon-lg"
               variant="outline"
               aria-label="Chia sẻ sản phẩm"
               onClick={() => void handleShare()}
@@ -796,8 +834,10 @@ export default function ProductDetailPage() {
               { icon: ShieldCheck, title: "Chính hãng", desc: "Bảo hành 12 tháng" },
               { icon: RotateCcw, title: "Đổi trả 30 ngày", desc: "Hoàn tiền dễ dàng" },
             ].map((item) => (
-              <div key={item.title} className="flex items-center gap-2">
-                <item.icon className="size-5 shrink-0 text-primary" />
+              <div key={item.title} className="flex items-center gap-2.5">
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                  <item.icon className="size-4" />
+                </span>
                 <div>
                   <p className="text-xs font-semibold">{item.title}</p>
                   <p className="text-[0.7rem] text-muted-foreground">{item.desc}</p>
@@ -810,7 +850,7 @@ export default function ProductDetailPage() {
 
       <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="rounded-3xl bg-card p-6 ring-1 ring-foreground/10">
-          <h2 className="text-lg font-bold">Chi tiết sản phẩm</h2>
+          <h2 className="font-serif text-xl font-bold">Chi tiết sản phẩm</h2>
           <Separator className="my-4" />
           {hasSeparateFullDescription ? (
             <p className="mb-4 text-sm leading-relaxed text-muted-foreground">
@@ -828,14 +868,21 @@ export default function ProductDetailPage() {
         </div>
 
         <div className="rounded-3xl bg-card p-6 ring-1 ring-foreground/10">
-          <h2 className="text-lg font-bold">Chính sách bán hàng</h2>
+          <h2 className="font-serif text-xl font-bold">Chính sách bán hàng</h2>
           <Separator className="my-4" />
           <ul className="grid gap-3 text-sm text-muted-foreground">
-            <li>• Miễn phí vận chuyển đơn từ 299.000đ</li>
-            <li>• Đổi trả miễn phí trong 30 ngày</li>
-            <li>• Bảo hành chính hãng toàn quốc</li>
-            <li>• Thanh toán khi nhận hàng (COD)</li>
-            <li>• Trả góp 0% qua thẻ tín dụng</li>
+            {[
+              "Miễn phí vận chuyển đơn từ 299.000đ",
+              "Đổi trả miễn phí trong 30 ngày",
+              "Bảo hành chính hãng toàn quốc",
+              "Thanh toán khi nhận hàng (COD)",
+              "Trả góp 0% qua thẻ tín dụng",
+            ].map((policy) => (
+              <li key={policy} className="flex items-start gap-2">
+                <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+                <span>{policy}</span>
+              </li>
+            ))}
           </ul>
         </div>
       </div>
@@ -859,7 +906,7 @@ export default function ProductDetailPage() {
 
       {related !== null && related.length > 0 ? (
         <section className="mt-12">
-          <h2 className="text-xl font-bold">Sản phẩm tương tự</h2>
+          <h2 className="font-serif text-xl font-bold tracking-tight">Sản phẩm tương tự</h2>
           <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {related.map((item) => (
               <ProductCard key={item.id} product={item} />
@@ -868,7 +915,7 @@ export default function ProductDetailPage() {
         </section>
       ) : related === null ? (
         <section className="mt-12" role="status" aria-label="Đang tải sản phẩm tương tự">
-          <h2 className="text-xl font-bold">Sản phẩm tương tự</h2>
+          <h2 className="font-serif text-xl font-bold tracking-tight">Sản phẩm tương tự</h2>
           <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {Array.from({ length: 4 }).map((_, index) => (
               <div key={index} className="overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10">

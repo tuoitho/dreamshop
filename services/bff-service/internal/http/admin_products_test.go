@@ -322,8 +322,8 @@ func TestAdminProductsListPresignCreateUpdateAndStockDegradation(t *testing.T) {
 				Images:       req.GetImages(),
 				Videos:       req.GetVideos(),
 				Variants: []*catalogv1.ProductVariant{
-					{SkuId: "nova-x15-v1", Label: "Đen", ColorHex: "#111827", Price: money(18990000), OriginalPrice: money(21990000)},
-					{SkuId: "nova-x15-v2", Label: "Bạc", ColorHex: "#e5e7eb", Price: money(20990000), OriginalPrice: money(22990000)},
+					{SkuId: "nova-x15-v1", Label: "Đen", Price: money(18990000), OriginalPrice: money(21990000)},
+					{SkuId: "nova-x15-v2", Label: "Bạc", Price: money(20990000), OriginalPrice: money(22990000)},
 				},
 			}, nil
 		},
@@ -347,8 +347,8 @@ func TestAdminProductsListPresignCreateUpdateAndStockDegradation(t *testing.T) {
 				Images:   []string{"/product-media/img.webp"},
 				Videos:   []string{"/product-media/vid.mp4"},
 				Variants: []*catalogv1.ProductVariant{
-					{SkuId: "nova-x15-v1", Label: "Đen", ColorHex: "#111827", Price: money(18990000), OriginalPrice: money(21990000)},
-					{SkuId: "nova-x15-v2", Label: "Bạc", ColorHex: "#e5e7eb", Price: money(20990000), OriginalPrice: money(22990000)},
+					{SkuId: "nova-x15-v1", Label: "Đen", Price: money(18990000), OriginalPrice: money(21990000)},
+					{SkuId: "nova-x15-v2", Label: "Bạc", Price: money(20990000), OriginalPrice: money(22990000)},
 				},
 			}, nil
 		},
@@ -421,8 +421,8 @@ func TestAdminProductsListPresignCreateUpdateAndStockDegradation(t *testing.T) {
 		"images":["/product-media/img.webp"],
 		"videos":["/product-media/vid.mp4"],
 		"variants":[
-			{"label":"Đen","colorHex":"#111827","price":18990000,"originalPrice":21990000},
-			{"label":"Bạc","colorHex":"#e5e7eb","price":20990000,"originalPrice":22990000}
+			{"label":"Đen","price":18990000,"originalPrice":21990000},
+			{"label":"Bạc","price":20990000,"originalPrice":22990000}
 		]
 	}`
 	createReq := httptest.NewRequest(http.MethodPost, "/api/v1/admin/products", strings.NewReader(createBody))
@@ -451,8 +451,8 @@ func TestAdminProductsListPresignCreateUpdateAndStockDegradation(t *testing.T) {
 		"images":["/product-media/img.webp"],
 		"videos":["/product-media/vid.mp4"],
 		"variants":[
-			{"skuId":"nova-x15-v1","label":"Đen","colorHex":"#111827","price":18990000,"originalPrice":21990000},
-			{"skuId":"nova-x15-v2","label":"Bạc","colorHex":"#e5e7eb","price":20990000,"originalPrice":22990000}
+			{"skuId":"nova-x15-v1","label":"Đen","price":18990000,"originalPrice":21990000},
+			{"skuId":"nova-x15-v2","label":"Bạc","price":20990000,"originalPrice":22990000}
 		]
 	}`
 	putReq := httptest.NewRequest(http.MethodPut, "/api/v1/admin/products/nova-x15", strings.NewReader(updateBody))
@@ -700,5 +700,77 @@ func TestAdminProductDetailOmitsStorefrontStatusField(t *testing.T) {
 		if _, exists := data[forbidden]; exists {
 			t.Fatalf("admin product detail must not include storefront field %q: %s", forbidden, rec.Body.String())
 		}
+	}
+}
+
+func TestAdminProductCreateUpdateAndDetailMapVariantImageURL(t *testing.T) {
+	img1 := "http://localhost:9000/product-media/products/2026/11/black.webp"
+	img2 := "http://localhost:9000/product-media/products/2026/11/silver.webp"
+
+	var capturedCreate *catalogv1.CreateProductRequest
+	cat := &fakeCatalogClient{
+		createProductFn: func(_ context.Context, req *catalogv1.CreateProductRequest) (*catalogv1.GetProductResponse, error) {
+			capturedCreate = req
+			return &catalogv1.GetProductResponse{
+				Id:       "dt-var-img",
+				Name:     req.GetName(),
+				Images:   req.GetImages(),
+				Variants: req.GetVariants(),
+			}, nil
+		},
+		getAdminProductFn: func(_ context.Context, _ string, id string) (*catalogv1.GetProductResponse, error) {
+			return &catalogv1.GetProductResponse{
+				Id:     id,
+				Name:   "Nova Variant Img",
+				Images: []string{img1, img2},
+				Variants: []*catalogv1.ProductVariant{
+					{SkuId: "dt-var-img-v1", Label: "Đen", Price: money(100000), ImageUrl: img1},
+					{SkuId: "dt-var-img-v2", Label: "Bạc", Price: money(120000), ImageUrl: ""},
+				},
+			}, nil
+		},
+		updateProductFn: func(_ context.Context, _ *catalogv1.UpdateProductRequest) (*catalogv1.GetProductResponse, error) {
+			return nil, status.Error(codes.InvalidArgument, "variants.image_url: must match one of product images")
+		},
+	}
+
+	mux := http.NewServeMux()
+	NewAdminProductsHandler(cat, &fakeInventoryClient{}).Register(mux)
+
+	payload := `{
+		"name":"Nova Variant Img",
+		"brand":"Nova",
+		"categoryId":"dien-thoai",
+		"images":["` + img1 + `","` + img2 + `"],
+		"variants":[
+			{"label":"Đen","price":100000,"imageUrl":"` + img1 + `"},
+			{"label":"Bạc","price":120000}
+		]
+	}`
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/admin/products", strings.NewReader(payload))
+	req.Header.Set("X-User-Id", "admin-1")
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("POST /admin/products status = %d: %s", rec.Code, rec.Body.String())
+	}
+	if capturedCreate == nil || len(capturedCreate.GetVariants()) != 2 || capturedCreate.GetVariants()[0].GetImageUrl() != img1 || capturedCreate.GetVariants()[1].GetImageUrl() != "" {
+		t.Fatalf("unexpected gRPC CreateProduct variants: %+v", capturedCreate)
+	}
+	body := decodeBody(t, rec)
+	variants := body["data"].(map[string]any)["variants"].([]any)
+	if variants[0].(map[string]any)["imageUrl"] != img1 || variants[1].(map[string]any)["imageUrl"] != "" {
+		t.Fatalf("unexpected REST create variants: %+v", variants)
+	}
+
+	// Verify upstream variants.image_url InvalidArgument normalizes to camelCase variants.imageUrl
+	badReq := httptest.NewRequest(http.MethodPut, "/api/v1/admin/products/dt-var-img", strings.NewReader(payload))
+	badReq.Header.Set("X-User-Id", "admin-1")
+	badRec := httptest.NewRecorder()
+	mux.ServeHTTP(badRec, badReq)
+	badBody := decodeBody(t, badRec)
+	if badRec.Code != http.StatusBadRequest || badBody["message"] != "variants.imageUrl: must match one of product images" {
+		t.Fatalf("expected camelCase variants.imageUrl error, got %d %s", badRec.Code, badRec.Body.String())
 	}
 }

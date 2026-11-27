@@ -146,13 +146,11 @@ func TestAdminProductCRUDAndAuthorization(t *testing.T) {
 		Variants: []*catalogv1.ProductVariant{
 			{
 				Label:         "Đen",
-				ColorHex:      "#111827",
 				Price:         &commonv1.Money{Currency: "VND", AmountMinor: 4990000},
 				OriginalPrice: &commonv1.Money{Currency: "VND", AmountMinor: 5990000},
 			},
 			{
 				Label:         "Bản Giới Hạn",
-				ColorHex:      "#f59e0b",
 				Price:         &commonv1.Money{Currency: "VND", AmountMinor: 5490000},
 				OriginalPrice: &commonv1.Money{Currency: "VND", AmountMinor: 6490000},
 			},
@@ -212,7 +210,7 @@ func TestAdminProductCRUDAndAuthorization(t *testing.T) {
 		Images:       []string{"/product-media/products/2026/10/studio.webp"},
 		Videos:       nil,
 		Variants: []*catalogv1.ProductVariant{
-			{SkuId: firstSku, Label: "Bạc", ColorHex: "#cbd5e1", Price: &commonv1.Money{Currency: "VND", AmountMinor: 4590000}},
+			{SkuId: firstSku, Label: "Bạc", Price: &commonv1.Money{Currency: "VND", AmountMinor: 4590000}},
 		},
 	})
 	if err != nil {
@@ -239,6 +237,89 @@ func TestAdminProductCRUDAndAuthorization(t *testing.T) {
 	})
 	if err != nil || len(invResp.GetItems()) != 3 || len(invResp.GetItems()[0].GetVariants()) == 0 {
 		t.Fatalf("ListInventoryCatalogItems: %v, items=%+v", err, invResp.GetItems())
+	}
+}
+
+func TestCreateAndUpdateProductPreservesVariantImageURL(t *testing.T) {
+	repo := &memoryRepo{products: demoProducts()}
+	auth := &mapAuthorization{
+		perms: map[string]bool{
+			"product.view":   true,
+			"product.create": true,
+			"product.update": true,
+			"inventory.view": true,
+		},
+	}
+	client := newAdminTestClient(t, repo, auth)
+	ctx := context.Background()
+
+	imgBlack := "/product-media/products/2026/11/black.webp"
+	imgSilver := "/product-media/products/2026/11/silver.webp"
+
+	createResp, err := client.CreateProduct(ctx, &catalogv1.CreateProductRequest{
+		UserId:     "admin-1",
+		Id:         "studio-img-1",
+		Name:       "Tai nghe Studio Variant Img",
+		Brand:      "SoundLab",
+		CategoryId: "tai-nghe",
+		Images:     []string{imgBlack, imgSilver},
+		Variants: []*catalogv1.ProductVariant{
+			{Label: "Đen", Price: &commonv1.Money{Currency: "VND", AmountMinor: 4990000}, ImageUrl: imgBlack},
+			{Label: "Bạc", Price: &commonv1.Money{Currency: "VND", AmountMinor: 5290000}, ImageUrl: imgSilver},
+		},
+	})
+	if err != nil {
+		t.Fatalf("CreateProduct: %v", err)
+	}
+	createdVars := createResp.GetProduct().GetVariants()
+	if len(createdVars) != 2 || createdVars[0].GetImageUrl() != imgBlack || createdVars[1].GetImageUrl() != imgSilver {
+		t.Fatalf("expected variant image URLs preserved on create, got %+v", createdVars)
+	}
+
+	// Reject variant image not present in product images
+	_, err = client.UpdateProduct(ctx, &catalogv1.UpdateProductRequest{
+		UserId:     "admin-1",
+		Id:         "studio-img-1",
+		Name:       "Tai nghe Studio Variant Img",
+		Brand:      "SoundLab",
+		CategoryId: "tai-nghe",
+		Images:     []string{imgBlack},
+		Variants: []*catalogv1.ProductVariant{
+			{SkuId: createdVars[0].GetSkuId(), Label: "Đen", Price: &commonv1.Money{Currency: "VND", AmountMinor: 4990000}, ImageUrl: imgSilver},
+		},
+	})
+	if status.Code(err) != codes.InvalidArgument {
+		t.Fatalf("expected InvalidArgument when variant image not in gallery, got %v", err)
+	}
+
+	// Clearing variant image URL works
+	updateResp, err := client.UpdateProduct(ctx, &catalogv1.UpdateProductRequest{
+		UserId:     "admin-1",
+		Id:         "studio-img-1",
+		Name:       "Tai nghe Studio Variant Img",
+		Brand:      "SoundLab",
+		CategoryId: "tai-nghe",
+		Images:     []string{imgBlack, imgSilver},
+		Variants: []*catalogv1.ProductVariant{
+			{SkuId: createdVars[0].GetSkuId(), Label: "Đen", Price: &commonv1.Money{Currency: "VND", AmountMinor: 4990000}, ImageUrl: imgSilver},
+			{SkuId: createdVars[1].GetSkuId(), Label: "Bạc", Price: &commonv1.Money{Currency: "VND", AmountMinor: 5290000}, ImageUrl: ""},
+		},
+	})
+	if err != nil {
+		t.Fatalf("UpdateProduct: %v", err)
+	}
+	updatedVars := updateResp.GetProduct().GetVariants()
+	if updatedVars[0].GetImageUrl() != imgSilver || updatedVars[1].GetImageUrl() != "" {
+		t.Fatalf("unexpected updated variant image URLs: %+v", updatedVars)
+	}
+
+	invResp, err := client.ListInventoryCatalogItems(ctx, &catalogv1.ListInventoryCatalogItemsRequest{
+		UserId:         "admin-1",
+		Query:          "studio-img-1",
+		IncludeDeleted: true,
+	})
+	if err != nil || len(invResp.GetItems()) != 1 || invResp.GetItems()[0].GetVariants()[0].GetImageUrl() != imgSilver {
+		t.Fatalf("expected ListInventoryCatalogItems to include variant image_url, err=%v items=%+v", err, invResp.GetItems())
 	}
 }
 

@@ -72,6 +72,7 @@ interface VariantFormRow {
   priceInput: string
   originalPriceInput: string
   initialStockInput: string
+  imageUrl: string
   stock?: AdminStockSnapshot | null
 }
 
@@ -118,6 +119,7 @@ function makeDefaultVariantRow(key: string, label = "Tiêu chuẩn"): VariantFor
     priceInput: "0",
     originalPriceInput: "",
     initialStockInput: "",
+    imageUrl: "",
   }
 }
 
@@ -138,7 +140,6 @@ export function ProductDrawer({
   const [variants, setVariants] = useState<VariantFormRow[]>(() => [
     makeDefaultVariantRow("var-0"),
   ])
-  const [imageHue, setImageHue] = useState<number[]>([165, 35])
   const [serverError, setServerError] = useState<string | null>(null)
   const [pendingStockRetry, setPendingStockRetry] = useState<PendingStockRetry | null>(null)
   const [retryingStock, setRetryingStock] = useState(false)
@@ -203,7 +204,6 @@ export function ProductDrawer({
       })
       setMediaList([])
       setVariants([makeDefaultVariantRow("var-0")])
-      setImageHue([165, 35])
       return
     }
 
@@ -236,12 +236,12 @@ export function ProductDrawer({
                 originalPriceInput:
                   v.originalPrice && v.originalPrice > v.price ? String(v.originalPrice) : "",
                 initialStockInput: "",
+                imageUrl: v.imageUrl ?? "",
                 stock: v.stock ?? null,
               }))
             : [makeDefaultVariantRow("var-0")]
         rowCounterRef.current = mappedVariants.length + 1
         setVariants(mappedVariants)
-        setImageHue(detail.imageHue?.length ? detail.imageHue : [165, 35])
         const combined: MediaPreviewItem[] = [
           ...(detail.images ?? []).map((url) => ({ url, kind: "IMAGE" as const })),
           ...(detail.videos ?? []).map((url) => ({ url, kind: "VIDEO" as const })),
@@ -324,7 +324,13 @@ export function ProductDrawer({
   }
 
   const handleRemoveMedia = (index: number) => {
+    const removed = mediaList[index]
     setMediaList((prev) => prev.filter((_, idx) => idx !== index))
+    if (removed?.kind === "IMAGE") {
+      setVariants((prev) =>
+        prev.map((row) => (row.imageUrl === removed.url ? { ...row, imageUrl: "" } : row))
+      )
+    }
     setPreviewMediaIndex((prev) => {
       if (prev === null) return null
       if (prev === index) return null
@@ -455,6 +461,7 @@ export function ProductDrawer({
         label: trimmedLabel,
         price: Math.round(parsedPrice),
         ...(parsedOriginal !== undefined ? { originalPrice: parsedOriginal } : {}),
+        ...(row.imageUrl ? { imageUrl: row.imageUrl } : {}),
       })
     }
 
@@ -470,7 +477,6 @@ export function ProductDrawer({
       badge: values.badge.trim(),
       featured: values.featured,
       emoji: values.emoji.trim() || "📦",
-      imageHue,
       variants: variantPayloads,
       details: values.detailsText
         .split("\n")
@@ -529,6 +535,7 @@ export function ProductDrawer({
   }
 
   const firstImageIdx = mediaList.findIndex((m) => m.kind === "IMAGE")
+  const galleryImages = mediaList.filter((m) => m.kind === "IMAGE").map((m) => m.url)
   const validPrices = variants
     .map((row) => Number(row.priceInput.trim()))
     .filter((val) => Number.isFinite(val) && val > 0)
@@ -869,6 +876,64 @@ export function ProductDrawer({
                                 />
                               </div>
                             )}
+
+                            <div className="space-y-1.5 sm:col-span-2">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs font-medium text-foreground">
+                                  Ảnh phân loại (chọn từ ảnh sản phẩm)
+                                </span>
+                                {row.imageUrl && (
+                                  <span className="text-[11px] text-primary">Đã chọn ảnh riêng</span>
+                                )}
+                              </div>
+                              {galleryImages.length === 0 ? (
+                                <p className="text-xs text-muted-foreground">
+                                  Tải ảnh sản phẩm ở mục bên dưới để chọn ảnh riêng cho phân loại
+                                  này (mặc định dùng ảnh bìa).
+                                </p>
+                              ) : (
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <button
+                                    type="button"
+                                    aria-label={`Dùng ảnh bìa mặc định cho biến thể ${row.label || `#${idx + 1}`}`}
+                                    aria-pressed={!row.imageUrl}
+                                    onClick={() => updateVariantRow(row.key, { imageUrl: "" })}
+                                    className={`flex h-12 cursor-pointer items-center justify-center rounded-lg border px-2.5 text-xs font-medium transition-all ${
+                                      !row.imageUrl
+                                        ? "border-primary bg-primary/10 text-primary ring-2 ring-primary/30"
+                                        : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                                    }`}
+                                  >
+                                    Mặc định
+                                  </button>
+                                  {galleryImages.map((imgUrl, imgIdx) => {
+                                    const isSelected = row.imageUrl === imgUrl
+                                    return (
+                                      <button
+                                        key={`${imgUrl}-${imgIdx}`}
+                                        type="button"
+                                        aria-label={`Chọn ảnh ${imgIdx + 1} cho biến thể ${row.label || `#${idx + 1}`}`}
+                                        aria-pressed={isSelected}
+                                        onClick={() =>
+                                          updateVariantRow(row.key, { imageUrl: imgUrl })
+                                        }
+                                        className={`relative flex size-12 cursor-pointer items-center justify-center overflow-hidden rounded-lg border bg-card p-0.5 transition-all ${
+                                          isSelected
+                                            ? "border-primary ring-2 ring-primary/40"
+                                            : "border-border opacity-80 hover:border-primary/40 hover:opacity-100"
+                                        }`}
+                                      >
+                                        <img
+                                          src={imgUrl}
+                                          alt={`Ảnh gallery ${imgIdx + 1}`}
+                                          className="max-h-full max-w-full rounded object-contain"
+                                        />
+                                      </button>
+                                    )
+                                  })}
+                                </div>
+                              )}
+                            </div>
                           </div>
                         </div>
                       )

@@ -298,20 +298,17 @@ func TestGetCartEnrichesDistinctVariantPricesAndAvailabilityViaSingleBatch(t *te
 		OriginalPrice: &commonv1.Money{Currency: "VND", AmountMinor: 21990000},
 		MaxPrice:      &commonv1.Money{Currency: "VND", AmountMinor: 23990000},
 		Emoji:         "📱",
-		ImageHue:      []uint32{10, 20},
 		Images:        []string{"https://example.test/dt-1.png"},
 		Variants: []*catalogv1.ProductVariant{
 			{
 				SkuId:         "dt-1-v1",
 				Label:         "12GB/256GB",
-				ColorHex:      "#1c1c1e",
 				Price:         &commonv1.Money{Currency: "VND", AmountMinor: 18990000},
 				OriginalPrice: &commonv1.Money{Currency: "VND", AmountMinor: 21990000},
 			},
 			{
 				SkuId:         "dt-1-v3",
 				Label:         "16GB/1TB",
-				ColorHex:      "#f5f5f7",
 				Price:         &commonv1.Money{Currency: "VND", AmountMinor: 23990000},
 				OriginalPrice: &commonv1.Money{Currency: "VND", AmountMinor: 26990000},
 			},
@@ -342,7 +339,6 @@ func TestGetCartEnrichesDistinctVariantPricesAndAvailabilityViaSingleBatch(t *te
 	first := cart.GetItems()[0]
 	if first.GetSkuId() != "dt-1-v1" ||
 		first.GetVariantLabel() != "12GB/256GB" ||
-		first.GetVariantColorHex() != "#1c1c1e" ||
 		first.GetUnitPrice().GetAmountMinor() != 18990000 ||
 		first.GetOriginalPrice().GetAmountMinor() != 21990000 ||
 		first.GetAvailableQuantity() != 5 ||
@@ -438,12 +434,10 @@ func validProduct(id string) *catalogv1.GetProductResponse {
 		OriginalPrice: &commonv1.Money{Currency: "VND", AmountMinor: 15000},
 		MaxPrice:      &commonv1.Money{Currency: "VND", AmountMinor: 12345},
 		Emoji:         "📱",
-		ImageHue:      []uint32{10, 20},
 		Images:        []string{"https://example.test/phone.png"},
 		Variants: []*catalogv1.ProductVariant{{
 			SkuId:         id + "-v1",
 			Label:         "red",
-			ColorHex:      "#ff0000",
 			Price:         &commonv1.Money{Currency: "VND", AmountMinor: 12345},
 			OriginalPrice: &commonv1.Money{Currency: "VND", AmountMinor: 15000},
 		}},
@@ -505,7 +499,7 @@ func TestGetCartEnrichesLinesAndMapsAllStatuses(t *testing.T) {
 	if limited.GetName() != "Phone" || limited.GetBrand() != "Brand" || limited.GetCategoryName() != "Phones" || limited.GetUnitPrice().GetAmountMinor() != 12345 || limited.GetOriginalPrice().GetAmountMinor() != 15000 {
 		t.Fatalf("valid product enrichment missing: %+v", limited)
 	}
-	if limited.GetImageUrl() != "https://example.test/phone.png" || limited.GetVariantColorHex() != "#ff0000" || limited.GetVariantLabel() != "red" || limited.GetSkuId() != "p-limited-v1" {
+	if limited.GetImageUrl() != "https://example.test/phone.png" || limited.GetVariantLabel() != "red" || limited.GetSkuId() != "p-limited-v1" {
 		t.Fatalf("image/variant enrichment missing: %+v", limited)
 	}
 	if len(inventory.batches) != 1 || len(inventory.batches[0]) != 3 {
@@ -583,7 +577,7 @@ func TestGetCartDeletedProductPreservesLineAndSkipsInventory(t *testing.T) {
 	if item.GetStatus() != cartv1.CartItemStatus_CART_ITEM_STATUS_UNAVAILABLE {
 		t.Fatalf("deleted line status = %v, want unavailable", item.GetStatus())
 	}
-	if item.GetName() != "Phone" || item.GetUnitPrice().GetAmountMinor() != 12345 || item.GetImageEmoji() != "📱" || item.GetVariantColorHex() != "#ff0000" {
+	if item.GetName() != "Phone" || item.GetUnitPrice().GetAmountMinor() != 12345 || item.GetImageEmoji() != "📱" {
 		t.Fatalf("deleted line display enrichment = %+v", item)
 	}
 	if len(inventory.batches) != 0 {
@@ -607,7 +601,7 @@ func TestGetCartInventoryOutagePreservesCatalogEnrichment(t *testing.T) {
 	if !response.GetCart().GetDegraded() || item.GetStatus() != cartv1.CartItemStatus_CART_ITEM_STATUS_UNAVAILABLE {
 		t.Fatalf("inventory outage degraded/status = %t/%v, want true/unavailable", response.GetCart().GetDegraded(), item.GetStatus())
 	}
-	if item.GetName() != "Phone" || item.GetUnitPrice().GetAmountMinor() != 12345 || item.GetVariantColorHex() != "#ff0000" {
+	if item.GetName() != "Phone" || item.GetUnitPrice().GetAmountMinor() != 12345 {
 		t.Fatalf("catalog enrichment lost during inventory outage: %+v", item)
 	}
 }
@@ -1169,5 +1163,55 @@ func TestGetCartMapsCatalogProductVersion(t *testing.T) {
 	}
 	if got := resp.GetCart().GetItems()[0].GetProductVersion(); got != 7 {
 		t.Fatalf("CartItem.GetProductVersion() = %d, want 7", got)
+	}
+}
+
+func TestGetCartPrefersVariantImageURLWithProductFallback(t *testing.T) {
+	store := &fakeStore{
+		cartID: "cart-img",
+		found:  true,
+		lines: []domain.Line{
+			{ID: "item-var-img", ProductID: "p-img", SkuID: "p-img-v1", Quantity: 1},
+			{ID: "item-fallback", ProductID: "p-img", SkuID: "p-img-v2", Quantity: 1},
+		},
+	}
+	prod := validProduct("p-img")
+	prod.Images = []string{"https://cdn.example/cover.webp", "https://cdn.example/silver.webp"}
+	prod.Variants = []*catalogv1.ProductVariant{
+		{
+			SkuId:         "p-img-v1",
+			Label:         "Bạc",
+			Price:         &commonv1.Money{Currency: "VND", AmountMinor: 120000},
+			OriginalPrice: &commonv1.Money{Currency: "VND", AmountMinor: 150000},
+			ImageUrl:      "https://cdn.example/silver.webp",
+		},
+		{
+			SkuId:         "p-img-v2",
+			Label:         "Mặc định",
+			Price:         &commonv1.Money{Currency: "VND", AmountMinor: 120000},
+			OriginalPrice: &commonv1.Money{Currency: "VND", AmountMinor: 150000},
+			ImageUrl:      "",
+		},
+	}
+	catalog := &fakeCatalog{
+		products: map[string]*catalogv1.GetProductResponse{"p-img": prod},
+		errors:   map[string]error{},
+	}
+	inventory := &fakeInventory{availability: map[string]int32{"p-img-v1": 5, "p-img-v2": 5}}
+
+	client := newBufconnClient(t, NewServer(store, catalog, inventory, &fakeAuthorization{allowed: true}))
+	resp, err := client.GetCart(context.Background(), &cartv1.GetCartRequest{UserId: testUserID})
+	if err != nil {
+		t.Fatalf("GetCart() error = %v", err)
+	}
+	items := resp.GetCart().GetItems()
+	if len(items) != 2 {
+		t.Fatalf("got %d items, want 2", len(items))
+	}
+	if got := items[0].GetImageUrl(); got != "https://cdn.example/silver.webp" {
+		t.Fatalf("items[0].ImageUrl = %q, want variant image", got)
+	}
+	if got := items[1].GetImageUrl(); got != "https://cdn.example/cover.webp" {
+		t.Fatalf("items[1].ImageUrl = %q, want fallback cover image", got)
 	}
 }

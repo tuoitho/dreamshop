@@ -8,7 +8,7 @@
       "responseBody": {
         "code": "UNAUTHORIZED",
         "message": "Authentication is required.",
-        "traceId": "c6f86a5462a88905"
+        "traceId": "102f4793f8cf3571"
       }
     },
     "cart_get_200": {
@@ -24,10 +24,6 @@
               "brand": "Nova",
               "categoryName": "Phones",
               "imageEmoji": "📱",
-              "imageHue": [
-                220,
-                260
-              ],
               "imageUrl": "https://example.test/dt-1.png",
               "itemId": "item-1",
               "name": "Nova X",
@@ -38,7 +34,6 @@
               "skuId": "dt-1-v2",
               "status": "LIMITED",
               "unitPrice": 18990000,
-              "variantColorHex": "#111111",
               "variantLabel": "16GB/512GB"
             }
           ]
@@ -61,10 +56,6 @@
               "categoryId": "dien-thoai",
               "categoryName": "Điện thoại",
               "imageEmoji": "📱",
-              "imageHue": [
-                210,
-                250
-              ],
               "imageUrl": "https://example.test/dt-1.png",
               "itemId": "fav-1",
               "maxPrice": 31990000,
@@ -78,7 +69,6 @@
               "status": "AVAILABLE",
               "variants": [
                 {
-                  "colorHex": "#1c1c1e",
                   "label": "Đen Titan 256GB",
                   "originalPrice": 29990000,
                   "price": 26990000,
@@ -113,6 +103,7 @@
             "authorName": "Customer One",
             "comment": "Máy chạy mượt, đóng gói cẩn thận.",
             "createdAt": "2026-11-26T05:00:00Z",
+            "editCount": 0,
             "hidden": false,
             "id": "rev-101",
             "images": [
@@ -229,6 +220,7 @@
               "authorName": "Customer One",
               "comment": "Máy chạy mượt, đóng gói cẩn thận.",
               "createdAt": "2026-11-26T05:00:00Z",
+              "editCount": 0,
               "hidden": false,
               "id": "rev-101",
               "images": [
@@ -289,6 +281,7 @@
             "authorName": "Customer One",
             "comment": "Máy chạy mượt, đóng gói cẩn thận.",
             "createdAt": "2026-11-26T05:00:00Z",
+            "editCount": 1,
             "hidden": false,
             "id": "rev-101",
             "images": [
@@ -395,10 +388,6 @@
           "emoji": "📱",
           "featured": true,
           "id": "dt-1",
-          "imageHue": [
-            220,
-            260
-          ],
           "images": [
             "https://picsum.photos/seed/dt-1-1/800/800"
           ],
@@ -415,7 +404,7 @@
           "variants": [
             {
               "availableQuantity": 20,
-              "colorHex": "#111111",
+              "imageUrl": "",
               "label": "Đen 256GB",
               "originalPrice": 21990000,
               "price": 18990000,
@@ -440,6 +429,7 @@
               "authorName": "Customer One",
               "comment": "Máy chạy mượt, đóng gói cẩn thận.",
               "createdAt": "2026-11-26T05:00:00Z",
+              "editCount": 0,
               "hidden": false,
               "id": "rev-101",
               "images": [
@@ -506,10 +496,6 @@
               "emoji": "📱",
               "featured": true,
               "id": "dt-1",
-              "imageHue": [
-                220,
-                260
-              ],
               "images": [
                 "https://picsum.photos/seed/dt-1-1/800/800"
               ],
@@ -532,10 +518,6 @@
               "emoji": "📱",
               "featured": true,
               "id": "lt-1",
-              "imageHue": [
-                200,
-                240
-              ],
               "images": [
                 "https://picsum.photos/seed/dt-1-1/800/800"
               ],
