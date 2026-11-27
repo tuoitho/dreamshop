@@ -263,6 +263,46 @@ services:
       retries: 5
       start_period: 10s
 
+  notification-service:
+    image: ecommerce/notification-service:${IMAGE_TAG:-latest}
+    build:
+      context: ../..
+      dockerfile: services/notification-service/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      identity-service:
+        condition: service_healthy
+    environment:
+      HTTP_ADDR: ":8087"
+      GRPC_ADDR: "0.0.0.0:50057"
+      DATABASE_URL: postgres://${POSTGRES_USER:-ecommerce}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/notification_db?sslmode=disable
+      RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-ecommerce}:${RABBITMQ_DEFAULT_PASS:?RABBITMQ_DEFAULT_PASS is required}@rabbitmq:5672/
+      REDIS_ADDR: "redis:6379"
+      IDENTITY_GRPC_ADDR: "identity-service:50054"
+      IDENTITY_GRPC_TIMEOUT: "500ms"
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-DreamShop <no-reply@dreamshop.local>}
+      ADMIN_ALERT_EMAIL: ${ADMIN_ALERT_EMAIL:-}
+      STOREFRONT_BASE_URL: ${STOREFRONT_BASE_URL:-/}
+      ADMIN_BASE_URL: ${ADMIN_BASE_URL:-/admin}
+    networks:
+      - ecommerce-prod-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8087/healthz > /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
   bff-service:
     image: ecommerce/bff-service:${IMAGE_TAG:-latest}
     build:
@@ -280,6 +320,8 @@ services:
         condition: service_healthy
       payment-service:
         condition: service_healthy
+      notification-service:
+        condition: service_healthy
     environment:
       BFF_HTTP_ADDR: ":8080"
       BFF_CATALOG_GRPC_ADDR: "catalog-service:50051"
@@ -292,6 +334,8 @@ services:
       BFF_ORDER_GRPC_TIMEOUT: "15s"
       BFF_PAYMENT_GRPC_ADDR: "payment-service:50056"
       BFF_PAYMENT_GRPC_TIMEOUT: "5s"
+      BFF_NOTIFICATION_GRPC_ADDR: "notification-service:50057"
+      BFF_NOTIFICATION_GRPC_TIMEOUT: "3s"
       BFF_STOREFRONT_BASE_URL: ${BFF_STOREFRONT_BASE_URL:-/}
     networks:
       - ecommerce-prod-net

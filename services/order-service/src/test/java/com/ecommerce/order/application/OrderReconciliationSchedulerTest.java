@@ -130,7 +130,7 @@ class OrderReconciliationSchedulerTest extends PostgresRabbitIntegrationTestSupp
                 "SELECT routing_key FROM outbox_events WHERE aggregate_id = ? ORDER BY routing_key ASC",
                 String.class,
                 staleStockId.toString());
-        assertThat(staleOutbox).containsExactly("order.payment.cancel_requested", "order.reservation.release_requested");
+        assertThat(staleOutbox).containsExactly("order.cancelled", "order.payment.cancel_requested", "order.reservation.release_requested");
 
         OrderEntity expUpdated = orderRepository.findById(expiredPaymentId).orElseThrow();
         assertThat(expUpdated.getStatus()).isEqualTo(OrderStatus.CANCELLED);
@@ -140,7 +140,7 @@ class OrderReconciliationSchedulerTest extends PostgresRabbitIntegrationTestSupp
                 "SELECT routing_key FROM outbox_events WHERE aggregate_id = ? ORDER BY routing_key ASC",
                 String.class,
                 expiredPaymentId.toString());
-        assertThat(expOutbox).containsExactly("order.payment.cancel_requested", "order.reservation.release_requested");
+        assertThat(expOutbox).containsExactly("order.cancelled", "order.payment.cancel_requested", "order.reservation.release_requested");
 
         assertThat(historyOf(jdbcTemplate, staleStockId)).containsExactly("PENDING_STOCK>CANCELLED:SYSTEM");
         assertThat(historyOf(jdbcTemplate, expiredPaymentId)).containsExactly("PENDING_PAYMENT>CANCELLED:SYSTEM");

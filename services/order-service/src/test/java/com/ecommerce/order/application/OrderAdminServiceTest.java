@@ -143,7 +143,7 @@ class OrderAdminServiceTest extends PostgresRabbitIntegrationTestSupport {
                 Integer.class, orderId, adminId)).isEqualTo(3);
         assertThat(jdbcTemplate.queryForList(
                 "SELECT routing_key FROM outbox_events WHERE aggregate_id = ? ORDER BY created_at",
-                String.class, orderId.toString())).containsExactly("order.delivered");
+                String.class, orderId.toString())).containsExactly("order.preparing", "order.shipping", "order.delivered");
         String deliveredSummary = jdbcTemplate.queryForObject(
                 """
                 SELECT payload->>'eventType'
@@ -204,6 +204,9 @@ class OrderAdminServiceTest extends PostgresRabbitIntegrationTestSupport {
         AdminUpdateOrderStatusResponse failed = update(adminId.toString(), shippingId, "SHIPPING", "DELIVERY_FAILED", "Khong lien lac duoc");
         assertThat(failed.getOrder().getStatus()).isEqualTo("DELIVERY_FAILED");
         assertThat(failed.getOrder().getPaymentStatus()).isEqualTo("UNPAID");
+        assertThat(jdbcTemplate.queryForList(
+                "SELECT routing_key FROM outbox_events WHERE aggregate_id = ? ORDER BY created_at",
+                String.class, shippingId.toString())).containsExactly("order.delivery_failed");
     }
 
     @Test
@@ -220,7 +223,7 @@ class OrderAdminServiceTest extends PostgresRabbitIntegrationTestSupport {
         assertThat(jdbcTemplate.queryForList(
                 "SELECT routing_key FROM outbox_events WHERE aggregate_id = ? ORDER BY routing_key",
                 String.class, orderId.toString()))
-                .containsExactly("order.payment.refund_requested", "order.stock.restock_requested");
+                .containsExactly("order.cancelled", "order.payment.refund_requested", "order.stock.restock_requested");
         assertThat(historyOf(jdbcTemplate, orderId)).containsExactly("PREPARING>CANCELLED:ADMIN");
     }
 

@@ -22,6 +22,7 @@ import { useAuth } from "@/hooks/use-auth"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { BrandLogo } from "@/components/layout/brand-logo"
+import { NotificationBell } from "@/components/layout/notification-bell"
 import { cn } from "@/lib/utils"
 
 const TOP_NAV_LINKS = [
@@ -230,6 +231,7 @@ export function SiteHeader() {
               </Link>
             </Button>
           )}
+          {isAuthenticated && <NotificationBell enabled={isAuthenticated} />}
           {!favoritesForbidden && (
             <Button
               variant="ghost"

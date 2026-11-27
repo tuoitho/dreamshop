@@ -59,7 +59,8 @@ class IdentityDatabaseMigrationTest extends PostgresIntegrationTestSupport {
                         "cart.item.remove", "cart.item.update", "cart.view",
                         "category.create", "category.delete", "category.update", "category.view",
                         "favorite.manage",
-                        "inventory.update", "inventory.view", "order.admin.update",
+                        "inventory.update", "inventory.view", "notification.admin.view",
+                        "order.admin.update",
                         "order.admin.view", "order.cancel", "order.create",
                         "order.view", "product.create", "product.delete",
                         "product.update", "product.view", "rbac.manage", "rbac.view",
@@ -71,7 +72,8 @@ class IdentityDatabaseMigrationTest extends PostgresIntegrationTestSupport {
                 order by child_name
                 """).query(String.class).list())
                 .contains("category.create", "category.delete", "category.update", "category.view",
-                        "inventory.update", "inventory.view", "product.create",
+                        "inventory.update", "inventory.view", "notification.admin.view",
+                        "product.create",
                         "product.delete", "product.update", "product.view",
                         "review.admin.moderate", "review.admin.view")
                 .doesNotContain("cart.clear", "cart.item.add", "cart.item.remove",

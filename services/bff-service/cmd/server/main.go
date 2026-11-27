@@ -9,6 +9,7 @@ import (
 	"ecommerce.local/bff-service/internal/config"
 	internalhttp "ecommerce.local/bff-service/internal/http"
 	"ecommerce.local/bff-service/internal/inventory"
+	"ecommerce.local/bff-service/internal/notification"
 	"ecommerce.local/bff-service/internal/order"
 	"ecommerce.local/bff-service/internal/payment"
 )
@@ -49,10 +50,16 @@ func main() {
 	}
 	defer paymentClient.Close()
 
-	mux := buildMux(cartClient, catalogClient, inventoryClient, orderClient, paymentClient, cfg.StorefrontBaseURL)
+	notificationClient, err := notification.NewClient(cfg.NotificationGRPCAddr, cfg.NotificationGRPCTimeout)
+	if err != nil {
+		log.Fatalf("failed to create notification client: %v", err)
+	}
+	defer notificationClient.Close()
+
+	mux := buildMux(cartClient, catalogClient, inventoryClient, orderClient, paymentClient, notificationClient, cfg.StorefrontBaseURL)
 
 	log.Printf(
-		"bff-service listening on %s; catalog=%s (%s), inventory=%s (%s), cart=%s (%s), order=%s (%s), payment=%s (%s)",
+		"bff-service listening on %s; catalog=%s (%s), inventory=%s (%s), cart=%s (%s), order=%s (%s), payment=%s (%s), notification=%s (%s)",
 		cfg.HTTPAddr,
 		cfg.CatalogGRPCAddr,
 		cfg.CatalogGRPCTimeout,
@@ -64,6 +71,8 @@ func main() {
 		cfg.OrderGRPCTimeout,
 		cfg.PaymentGRPCAddr,
 		cfg.PaymentGRPCTimeout,
+		cfg.NotificationGRPCAddr,
+		cfg.NotificationGRPCTimeout,
 	)
 	if err := http.ListenAndServe(cfg.HTTPAddr, mux); err != nil {
 		log.Fatalf("server failed: %v", err)
@@ -76,6 +85,7 @@ func buildMux(
 	inventoryClient inventory.Client,
 	orderClient order.Client,
 	paymentClient payment.Client,
+	notificationClient notification.Client,
 	storefrontBaseURL string,
 ) *http.ServeMux {
 	healthHandler := internalhttp.NewHealthHandler("bff-service")
@@ -91,6 +101,7 @@ func buildMux(
 	adminOrdersHandler := internalhttp.NewAdminOrdersHandler(orderClient)
 	reviewsHandler := internalhttp.NewReviewsHandler(catalogClient)
 	adminReviewsHandler := internalhttp.NewAdminReviewsHandler(catalogClient)
+	notificationsHandler := internalhttp.NewNotificationsHandler(notificationClient, storefrontBaseURL)
 
 	mux := http.NewServeMux()
 	mux.Handle("/healthz", healthHandler)
@@ -106,5 +117,6 @@ func buildMux(
 	adminInventoryHandler.Register(mux)
 	adminOrdersHandler.Register(mux)
 	adminReviewsHandler.Register(mux)
+	notificationsHandler.Register(mux)
 	return mux
 }

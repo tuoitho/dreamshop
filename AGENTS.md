@@ -40,6 +40,9 @@ Detailed steering documents translate those decisions into implementation rules.
   saga orchestration, and transactional outbox ownership.
 - `services/payment-service/`: Go; MoMo payment sessions, HMAC callback
   verification, payment tombstones, and transactional outbox ownership.
+- `services/notification-service/`: Go; RabbitMQ event-driven email (Mailpit in
+  local dev), customer/admin in-app notifications, one-time WebSocket tickets,
+  and realtime gRPC streaming.
 - `services/bff-service/`: Go; client-specific commerce composition and REST
   adaptation.
 - `services/catalog-service/`: Go; product/catalog data and catalog caching.
@@ -182,6 +185,7 @@ on Linux/WSL) and verify the listed health endpoint after startup.
 | order-service | `8083` (mgmt `8093`) | `127.0.0.1:50055` | Actuator health is isolated on `:8093`; BFF calls Order over private gRPC. |
 | cart-service | `8084` | `127.0.0.1:50053` | BFF calls Cart directly over gRPC. |
 | payment-service | `8086` | `127.0.0.1:50056` | Order creates MoMo sessions and BFF forwards MoMo callbacks over private gRPC. |
+| notification-service | `8087` | `127.0.0.1:50057` | Consumes RabbitMQ order/payment events (`notification.events`), sends SMTP email via Mailpit, and streams realtime notifications to BFF. |
 | ecommerce-fe | `5173` | - | Storefront browser development server. |
 | admin-fe | `5174` | - | Administrative dashboard browser development server (production Kong `/admin`). |
 | Kong | proxy `8000`; admin `8001` | - | Public local ingress. |
@@ -189,6 +193,7 @@ on Linux/WSL) and verify the listed health endpoint after startup.
 | Redis | `6379` | - | |
 | RabbitMQ | AMQP `5672`; management `15672` | - | |
 | MinIO | API `9000`; console `127.0.0.1:9001` | - | S3-compatible object storage (`product-media` bucket; production Kong `/product-media`). |
+| Mailpit | SMTP `1025`; UI `127.0.0.1:8025` | - | Local SMTP sink and web UI for inspecting emails sent by `notification-service`. |
 
 - The browser calls public APIs only through `http://localhost:8000/api/v1`
   (or same-origin `/api/v1` in production Compose), covering Identity auth,

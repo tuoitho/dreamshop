@@ -1,0 +1,235 @@
+{
+  "domain": "bff-notifications",
+  "snapshots": {
+    "admin_notifications_forbidden_403": {
+      "service": "bff-service",
+      "endpoint": "GET /api/v1/admin/notifications",
+      "status": 403,
+      "responseBody": {
+        "code": "NOTIFICATION_PERMISSION_DENIED",
+        "message": "You do not have permission to view admin notifications.",
+        "traceId": "8ad236f9ca4f22fa"
+      }
+    },
+    "admin_notifications_list_200": {
+      "service": "bff-service",
+      "endpoint": "GET /api/v1/admin/notifications",
+      "status": 200,
+      "responseBody": {
+        "data": {
+          "items": [
+            {
+              "actionUrl": "/orders?orderId=ord-9",
+              "audience": "ADMIN",
+              "body": "Hoàn tiền tự động cho đơn ORD-20261127-009 thất bại (MoMo 503). Vui lòng thực hiện hoàn tiền thủ công trên Admin Console.",
+              "createdAt": "2026-11-27T05:10:00Z",
+              "eventType": "PaymentRefundFailed",
+              "id": "22222222-2222-4222-8222-222222222222",
+              "read": false,
+              "referenceId": "ord-9",
+              "referenceType": "ORDER",
+              "severity": "CRITICAL",
+              "title": "CẦN XỬ LÝ: Hoàn tiền MoMo thất bại #ORD-20261127-009"
+            },
+            {
+              "actionUrl": "/orders?orderId=ord-8",
+              "audience": "ADMIN",
+              "body": "Giao dịch thanh toán MoMo cho đơn ORD-20261127-008 thất bại.",
+              "createdAt": "2026-11-27T04:10:00Z",
+              "eventType": "PaymentFailed",
+              "id": "22222222-2222-4222-8222-222222222223",
+              "read": true,
+              "readAt": "2026-11-27T04:12:00Z",
+              "referenceId": "ord-8",
+              "referenceType": "ORDER",
+              "severity": "WARNING",
+              "title": "Thanh toán MoMo thất bại #ORD-20261127-008"
+            }
+          ],
+          "page": 1,
+          "pageSize": 20,
+          "totalItems": 2,
+          "totalPages": 1,
+          "unreadCount": 1
+        },
+        "message": "Admin notifications loaded."
+      }
+    },
+    "admin_notifications_mark_read_200": {
+      "service": "bff-service",
+      "endpoint": "PATCH /api/v1/admin/notifications/{id}/read",
+      "status": 200,
+      "responseBody": {
+        "data": {
+          "notification": {
+            "actionUrl": "/orders?orderId=ord-8",
+            "audience": "ADMIN",
+            "body": "Giao dịch thanh toán MoMo cho đơn ORD-20261127-008 thất bại.",
+            "createdAt": "2026-11-27T04:10:00Z",
+            "eventType": "PaymentFailed",
+            "id": "22222222-2222-4222-8222-222222222223",
+            "read": true,
+            "readAt": "2026-11-27T04:12:00Z",
+            "referenceId": "ord-8",
+            "referenceType": "ORDER",
+            "severity": "WARNING",
+            "title": "Thanh toán MoMo thất bại #ORD-20261127-008"
+          },
+          "unreadCount": 0
+        },
+        "message": "Đã đánh dấu cảnh báo đã đọc."
+      }
+    },
+    "admin_notifications_read_all_200": {
+      "service": "bff-service",
+      "endpoint": "POST /api/v1/admin/notifications/read-all",
+      "status": 200,
+      "responseBody": {
+        "data": {
+          "unreadCount": 0,
+          "updatedCount": 1
+        },
+        "message": "Đã đánh dấu tất cả cảnh báo là đã đọc."
+      }
+    },
+    "admin_notifications_unread_count_200": {
+      "service": "bff-service",
+      "endpoint": "GET /api/v1/admin/notifications/unread-count",
+      "status": 200,
+      "responseBody": {
+        "data": {
+          "unreadCount": 1
+        },
+        "message": "Admin unread count loaded."
+      }
+    },
+    "admin_notifications_ws_ticket_200": {
+      "service": "bff-service",
+      "endpoint": "POST /api/v1/admin/notifications/ws-ticket",
+      "status": 200,
+      "responseBody": {
+        "data": {
+          "expiresInSeconds": 30,
+          "ticket": "ws-ticket-demo-001",
+          "wsPath": "/api/v1/ws/notifications"
+        },
+        "message": "Admin WebSocket ticket issued."
+      }
+    },
+    "notifications_list_200": {
+      "service": "bff-service",
+      "endpoint": "GET /api/v1/notifications",
+      "status": 200,
+      "responseBody": {
+        "data": {
+          "items": [
+            {
+              "actionUrl": "/don-hang/ord-1",
+              "audience": "CUSTOMER",
+              "body": "Đơn hàng ORD-20261127-001 đã giao thành công. Hãy chia sẻ trải nghiệm của bạn bằng cách đánh giá sản phẩm nhé!",
+              "createdAt": "2026-11-27T05:00:00Z",
+              "eventType": "OrderDelivered",
+              "id": "11111111-1111-4111-8111-111111111111",
+              "read": false,
+              "referenceId": "ord-1",
+              "referenceType": "ORDER",
+              "severity": "SUCCESS",
+              "title": "Giao thành công #ORD-20261127-001 — Đánh giá ngay!"
+            },
+            {
+              "actionUrl": "/don-hang/ord-0",
+              "audience": "CUSTOMER",
+              "body": "Đơn hàng ORD-20261127-000 đã được xác nhận và đang được chuẩn bị.",
+              "createdAt": "2026-11-27T04:00:00Z",
+              "eventType": "OrderConfirmed",
+              "id": "11111111-1111-4111-8111-111111111112",
+              "read": true,
+              "readAt": "2026-11-27T04:05:00Z",
+              "referenceId": "ord-0",
+              "referenceType": "ORDER",
+              "severity": "INFO",
+              "title": "Đơn hàng #ORD-20261127-000 đã được xác nhận"
+            }
+          ],
+          "page": 1,
+          "pageSize": 20,
+          "totalItems": 2,
+          "totalPages": 1,
+          "unreadCount": 1
+        },
+        "message": "Notifications loaded."
+      }
+    },
+    "notifications_mark_read_200": {
+      "service": "bff-service",
+      "endpoint": "PATCH /api/v1/notifications/{id}/read",
+      "status": 200,
+      "responseBody": {
+        "data": {
+          "notification": {
+            "actionUrl": "/don-hang/ord-0",
+            "audience": "CUSTOMER",
+            "body": "Đơn hàng ORD-20261127-000 đã được xác nhận và đang được chuẩn bị.",
+            "createdAt": "2026-11-27T04:00:00Z",
+            "eventType": "OrderConfirmed",
+            "id": "11111111-1111-4111-8111-111111111112",
+            "read": true,
+            "readAt": "2026-11-27T04:05:00Z",
+            "referenceId": "ord-0",
+            "referenceType": "ORDER",
+            "severity": "INFO",
+            "title": "Đơn hàng #ORD-20261127-000 đã được xác nhận"
+          },
+          "unreadCount": 0
+        },
+        "message": "Đã đánh dấu thông báo đã đọc."
+      }
+    },
+    "notifications_read_all_200": {
+      "service": "bff-service",
+      "endpoint": "POST /api/v1/notifications/read-all",
+      "status": 200,
+      "responseBody": {
+        "data": {
+          "unreadCount": 0,
+          "updatedCount": 1
+        },
+        "message": "Đã đánh dấu tất cả thông báo là đã đọc."
+      }
+    },
+    "notifications_unauthorized_401": {
+      "service": "bff-service",
+      "endpoint": "GET /api/v1/notifications",
+      "status": 401,
+      "responseBody": {
+        "code": "UNAUTHORIZED",
+        "message": "Authentication is required.",
+        "traceId": "ef75507bb146897f"
+      }
+    },
+    "notifications_unread_count_200": {
+      "service": "bff-service",
+      "endpoint": "GET /api/v1/notifications/unread-count",
+      "status": 200,
+      "responseBody": {
+        "data": {
+          "unreadCount": 1
+        },
+        "message": "Unread count loaded."
+      }
+    },
+    "notifications_ws_ticket_200": {
+      "service": "bff-service",
+      "endpoint": "POST /api/v1/notifications/ws-ticket",
+      "status": 200,
+      "responseBody": {
+        "data": {
+          "expiresInSeconds": 30,
+          "ticket": "ws-ticket-demo-001",
+          "wsPath": "/api/v1/ws/notifications"
+        },
+        "message": "WebSocket ticket issued."
+      }
+    }
+  }
+}

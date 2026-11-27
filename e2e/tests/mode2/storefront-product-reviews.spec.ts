@@ -122,6 +122,25 @@ test.describe("Mode 2 (Shape-Locked Mock): Storefront Product Reviews & Photo Up
       },
       {
         method: "GET",
+        path: "/api/v1/notifications",
+        stub: {
+          status: 200,
+          body: {
+            data: { items: [], page: 1, pageSize: 20, totalItems: 0, totalPages: 0, unreadCount: 0 },
+            message: "Notifications loaded.",
+          },
+        },
+      },
+      {
+        method: "POST",
+        path: "/api/v1/notifications/ws-ticket",
+        stub: {
+          status: 503,
+          body: { code: "NOTIFICATION_UNAVAILABLE", message: "Stubbed in reviews spec", traceId: "stub" },
+        },
+      },
+      {
+        method: "GET",
         path: "/api/v1/storefront/products",
         handle: () => ({ snapshot: "storefront_products_200" }),
       },

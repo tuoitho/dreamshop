@@ -181,6 +181,23 @@ func runWithDeps(args []string, in io.Reader, out, errOut io.Writer, baseEnv []s
 
 		return launch(filepath.Join(root, "services", "payment-service"), formatEnv(env), "go", "run", "./cmd/server")
 
+	case "notification-service":
+		setDefaultEnv(env, "DATABASE_URL", "postgres://ecommerce:change-me-local-only@127.0.0.1:5432/notification_db?sslmode=disable")
+		setDefaultEnv(env, "RABBITMQ_URL", "amqp://ecommerce:change-me-local-only@127.0.0.1:5672/")
+		setDefaultEnv(env, "REDIS_ADDR", "127.0.0.1:6379")
+		setDefaultEnv(env, "HTTP_ADDR", ":8087")
+		setDefaultEnv(env, "GRPC_ADDR", "127.0.0.1:50057")
+		setDefaultEnv(env, "IDENTITY_GRPC_ADDR", "127.0.0.1:50054")
+		setDefaultEnv(env, "IDENTITY_GRPC_TIMEOUT", "500ms")
+		setDefaultEnv(env, "SMTP_HOST", "127.0.0.1")
+		setDefaultEnv(env, "SMTP_PORT", "1025")
+		setDefaultEnv(env, "SMTP_FROM", "DreamShop <no-reply@dreamshop.local>")
+		setDefaultEnv(env, "ADMIN_ALERT_EMAIL", "admin@example.com")
+		setDefaultEnv(env, "STOREFRONT_BASE_URL", "http://localhost:5173")
+		setDefaultEnv(env, "ADMIN_BASE_URL", "http://localhost:5174")
+
+		return launch(filepath.Join(root, "services", "notification-service"), formatEnv(env), "go", "run", "./cmd/server")
+
 	case "catalog-service":
 		setDefaultEnv(env, "DATABASE_URL", "postgres://ecommerce:change-me-local-only@127.0.0.1:5432/catalog_db?sslmode=disable")
 		setDefaultEnv(env, "RABBITMQ_URL", "amqp://ecommerce:change-me-local-only@127.0.0.1:5672/")
@@ -234,6 +251,8 @@ func runWithDeps(args []string, in io.Reader, out, errOut io.Writer, baseEnv []s
 		setDefaultEnv(env, "BFF_ORDER_GRPC_TIMEOUT", "15s")
 		setDefaultEnv(env, "BFF_PAYMENT_GRPC_ADDR", "127.0.0.1:50056")
 		setDefaultEnv(env, "BFF_PAYMENT_GRPC_TIMEOUT", "5s")
+		setDefaultEnv(env, "BFF_NOTIFICATION_GRPC_ADDR", "127.0.0.1:50057")
+		setDefaultEnv(env, "BFF_NOTIFICATION_GRPC_TIMEOUT", "3s")
 		setDefaultEnv(env, "BFF_STOREFRONT_BASE_URL", "http://localhost:5173")
 
 		return launch(filepath.Join(root, "services", "bff-service"), formatEnv(env), "go", "run", "./cmd/server")
@@ -263,6 +282,8 @@ func normalizeService(s string) string {
 		return "order-service"
 	case "payment", "payment-service":
 		return "payment-service"
+	case "notification", "notification-service":
+		return "notification-service"
 	case "catalog", "catalog-service":
 		return "catalog-service"
 	case "inventory", "inventory-service":

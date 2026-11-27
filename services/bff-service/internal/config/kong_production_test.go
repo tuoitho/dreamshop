@@ -208,6 +208,24 @@ func TestProductionKongConsolidatesServicesWithStripPathFalseAndServesSPA(t *tes
 			methods:   []string{"GET", "PUT", "PATCH"},
 			protected: true,
 		},
+		"notifications-api": {
+			service:   "bff-service",
+			paths:     []string{"/api/v1/notifications"},
+			methods:   []string{"GET", "POST", "PATCH"},
+			protected: true,
+		},
+		"admin-notifications-api": {
+			service:   "bff-service",
+			paths:     []string{"/api/v1/admin/notifications"},
+			methods:   []string{"GET", "POST", "PATCH"},
+			protected: true,
+		},
+		"notifications-ws": {
+			service:   "bff-service",
+			paths:     []string{"~/api/v1/ws/notifications$"},
+			methods:   []string{"GET"},
+			protected: false,
+		},
 		"product-media-storage": {
 			service:           "minio",
 			paths:             []string{"/product-media"},

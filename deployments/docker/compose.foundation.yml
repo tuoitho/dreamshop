@@ -83,6 +83,15 @@ services:
       timeout: 5s
       retries: 5
 
+  mailpit:
+    image: ${MAILPIT_IMAGE:-axllent/mailpit:latest}
+    container_name: ecommerce-mailpit
+    ports:
+      - "1025:1025"
+      - "127.0.0.1:8025:8025"
+    networks:
+      - ecommerce-net
+
   kong:
     build:
       context: ../kong

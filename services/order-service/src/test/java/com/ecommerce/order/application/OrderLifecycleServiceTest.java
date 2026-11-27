@@ -47,7 +47,7 @@ class OrderLifecycleServiceTest extends PostgresRabbitIntegrationTestSupport {
         assertThat(detail.getStatus()).isEqualTo("CANCELLED");
         assertThat(detail.getCancelReason()).isEqualTo("Doi y");
         assertThat(detail.getStatusHistoryList()).hasSize(1);
-        assertThat(routingKeys(orderId)).containsExactly("order.reservation.release_requested");
+        assertThat(routingKeys(orderId)).containsExactly("order.cancelled", "order.reservation.release_requested");
         assertThat(orderRepository.findById(orderId).orElseThrow().getPaymentStatus()).isEqualTo(PaymentStatus.UNPAID);
         assertThat(historyOf(jdbcTemplate, orderId)).containsExactly("PENDING_CONFIRMATION>CANCELLED:CUSTOMER");
     }
@@ -60,7 +60,7 @@ class OrderLifecycleServiceTest extends PostgresRabbitIntegrationTestSupport {
 
         lifecycleService.cancelByCustomer(userId, orderId, "");
 
-        assertThat(routingKeys(orderId)).containsExactly("order.stock.restock_requested");
+        assertThat(routingKeys(orderId)).containsExactly("order.cancelled", "order.stock.restock_requested");
         assertThat(orderRepository.findById(orderId).orElseThrow().getCancelReason()).isEqualTo("USER_CANCELLED");
     }
 
@@ -72,7 +72,7 @@ class OrderLifecycleServiceTest extends PostgresRabbitIntegrationTestSupport {
 
         lifecycleService.cancelByCustomer(userId, orderId, "Doi y");
 
-        assertThat(routingKeys(orderId)).containsExactly("order.payment.refund_requested", "order.stock.restock_requested");
+        assertThat(routingKeys(orderId)).containsExactly("order.cancelled", "order.payment.refund_requested", "order.stock.restock_requested");
         assertThat(orderRepository.findById(orderId).orElseThrow().getPaymentStatus()).isEqualTo(PaymentStatus.REFUND_REQUIRED);
     }
 
@@ -86,7 +86,7 @@ class OrderLifecycleServiceTest extends PostgresRabbitIntegrationTestSupport {
 
         OrderEntity order = orderRepository.findById(orderId).orElseThrow();
         assertThat(order.getPayUrl()).isEmpty();
-        assertThat(routingKeys(orderId)).containsExactly("order.payment.cancel_requested", "order.reservation.release_requested");
+        assertThat(routingKeys(orderId)).containsExactly("order.cancelled", "order.payment.cancel_requested", "order.reservation.release_requested");
     }
 
     @Test

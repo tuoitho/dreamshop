@@ -138,6 +138,10 @@ class PaymentEventConsumerTest extends PostgresRabbitIntegrationTestSupport {
 
         assertThat(orderRepository.findById(orderId).orElseThrow().getStatus()).isEqualTo(OrderStatus.CANCELLED);
         assertThat(historyOf(jdbcTemplate, orderId)).containsExactly("PENDING_PAYMENT>CANCELLED:SYSTEM");
+        assertThat(jdbcTemplate.queryForList(
+                "SELECT routing_key FROM outbox_events WHERE aggregate_id = ? ORDER BY routing_key ASC",
+                String.class,
+                orderId.toString())).containsExactly("order.cancelled", "order.reservation.release_requested");
     }
 
     @Test
@@ -185,7 +189,7 @@ class PaymentEventConsumerTest extends PostgresRabbitIntegrationTestSupport {
                 "SELECT routing_key FROM outbox_events WHERE aggregate_id = ? ORDER BY routing_key ASC",
                 String.class,
                 pendingId.toString());
-        assertThat(routingKeys).containsExactly("order.payment.cancel_requested", "order.reservation.release_requested");
+        assertThat(routingKeys).containsExactly("order.cancelled", "order.payment.cancel_requested", "order.reservation.release_requested");
 
         UUID shippingId = seedOrder(userId, "ORD-20261105-SHIP01", OrderStatus.SHIPPING, PaymentMethod.COD, PaymentStatus.UNPAID);
         assertThatThrownBy(() -> orchestrator.cancelOrder(userId.toString(), shippingId.toString(), "Muon huy"))

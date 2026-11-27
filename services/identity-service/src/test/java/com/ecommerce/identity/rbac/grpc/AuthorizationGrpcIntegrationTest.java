@@ -4,6 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.ecommerce.contracts.identity.v1.AuthorizationServiceGrpc;
 import com.ecommerce.contracts.identity.v1.CheckPermissionRequest;
+import com.ecommerce.contracts.identity.v1.GetUserRequest;
+import com.ecommerce.contracts.identity.v1.GetUserResponse;
+import com.ecommerce.contracts.identity.v1.IdentityServiceGrpc;
 import com.ecommerce.identity.rbac.support.RbacTestData;
 import com.ecommerce.identity.support.PostgresIntegrationTestSupport;
 import io.grpc.ManagedChannel;
@@ -34,6 +37,8 @@ class AuthorizationGrpcIntegrationTest extends PostgresIntegrationTestSupport {
                 + "(id, email, normalized_email, password_hash, status, created_at, updated_at) "
                 + "values (?, ?, ?, ?, 'ACTIVE', now(), now())", USER_ID,
                 "grpc-customer@example.com", "grpc-customer@example.com", "hash");
+        jdbcTemplate.update("insert into identity_profiles (user_id, full_name) values (?, ?)",
+                USER_ID, "Grpc Customer");
         jdbcTemplate.update("insert into auth_assignments (user_id, item_name, created_at) values (?, 'CUSTOMER', now())",
                 USER_ID);
         channel = ManagedChannelBuilder.forAddress("127.0.0.1", lifecycle.localPort())
@@ -64,5 +69,19 @@ class AuthorizationGrpcIntegrationTest extends PostgresIntegrationTestSupport {
                 + "where parent_name = 'CUSTOMER' and child_name = 'cart.item.add'");
 
         assertThat(stub.checkPermission(request).getAllowed()).isFalse();
+    }
+
+    @Test
+    void servesIdentityGetUserOnTheSameGrpcChannel() {
+        IdentityServiceGrpc.IdentityServiceBlockingStub identityStub =
+                IdentityServiceGrpc.newBlockingStub(channel);
+
+        GetUserResponse response = identityStub.getUser(GetUserRequest.newBuilder()
+                .setUserId(USER_ID.toString())
+                .build());
+
+        assertThat(response.getUserId()).isEqualTo(USER_ID.toString());
+        assertThat(response.getEmail()).isEqualTo("grpc-customer@example.com");
+        assertThat(response.getFullName()).isEqualTo("Grpc Customer");
     }
 }

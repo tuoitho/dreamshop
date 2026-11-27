@@ -1,4 +1,4 @@
-.PHONY: infra-up infra-down infra-logs prod-config prod-up prod-down prod-logs identity order payment catalog inventory cart bff fe admin-fe identity-keys proto lint verify e2e-live check-boundaries up down help
+.PHONY: infra-up infra-down infra-logs prod-config prod-up prod-down prod-logs identity order payment notification catalog inventory cart bff fe admin-fe identity-keys proto lint verify e2e-live check-boundaries up down help
 
 PROD_ENV_FILE ?= .env.production
 
@@ -33,6 +33,9 @@ order:
 
 payment:
 	go run ./scripts/start-local -service payment-service
+
+notification:
+	go run ./scripts/start-local -service notification-service
 
 catalog:
 	go run ./scripts/start-local -service catalog-service

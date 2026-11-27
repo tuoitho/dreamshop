@@ -10,11 +10,13 @@ import (
 	"ecommerce.local/bff-service/internal/cart"
 	"ecommerce.local/bff-service/internal/catalog"
 	"ecommerce.local/bff-service/internal/inventory"
+	"ecommerce.local/bff-service/internal/notification"
 	"ecommerce.local/bff-service/internal/order"
 	"ecommerce.local/bff-service/internal/payment"
 	cartv1 "ecommerce.local/contracts/go/cart/v1"
 	catalogv1 "ecommerce.local/contracts/go/catalog/v1"
 	inventoryv1 "ecommerce.local/contracts/go/inventory/v1"
+	notificationv1 "ecommerce.local/contracts/go/notification/v1"
 	orderv1 "ecommerce.local/contracts/go/order/v1"
 	paymentv1 "ecommerce.local/contracts/go/payment/v1"
 )
@@ -181,14 +183,48 @@ func (fakePaymentClient) HandleMomoCallback(context.Context, *paymentv1.HandleMo
 	return &paymentv1.HandleMomoCallbackResponse{OrderId: "ord-1", PaymentStatus: "SUCCEEDED", RedirectResult: "success"}, nil
 }
 
+type fakeNotificationClient struct{}
+
+func (fakeNotificationClient) ListNotifications(context.Context, *notificationv1.ListNotificationsRequest) (*notificationv1.ListNotificationsResponse, error) {
+	return &notificationv1.ListNotificationsResponse{Page: 1, PageSize: 20}, nil
+}
+func (fakeNotificationClient) GetUnreadCount(context.Context, string) (*notificationv1.GetUnreadCountResponse, error) {
+	return &notificationv1.GetUnreadCountResponse{}, nil
+}
+func (fakeNotificationClient) MarkNotificationRead(context.Context, string, string) (*notificationv1.MarkNotificationReadResponse, error) {
+	return &notificationv1.MarkNotificationReadResponse{}, nil
+}
+func (fakeNotificationClient) MarkAllNotificationsRead(context.Context, string) (*notificationv1.MarkAllNotificationsReadResponse, error) {
+	return &notificationv1.MarkAllNotificationsReadResponse{}, nil
+}
+func (fakeNotificationClient) ListAdminNotifications(context.Context, *notificationv1.ListAdminNotificationsRequest) (*notificationv1.ListAdminNotificationsResponse, error) {
+	return &notificationv1.ListAdminNotificationsResponse{Page: 1, PageSize: 20}, nil
+}
+func (fakeNotificationClient) GetAdminUnreadCount(context.Context, string) (*notificationv1.GetAdminUnreadCountResponse, error) {
+	return &notificationv1.GetAdminUnreadCountResponse{}, nil
+}
+func (fakeNotificationClient) MarkAdminNotificationRead(context.Context, string, string) (*notificationv1.MarkAdminNotificationReadResponse, error) {
+	return &notificationv1.MarkAdminNotificationReadResponse{}, nil
+}
+func (fakeNotificationClient) MarkAllAdminNotificationsRead(context.Context, string) (*notificationv1.MarkAllAdminNotificationsReadResponse, error) {
+	return &notificationv1.MarkAllAdminNotificationsReadResponse{}, nil
+}
+func (fakeNotificationClient) CreateWebSocketTicket(context.Context, string, string) (*notificationv1.CreateWebSocketTicketResponse, error) {
+	return &notificationv1.CreateWebSocketTicketResponse{Ticket: "t-1", ExpiresInSeconds: 30}, nil
+}
+func (fakeNotificationClient) StreamNotifications(context.Context, string) (notification.Stream, error) {
+	return nil, notification.ErrInvalidWSTicket
+}
+
 var _ cart.Client = fakeCartClient{}
 var _ catalog.Client = fakeCatalogClient{}
 var _ inventory.Client = fakeInventoryClient{}
 var _ order.Client = fakeOrderClient{}
 var _ payment.Client = fakePaymentClient{}
+var _ notification.Client = fakeNotificationClient{}
 
 func TestBuildMuxMakesCanonicalRoutesReachableAndRejectsLegacyPaths(t *testing.T) {
-	mux := buildMux(fakeCartClient{}, fakeCatalogClient{}, fakeInventoryClient{}, fakeOrderClient{}, fakePaymentClient{}, "http://localhost:5173")
+	mux := buildMux(fakeCartClient{}, fakeCatalogClient{}, fakeInventoryClient{}, fakeOrderClient{}, fakePaymentClient{}, fakeNotificationClient{}, "http://localhost:5173")
 
 	for _, tc := range []struct {
 		method string
@@ -211,6 +247,11 @@ func TestBuildMuxMakesCanonicalRoutesReachableAndRejectsLegacyPaths(t *testing.T
 		{method: http.MethodGet, path: "/api/v1/admin/orders", status: http.StatusUnauthorized},
 		{method: http.MethodPost, path: "/api/v1/admin/orders/ord-1/refund", caller: "admin-1", status: http.StatusOK},
 		{method: http.MethodPost, path: "/api/v1/admin/orders/ord-1/refund", status: http.StatusUnauthorized},
+		{method: http.MethodGet, path: "/api/v1/notifications", caller: "user-1", status: http.StatusOK},
+		{method: http.MethodGet, path: "/api/v1/notifications", status: http.StatusUnauthorized},
+		{method: http.MethodGet, path: "/api/v1/admin/notifications", caller: "admin-1", status: http.StatusOK},
+		{method: http.MethodGet, path: "/api/v1/admin/notifications", status: http.StatusUnauthorized},
+		{method: http.MethodGet, path: "/api/v1/ws/notifications", status: http.StatusUnauthorized},
 		{method: http.MethodGet, path: "/", caller: "user-1", status: http.StatusNotFound},
 		{method: http.MethodGet, path: "/products", status: http.StatusNotFound},
 		{method: http.MethodGet, path: "/api/v1/cart/unknown", caller: "user-1", status: http.StatusNotFound},

@@ -17,6 +17,7 @@ import {
 } from "lucide-react"
 import { useEffect, useMemo, useRef, useState, type ComponentType } from "react"
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom"
+import { AdminNotificationBell } from "@/components/layout/admin-notification-bell"
 import { BrandLogo } from "@/components/layout/brand-logo"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/hooks/use-auth"
@@ -437,6 +438,8 @@ export function AdminShell() {
           </div>
 
           <div className="flex shrink-0 items-center gap-2.5">
+            <AdminNotificationBell enabled={can("notification.admin.view")} />
+
             <div className="hidden items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50/70 px-2.5 py-1 text-[11px] font-medium text-emerald-700 md:flex">
               <span className="size-1.5 rounded-full bg-emerald-500" />
               <span>Gateway Live</span>

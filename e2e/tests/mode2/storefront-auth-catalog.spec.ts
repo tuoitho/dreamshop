@@ -88,6 +88,25 @@ function buildStorefrontRoutes(page: Page): ContractRoute[] {
       unauthenticatedSnapshot: "bff_unauthenticated_401",
       handle: () => ({ snapshot: "favorites_get_200" }),
     },
+    {
+      method: "GET",
+      path: "/api/v1/notifications",
+      stub: {
+        status: 200,
+        body: {
+          data: { items: [], page: 1, pageSize: 20, totalItems: 0, totalPages: 0, unreadCount: 0 },
+          message: "Notifications loaded.",
+        },
+      },
+    },
+    {
+      method: "POST",
+      path: "/api/v1/notifications/ws-ticket",
+      stub: {
+        status: 503,
+        body: { code: "NOTIFICATION_UNAVAILABLE", message: "Stubbed in auth/catalog spec", traceId: "stub" },
+      },
+    },
   ]
 }
 

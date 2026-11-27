@@ -446,3 +446,55 @@ export interface ReviewMediaPresignResult {
   objectKey: string
   expiresInSeconds: number
 }
+
+export type NotificationSeverity = "INFO" | "SUCCESS" | "WARNING" | "CRITICAL"
+
+export interface NotificationItem {
+  id: string
+  audience: "CUSTOMER" | "ADMIN" | string
+  eventType: string
+  severity: NotificationSeverity | string
+  title: string
+  body: string
+  actionUrl: string
+  referenceType: string
+  referenceId: string
+  read: boolean
+  readAt?: string
+  createdAt: string
+}
+
+export interface NotificationPage {
+  items: NotificationItem[]
+  page: number
+  pageSize: number
+  totalItems: number
+  totalPages: number
+  unreadCount: number
+}
+
+export interface NotificationUnreadCountResult {
+  unreadCount: number
+}
+
+export interface MarkNotificationReadResult {
+  notification: NotificationItem
+  unreadCount: number
+}
+
+export interface MarkAllNotificationsReadResult {
+  updatedCount: number
+  unreadCount: number
+}
+
+export interface NotificationWSTicketResult {
+  ticket: string
+  expiresInSeconds: number
+  wsPath: string
+}
+
+export interface NotificationWSFrame {
+  event: "connected" | "notification" | "ping" | string
+  notification?: NotificationItem
+  unreadCount?: number
+}

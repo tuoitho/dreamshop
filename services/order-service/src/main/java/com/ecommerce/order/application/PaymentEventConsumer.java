@@ -129,6 +129,13 @@ public class PaymentEventConsumer {
                         order.getId(),
                         "PAYMENT_FAILED",
                         now);
+                txStepService.insertOrderStatusOutbox(
+                        order,
+                        "OrderCancelled",
+                        RabbitMqConfig.RK_ORDER_CANCELLED,
+                        "PAYMENT_FAILED",
+                        ActorType.SYSTEM.name(),
+                        now);
                 txStepService.registerOutboxWakeupAfterCommit();
             }
         } else if (RabbitMqConfig.RK_PAYMENT_REFUNDED.equals(routingKey) || "PaymentRefunded".equals(eventType)) {

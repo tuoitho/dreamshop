@@ -348,6 +348,33 @@ public class OrderTransactionStepService {
         saveOutboxEvent(eventId, "OrderDelivered", RabbitMqConfig.RK_ORDER_DELIVERED, order.getId().toString(), data, now);
     }
 
+    public void insertOrderStatusOutbox(
+            OrderEntity order,
+            String eventType,
+            String routingKey,
+            String reason,
+            String actorType,
+            Instant now) {
+        UUID eventId = UUID.randomUUID();
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("orderId", order.getId().toString());
+        data.put("orderCode", order.getOrderCode());
+        data.put("userId", order.getUserId().toString());
+        data.put("recipientName", order.getRecipientName() == null ? "" : order.getRecipientName());
+        data.put("status", order.getStatus().name());
+        data.put("paymentMethod", order.getPaymentMethod().name());
+        data.put("paymentStatus", order.getPaymentStatus().name());
+        data.put("totalAmountMinor", order.getTotalAmountMinor());
+        data.put("currency", order.getCurrency());
+        data.put("shippingCarrier", order.getShippingCarrier() == null ? "" : order.getShippingCarrier());
+        data.put("trackingNumber", order.getTrackingNumber() == null ? "" : order.getTrackingNumber());
+        data.put("reason", reason == null ? "" : reason);
+        data.put("actorType", actorType == null ? "" : actorType);
+        data.put("occurredAt", now.toString());
+
+        saveOutboxEvent(eventId, eventType, routingKey, order.getId().toString(), data, now);
+    }
+
     private void insertOrderItemsEvent(OrderEntity order, String eventType, String routingKey, Instant now) {
         UUID eventId = UUID.randomUUID();
         List<Map<String, Object>> itemRefs = order.getItems().stream()

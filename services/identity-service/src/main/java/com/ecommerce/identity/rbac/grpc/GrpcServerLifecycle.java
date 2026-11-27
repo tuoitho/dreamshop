@@ -2,6 +2,7 @@ package com.ecommerce.identity.rbac.grpc;
 
 import com.ecommerce.identity.common.config.IdentityGrpcProperties;
 import com.ecommerce.identity.common.error.GrpcTraceIdInterceptor;
+import com.ecommerce.identity.user.grpc.IdentityGrpcService;
 import io.grpc.Server;
 import io.grpc.ServerInterceptors;
 import io.grpc.netty.shaded.io.grpc.netty.NettyServerBuilder;
@@ -15,15 +16,18 @@ import org.springframework.stereotype.Component;
 public class GrpcServerLifecycle implements SmartLifecycle {
     private final IdentityGrpcProperties properties;
     private final AuthorizationGrpcService authorizationService;
+    private final IdentityGrpcService identityService;
     private final GrpcTraceIdInterceptor traceIdInterceptor;
     private volatile Server server;
     private volatile boolean running;
 
     public GrpcServerLifecycle(IdentityGrpcProperties properties,
             AuthorizationGrpcService authorizationService,
+            IdentityGrpcService identityService,
             GrpcTraceIdInterceptor traceIdInterceptor) {
         this.properties = properties;
         this.authorizationService = authorizationService;
+        this.identityService = identityService;
         this.traceIdInterceptor = traceIdInterceptor;
     }
 
@@ -36,6 +40,7 @@ public class GrpcServerLifecycle implements SmartLifecycle {
             server = NettyServerBuilder
                     .forAddress(new InetSocketAddress(properties.host(), properties.port()))
                     .addService(ServerInterceptors.intercept(authorizationService, traceIdInterceptor))
+                    .addService(ServerInterceptors.intercept(identityService, traceIdInterceptor))
                     .build()
                     .start();
             running = true;

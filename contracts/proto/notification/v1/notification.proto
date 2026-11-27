@@ -1,0 +1,146 @@
+syntax = "proto3";
+
+package ecommerce.notification.v1;
+
+option go_package = "ecommerce.local/contracts/go/notification/v1;notificationv1";
+option java_multiple_files = true;
+option java_package = "com.ecommerce.contracts.notification.v1";
+
+service NotificationService {
+  rpc ListNotifications(ListNotificationsRequest) returns (ListNotificationsResponse);
+  rpc GetUnreadCount(GetUnreadCountRequest) returns (GetUnreadCountResponse);
+  rpc MarkNotificationRead(MarkNotificationReadRequest) returns (MarkNotificationReadResponse);
+  rpc MarkAllNotificationsRead(MarkAllNotificationsReadRequest) returns (MarkAllNotificationsReadResponse);
+
+  rpc ListAdminNotifications(ListAdminNotificationsRequest) returns (ListAdminNotificationsResponse);
+  rpc GetAdminUnreadCount(GetAdminUnreadCountRequest) returns (GetAdminUnreadCountResponse);
+  rpc MarkAdminNotificationRead(MarkAdminNotificationReadRequest) returns (MarkAdminNotificationReadResponse);
+  rpc MarkAllAdminNotificationsRead(MarkAllAdminNotificationsReadRequest) returns (MarkAllAdminNotificationsReadResponse);
+
+  rpc CreateWebSocketTicket(CreateWebSocketTicketRequest) returns (CreateWebSocketTicketResponse);
+  rpc StreamNotifications(StreamNotificationsRequest) returns (stream StreamNotificationsResponse);
+}
+
+message NotificationItem {
+  string id = 1;
+  string audience = 2;
+  string event_type = 3;
+  string severity = 4;
+  string title = 5;
+  string body = 6;
+  string action_url = 7;
+  string reference_type = 8;
+  string reference_id = 9;
+  bool read = 10;
+  string read_at = 11;
+  string created_at = 12;
+}
+
+message ListNotificationsRequest {
+  string user_id = 1;
+  int32 page = 2;
+  int32 page_size = 3;
+  bool unread_only = 4;
+  string after_created_at = 5;
+}
+
+message ListNotificationsResponse {
+  repeated NotificationItem items = 1;
+  int32 page = 2;
+  int32 page_size = 3;
+  int64 total_items = 4;
+  int32 total_pages = 5;
+  int64 unread_count = 6;
+}
+
+message GetUnreadCountRequest {
+  string user_id = 1;
+}
+
+message GetUnreadCountResponse {
+  int64 unread_count = 1;
+}
+
+message MarkNotificationReadRequest {
+  string user_id = 1;
+  string notification_id = 2;
+}
+
+message MarkNotificationReadResponse {
+  NotificationItem notification = 1;
+  int64 unread_count = 2;
+}
+
+message MarkAllNotificationsReadRequest {
+  string user_id = 1;
+}
+
+message MarkAllNotificationsReadResponse {
+  int64 updated_count = 1;
+  int64 unread_count = 2;
+}
+
+message ListAdminNotificationsRequest {
+  string admin_user_id = 1;
+  int32 page = 2;
+  int32 page_size = 3;
+  bool unread_only = 4;
+  string severity = 5;
+  string after_created_at = 6;
+}
+
+message ListAdminNotificationsResponse {
+  repeated NotificationItem items = 1;
+  int32 page = 2;
+  int32 page_size = 3;
+  int64 total_items = 4;
+  int32 total_pages = 5;
+  int64 unread_count = 6;
+}
+
+message GetAdminUnreadCountRequest {
+  string admin_user_id = 1;
+}
+
+message GetAdminUnreadCountResponse {
+  int64 unread_count = 1;
+}
+
+message MarkAdminNotificationReadRequest {
+  string admin_user_id = 1;
+  string notification_id = 2;
+}
+
+message MarkAdminNotificationReadResponse {
+  NotificationItem notification = 1;
+  int64 unread_count = 2;
+}
+
+message MarkAllAdminNotificationsReadRequest {
+  string admin_user_id = 1;
+}
+
+message MarkAllAdminNotificationsReadResponse {
+  int64 updated_count = 1;
+  int64 unread_count = 2;
+}
+
+message CreateWebSocketTicketRequest {
+  string user_id = 1;
+  string channel = 2;
+}
+
+message CreateWebSocketTicketResponse {
+  string ticket = 1;
+  int32 expires_in_seconds = 2;
+}
+
+message StreamNotificationsRequest {
+  string ticket = 1;
+}
+
+message StreamNotificationsResponse {
+  string event = 1;
+  NotificationItem notification = 2;
+  int64 unread_count = 3;
+}

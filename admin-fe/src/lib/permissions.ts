@@ -13,6 +13,7 @@ export const ADMIN_CONSOLE_PERMISSIONS = [
   "order.admin.update",
   "review.admin.view",
   "review.admin.moderate",
+  "notification.admin.view",
   "user.view",
   "user.status.update",
   "user.role.assign",

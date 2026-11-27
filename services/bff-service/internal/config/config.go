@@ -18,11 +18,13 @@ type Config struct {
 	InventoryGRPCTimeout time.Duration
 	CartGRPCAddr         string
 	CartGRPCTimeout      time.Duration
-	OrderGRPCAddr        string
-	OrderGRPCTimeout     time.Duration
-	PaymentGRPCAddr      string
-	PaymentGRPCTimeout   time.Duration
-	StorefrontBaseURL    string
+	OrderGRPCAddr           string
+	OrderGRPCTimeout        time.Duration
+	PaymentGRPCAddr         string
+	PaymentGRPCTimeout      time.Duration
+	NotificationGRPCAddr    string
+	NotificationGRPCTimeout time.Duration
+	StorefrontBaseURL       string
 }
 
 func Load() (*Config, error) {
@@ -34,6 +36,7 @@ func Load() (*Config, error) {
 	settings.SetDefault("cart.grpc.addr", "127.0.0.1:50053")
 	settings.SetDefault("order.grpc.addr", "127.0.0.1:50055")
 	settings.SetDefault("payment.grpc.addr", "127.0.0.1:50056")
+	settings.SetDefault("notification.grpc.addr", "127.0.0.1:50057")
 	settings.SetDefault("storefront.base.url", "http://localhost:5173")
 
 	if err := settings.BindEnv("http.addr", "BFF_HTTP_ADDR", "HTTP_ADDR"); err != nil {
@@ -69,6 +72,12 @@ func Load() (*Config, error) {
 	if err := settings.BindEnv("payment.grpc.timeout", "BFF_PAYMENT_GRPC_TIMEOUT"); err != nil {
 		return nil, fmt.Errorf("bind Payment gRPC timeout: %w", err)
 	}
+	if err := settings.BindEnv("notification.grpc.addr", "BFF_NOTIFICATION_GRPC_ADDR"); err != nil {
+		return nil, fmt.Errorf("bind Notification gRPC address: %w", err)
+	}
+	if err := settings.BindEnv("notification.grpc.timeout", "BFF_NOTIFICATION_GRPC_TIMEOUT"); err != nil {
+		return nil, fmt.Errorf("bind Notification gRPC timeout: %w", err)
+	}
 	if err := settings.BindEnv("storefront.base.url", "BFF_STOREFRONT_BASE_URL"); err != nil {
 		return nil, fmt.Errorf("bind Storefront base URL: %w", err)
 	}
@@ -93,6 +102,10 @@ func Load() (*Config, error) {
 	if err != nil {
 		return nil, err
 	}
+	notificationTimeout, err := loadDuration(settings, "notification.grpc.timeout", "BFF_NOTIFICATION_GRPC_TIMEOUT", 3*time.Second)
+	if err != nil {
+		return nil, err
+	}
 
 	storefrontBaseURL := settings.GetString("storefront.base.url")
 	if raw, ok := os.LookupEnv("BFF_STOREFRONT_BASE_URL"); ok && strings.TrimSpace(raw) == "/" {
@@ -100,18 +113,20 @@ func Load() (*Config, error) {
 	}
 
 	cfg := &Config{
-		HTTPAddr:             settings.GetString("http.addr"),
-		CatalogGRPCAddr:      settings.GetString("catalog.grpc.addr"),
-		CatalogGRPCTimeout:   catalogTimeout,
-		InventoryGRPCAddr:    settings.GetString("inventory.grpc.addr"),
-		InventoryGRPCTimeout: inventoryTimeout,
-		CartGRPCAddr:         settings.GetString("cart.grpc.addr"),
-		CartGRPCTimeout:      cartTimeout,
-		OrderGRPCAddr:        settings.GetString("order.grpc.addr"),
-		OrderGRPCTimeout:     orderTimeout,
-		PaymentGRPCAddr:      settings.GetString("payment.grpc.addr"),
-		PaymentGRPCTimeout:   paymentTimeout,
-		StorefrontBaseURL:    strings.TrimRight(strings.TrimSpace(storefrontBaseURL), "/"),
+		HTTPAddr:                settings.GetString("http.addr"),
+		CatalogGRPCAddr:         settings.GetString("catalog.grpc.addr"),
+		CatalogGRPCTimeout:      catalogTimeout,
+		InventoryGRPCAddr:       settings.GetString("inventory.grpc.addr"),
+		InventoryGRPCTimeout:    inventoryTimeout,
+		CartGRPCAddr:            settings.GetString("cart.grpc.addr"),
+		CartGRPCTimeout:         cartTimeout,
+		OrderGRPCAddr:           settings.GetString("order.grpc.addr"),
+		OrderGRPCTimeout:        orderTimeout,
+		PaymentGRPCAddr:         settings.GetString("payment.grpc.addr"),
+		PaymentGRPCTimeout:      paymentTimeout,
+		NotificationGRPCAddr:    settings.GetString("notification.grpc.addr"),
+		NotificationGRPCTimeout: notificationTimeout,
+		StorefrontBaseURL:       strings.TrimRight(strings.TrimSpace(storefrontBaseURL), "/"),
 	}
 
 	if cfg.HTTPAddr == "" {
@@ -131,6 +146,9 @@ func Load() (*Config, error) {
 	}
 	if strings.TrimSpace(cfg.PaymentGRPCAddr) == "" {
 		return nil, errors.New("Payment gRPC address must not be empty")
+	}
+	if strings.TrimSpace(cfg.NotificationGRPCAddr) == "" {
+		return nil, errors.New("Notification gRPC address must not be empty")
 	}
 
 	return cfg, nil

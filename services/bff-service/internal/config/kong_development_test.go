@@ -115,6 +115,21 @@ func TestDevelopmentKongConsolidatesTwoServicesWithStripPathFalseAndPreservesCOR
 			paths:     []string{"/api/v1/admin/reviews"},
 			protected: true,
 		},
+		"notifications-api": {
+			service:   "bff-service",
+			paths:     []string{"/api/v1/notifications"},
+			protected: true,
+		},
+		"admin-notifications-api": {
+			service:   "bff-service",
+			paths:     []string{"/api/v1/admin/notifications"},
+			protected: true,
+		},
+		"notifications-ws": {
+			service:   "bff-service",
+			paths:     []string{"/api/v1/ws/notifications"},
+			protected: false,
+		},
 	}
 
 	seenRoutes := make(map[string]bool)

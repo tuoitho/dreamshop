@@ -465,3 +465,55 @@ export interface ListAdminReviewsParams {
   page?: number
   pageSize?: number
 }
+
+export type AdminNotificationSeverity = "INFO" | "SUCCESS" | "WARNING" | "CRITICAL"
+
+export interface AdminNotificationItem {
+  id: string
+  audience: string
+  eventType: string
+  severity: AdminNotificationSeverity | string
+  title: string
+  body: string
+  actionUrl: string
+  referenceType: string
+  referenceId: string
+  read: boolean
+  readAt?: string
+  createdAt: string
+}
+
+export interface AdminNotificationPage {
+  items: AdminNotificationItem[]
+  page: number
+  pageSize: number
+  totalItems: number
+  totalPages: number
+  unreadCount: number
+}
+
+export interface AdminNotificationUnreadCountResult {
+  unreadCount: number
+}
+
+export interface AdminMarkNotificationReadResult {
+  notification: AdminNotificationItem
+  unreadCount: number
+}
+
+export interface AdminMarkAllNotificationsReadResult {
+  updatedCount: number
+  unreadCount: number
+}
+
+export interface AdminNotificationWSTicketResult {
+  ticket: string
+  expiresInSeconds: number
+  wsPath: string
+}
+
+export interface AdminNotificationWSFrame {
+  event: "connected" | "notification" | "ping" | string
+  notification?: AdminNotificationItem
+  unreadCount?: number
+}

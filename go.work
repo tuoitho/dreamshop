@@ -7,5 +7,6 @@ use (
 	./services/cart-service
 	./services/catalog-service
 	./services/inventory-service
+	./services/notification-service
 	./services/payment-service
 )

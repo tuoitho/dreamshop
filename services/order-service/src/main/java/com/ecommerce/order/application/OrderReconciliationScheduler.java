@@ -105,6 +105,13 @@ public class OrderReconciliationScheduler {
                             "PENDING_STOCK_TIMEOUT",
                             now);
                 }
+                txStepService.insertOrderStatusOutbox(
+                        order,
+                        "OrderCancelled",
+                        RabbitMqConfig.RK_ORDER_CANCELLED,
+                        "PENDING_STOCK_TIMEOUT",
+                        ActorType.SYSTEM.name(),
+                        now);
             }
             txStepService.registerOutboxWakeupAfterCommit();
         });
@@ -159,6 +166,13 @@ public class OrderReconciliationScheduler {
                         RabbitMqConfig.RK_PAYMENT_CANCEL_REQUESTED,
                         order.getId(),
                         "PAYMENT_EXPIRED",
+                        now);
+                txStepService.insertOrderStatusOutbox(
+                        order,
+                        "OrderCancelled",
+                        RabbitMqConfig.RK_ORDER_CANCELLED,
+                        "PAYMENT_EXPIRED",
+                        ActorType.SYSTEM.name(),
                         now);
             }
             txStepService.registerOutboxWakeupAfterCommit();

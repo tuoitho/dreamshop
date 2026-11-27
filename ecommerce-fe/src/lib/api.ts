@@ -13,6 +13,11 @@ import type {
   FavoriteData,
   LoginRequest,
   LoginResponse,
+  MarkAllNotificationsReadResult,
+  MarkNotificationReadResult,
+  NotificationPage,
+  NotificationUnreadCountResult,
+  NotificationWSTicketResult,
   OrderDetail,
   OrderListResult,
   ProductDetail,
@@ -621,4 +626,84 @@ export async function uploadReviewMediaFile(file: File): Promise<string> {
     throw new Error(`Không thể tải ảnh lên (HTTP ${resp.status}).`)
   }
   return presigned.publicUrl
+}
+
+// --- Customer Notifications ---
+
+export async function listNotifications(
+  params: { page?: number; pageSize?: number; unreadOnly?: boolean; after?: string } = {},
+  signal?: AbortSignal
+): Promise<NotificationPage> {
+  try {
+    const { data } = await http.get<ApiResponse<NotificationPage>>("/notifications", {
+      params,
+      signal,
+    })
+    return data.data
+  } catch (error) {
+    throw toClientError(error)
+  }
+}
+
+export async function getNotificationUnreadCount(
+  signal?: AbortSignal
+): Promise<NotificationUnreadCountResult> {
+  try {
+    const { data } = await http.get<ApiResponse<NotificationUnreadCountResult>>(
+      "/notifications/unread-count",
+      { signal }
+    )
+    return data.data
+  } catch (error) {
+    throw toClientError(error)
+  }
+}
+
+export async function markNotificationRead(id: string): Promise<MarkNotificationReadResult> {
+  try {
+    const { data } = await http.patch<ApiResponse<MarkNotificationReadResult>>(
+      `/notifications/${encodeURIComponent(id)}/read`,
+      undefined,
+      { _silentToast: true } as SessionAwareRequestConfig
+    )
+    return data.data
+  } catch (error) {
+    throw toClientError(error)
+  }
+}
+
+export async function markAllNotificationsRead(): Promise<MarkAllNotificationsReadResult> {
+  try {
+    const { data } = await http.post<ApiResponse<MarkAllNotificationsReadResult>>(
+      "/notifications/read-all"
+    )
+    return data.data
+  } catch (error) {
+    throw toClientError(error)
+  }
+}
+
+export async function createNotificationWSTicket(): Promise<NotificationWSTicketResult> {
+  try {
+    const { data } = await http.post<ApiResponse<NotificationWSTicketResult>>(
+      "/notifications/ws-ticket",
+      undefined,
+      { _silentToast: true } as SessionAwareRequestConfig
+    )
+    return data.data
+  } catch (error) {
+    throw toClientError(error)
+  }
+}
+
+export function buildNotificationWSUrl(wsPath: string, ticket: string): string {
+  const path = wsPath.startsWith("/") ? wsPath : `/${wsPath}`
+  const query = `?ticket=${encodeURIComponent(ticket)}`
+  if (BASE_URL.startsWith("http://") || BASE_URL.startsWith("https://")) {
+    const url = new URL(BASE_URL)
+    const wsProtocol = url.protocol === "https:" ? "wss:" : "ws:"
+    return `${wsProtocol}//${url.host}${path}${query}`
+  }
+  const wsProtocol = window.location.protocol === "https:" ? "wss:" : "ws:"
+  return `${wsProtocol}//${window.location.host}${path}${query}`
 }

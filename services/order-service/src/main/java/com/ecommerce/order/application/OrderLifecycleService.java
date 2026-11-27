@@ -145,9 +145,28 @@ public class OrderLifecycleService {
                 order.setUpdatedAt(now);
                 orderRepository.saveAndFlush(order);
                 txStepService.recordStatusChange(order, current, ActorType.ADMIN, adminId, cleanReason, now);
-                if (target == OrderStatus.DELIVERED) {
-                    txStepService.insertOrderDeliveredOutbox(order, now);
-                    txStepService.registerOutboxWakeupAfterCommit();
+                switch (target) {
+                    case PREPARING -> {
+                        txStepService.insertOrderStatusOutbox(
+                                order, "OrderPreparing", RabbitMqConfig.RK_ORDER_PREPARING, cleanReason, ActorType.ADMIN.name(), now);
+                        txStepService.registerOutboxWakeupAfterCommit();
+                    }
+                    case SHIPPING -> {
+                        txStepService.insertOrderStatusOutbox(
+                                order, "OrderShipping", RabbitMqConfig.RK_ORDER_SHIPPING, cleanReason, ActorType.ADMIN.name(), now);
+                        txStepService.registerOutboxWakeupAfterCommit();
+                    }
+                    case DELIVERY_FAILED -> {
+                        txStepService.insertOrderStatusOutbox(
+                                order, "OrderDeliveryFailed", RabbitMqConfig.RK_ORDER_DELIVERY_FAILED, cleanReason, ActorType.ADMIN.name(), now);
+                        txStepService.registerOutboxWakeupAfterCommit();
+                    }
+                    case DELIVERED -> {
+                        txStepService.insertOrderDeliveredOutbox(order, now);
+                        txStepService.registerOutboxWakeupAfterCommit();
+                    }
+                    default -> {
+                    }
                 }
             }
 
@@ -277,6 +296,8 @@ public class OrderLifecycleService {
                 }
             }
         }
+        txStepService.insertOrderStatusOutbox(
+                order, "OrderCancelled", RabbitMqConfig.RK_ORDER_CANCELLED, reason, actor.name(), now);
         txStepService.registerOutboxWakeupAfterCommit();
     }
 

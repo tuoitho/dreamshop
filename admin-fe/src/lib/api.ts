@@ -6,6 +6,11 @@ import type {
   AdminCategory,
   AdminCategoryMutationPayload,
   AdminInventoryPage,
+  AdminMarkAllNotificationsReadResult,
+  AdminMarkNotificationReadResult,
+  AdminNotificationPage,
+  AdminNotificationUnreadCountResult,
+  AdminNotificationWSTicketResult,
   AdminOrderPage,
   AdminOrderView,
   AdminProductDetail,
@@ -62,7 +67,12 @@ function isMutation(config: { method?: string } | undefined): boolean {
 
 function shouldSilentMutationToast(url?: string): boolean {
   if (!url) return false
-  return url.startsWith("/auth/") || url.endsWith("/admin/products/media/presign")
+  return (
+    url.startsWith("/auth/") ||
+    url.endsWith("/admin/products/media/presign") ||
+    url.endsWith("/admin/notifications/ws-ticket") ||
+    (url.startsWith("/admin/notifications/") && url.endsWith("/read"))
+  )
 }
 
 function responseMessage(data: unknown): string | undefined {
@@ -656,4 +666,82 @@ export async function replyAdminReview(
   } catch (error) {
     throw toClientError(error)
   }
+}
+
+// --- Admin Notifications ---
+
+export async function listAdminNotifications(
+  params: { page?: number; pageSize?: number; unreadOnly?: boolean; severity?: string; after?: string } = {},
+  signal?: AbortSignal
+): Promise<AdminNotificationPage> {
+  try {
+    const { data } = await http.get<ApiResponse<AdminNotificationPage>>("/admin/notifications", {
+      params,
+      signal,
+    })
+    return data.data
+  } catch (error) {
+    throw toClientError(error)
+  }
+}
+
+export async function getAdminNotificationUnreadCount(
+  signal?: AbortSignal
+): Promise<AdminNotificationUnreadCountResult> {
+  try {
+    const { data } = await http.get<ApiResponse<AdminNotificationUnreadCountResult>>(
+      "/admin/notifications/unread-count",
+      { signal }
+    )
+    return data.data
+  } catch (error) {
+    throw toClientError(error)
+  }
+}
+
+export async function markAdminNotificationRead(
+  id: string
+): Promise<AdminMarkNotificationReadResult> {
+  try {
+    const { data } = await http.patch<ApiResponse<AdminMarkNotificationReadResult>>(
+      `/admin/notifications/${encodeURIComponent(id)}/read`
+    )
+    return data.data
+  } catch (error) {
+    throw toClientError(error)
+  }
+}
+
+export async function markAllAdminNotificationsRead(): Promise<AdminMarkAllNotificationsReadResult> {
+  try {
+    const { data } = await http.post<ApiResponse<AdminMarkAllNotificationsReadResult>>(
+      "/admin/notifications/read-all"
+    )
+    return data.data
+  } catch (error) {
+    throw toClientError(error)
+  }
+}
+
+export async function createAdminNotificationWSTicket(): Promise<AdminNotificationWSTicketResult> {
+  try {
+    const { data } = await http.post<ApiResponse<AdminNotificationWSTicketResult>>(
+      "/admin/notifications/ws-ticket"
+    )
+    return data.data
+  } catch (error) {
+    throw toClientError(error)
+  }
+}
+
+export function buildAdminNotificationWSUrl(wsPath: string, ticket: string): string {
+  const path = wsPath.startsWith("/") ? wsPath : `/${wsPath}`
+  const query = `?ticket=${encodeURIComponent(ticket)}`
+  if (BASE_URL.startsWith("http://") || BASE_URL.startsWith("https://")) {
+    const url = new URL(BASE_URL)
+    const wsProtocol = url.protocol === "https:" ? "wss:" : "ws:"
+    return `${wsProtocol}//${url.host}${path}${query}`
+  }
+  const wsProtocol = window.location.protocol === "https:" ? "wss:" : "ws:"
+  return `${wsProtocol}//${window.location.host}${path}${query}`
 }
