@@ -157,6 +157,7 @@ type DeliveredOrderItem struct {
 	ProductID    string
 	SkuID        string
 	VariantLabel string
+	Quantity     int32
 }
 
 // CreateReviewInput carries validated inputs for creating a product review.

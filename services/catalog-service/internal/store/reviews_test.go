@@ -41,17 +41,42 @@ func TestReviewsStoreIntegration(t *testing.T) {
 		t.Fatalf("expected ErrReviewNotEligible, got %v", err)
 	}
 
-	// 2. RecordDeliveredOrder is idempotent and unlocks eligibility.
+	// 2. RecordDeliveredOrder is idempotent, unlocks eligibility, and increments sold_count.
 	deliveredAt := time.Now().UTC().Truncate(time.Second)
-	items := []domain.DeliveredOrderItem{{ProductID: productID, SkuID: "dt-1-v1", VariantLabel: "256GB"}}
-	if err := s.RecordDeliveredOrder(ctx, "evt-del-a", orderA, "ORD-A", userA, "Customer A", deliveredAt, items); err != nil {
+	itemsA := []domain.DeliveredOrderItem{
+		{ProductID: productID, SkuID: "dt-1-v1", VariantLabel: "256GB", Quantity: 2},
+		{ProductID: productID, SkuID: "dt-1-v2", VariantLabel: "512GB", Quantity: 1},
+	}
+	itemsB := []domain.DeliveredOrderItem{
+		{ProductID: productID, SkuID: "dt-1-v1", VariantLabel: "256GB", Quantity: 4},
+	}
+	items := itemsA
+	if err := s.RecordDeliveredOrder(ctx, "evt-del-a", orderA, "ORD-A", userA, "Customer A", deliveredAt, itemsA); err != nil {
 		t.Fatalf("record delivered order A: %v", err)
 	}
-	if err := s.RecordDeliveredOrder(ctx, "evt-del-a", orderA, "ORD-A", userA, "Customer A", deliveredAt, items); err != nil {
+	if err := s.RecordDeliveredOrder(ctx, "evt-del-a", orderA, "ORD-A", userA, "Customer A", deliveredAt, itemsA); err != nil {
 		t.Fatalf("duplicate record delivered order A: %v", err)
 	}
-	if err := s.RecordDeliveredOrder(ctx, "evt-del-b", orderB, "ORD-B", userB, "Customer B", deliveredAt, items); err != nil {
+	// Redelivery with a different event_id for the same order_id must not double-count sold_count.
+	if err := s.RecordDeliveredOrder(ctx, "evt-del-a-retry", orderA, "ORD-A", userA, "Customer A", deliveredAt, itemsA); err != nil {
+		t.Fatalf("redelivered order A with new event id: %v", err)
+	}
+	if err := s.RecordDeliveredOrder(ctx, "evt-del-b", orderB, "ORD-B", userB, "Customer B", deliveredAt, itemsB); err != nil {
 		t.Fatalf("record delivered order B: %v", err)
+	}
+	// Non-positive quantity must not corrupt sold_count.
+	if err := s.RecordDeliveredOrder(ctx, "evt-del-zero", "ord-zero", "ORD-Z", userB, "Customer B", deliveredAt, []domain.DeliveredOrderItem{
+		{ProductID: productID, SkuID: "dt-1-v1", VariantLabel: "256GB", Quantity: 0},
+		{ProductID: productID, SkuID: "dt-1-v2", VariantLabel: "512GB", Quantity: -3},
+	}); err != nil {
+		t.Fatalf("record delivered order with non-positive quantity: %v", err)
+	}
+	prodAfterDelivery, err := s.GetByID(ctx, productID)
+	if err != nil {
+		t.Fatalf("get product after delivery: %v", err)
+	}
+	if prodAfterDelivery.SoldCount != 7 {
+		t.Fatalf("expected sold_count=7 after idempotent deliveries (2+1+4), got %d", prodAfterDelivery.SoldCount)
 	}
 
 	elig, err := s.GetReviewEligibility(ctx, userA, productID)
@@ -300,5 +325,109 @@ func TestReviewsStoreIntegration(t *testing.T) {
 	// 3 reviews of 5 stars + 3 reviews of 4 stars = 4.5 average, 6 visible reviews.
 	if finalProd.ReviewCount != workers || math.Abs(finalProd.Rating-4.5) > 0.001 {
 		t.Fatalf("lost update detected under concurrency: got rating=%v count=%d, want rating=4.5 count=%d", finalProd.Rating, finalProd.ReviewCount, workers)
+	}
+}
+
+func TestMigration000009ReconcilesProductMetrics(t *testing.T) {
+	pool := isolatedStorePool(t, "catalog_reconcile_metrics_test")
+	ctx := context.Background()
+
+	// Apply migrations up through 000008 first to simulate an existing database
+	// with stale seeded product metrics.
+	if _, err := pool.Exec(ctx, `
+		CREATE TABLE IF NOT EXISTS schema_migrations (
+			version text primary key,
+			applied_at timestamptz not null default now()
+		)`); err != nil {
+		t.Fatalf("create schema_migrations: %v", err)
+	}
+	preVersions := []string{
+		"000001_create_products",
+		"000002_product_soft_delete_and_variant_label",
+		"000003_add_admin_catalog_and_media",
+		"000004_add_media_sweep_lease",
+		"000005_add_variant_sku_and_pricing",
+		"000006_add_product_version",
+		"000007_add_product_reviews",
+		"000008_create_categories",
+	}
+	for _, v := range preVersions {
+		body, err := migrationsFS.ReadFile("migrations/" + v + ".up.sql")
+		if err != nil {
+			t.Fatalf("read migration %s: %v", v, err)
+		}
+		if err := applyMigration(ctx, pool, v, string(body)); err != nil {
+			t.Fatalf("apply migration %s: %v", v, err)
+		}
+	}
+
+	// Insert two products with fabricated seed metrics.
+	if _, err := pool.Exec(ctx, `
+		INSERT INTO products (
+			id, name, short_description, description, brand, category_id,
+			price_amount_minor, original_price_amount_minor, max_price_amount_minor,
+			rating, review_count, sold_count, emoji
+		) VALUES
+			('ld-2', 'Sunscreen', '', 'desc', 'GlowLab', 'lam-dep', 329000, 399000, 329000, 4.8, 5678, 30400, '🧴'),
+			('dt-1', 'Phone', '', 'desc', 'Nova', 'dien-thoai', 18990000, 21990000, 18990000, 4.9, 1284, 2310, '📱')
+	`); err != nil {
+		t.Fatalf("insert stale products: %v", err)
+	}
+
+	// dt-1 has three delivered orders: two already reviewed (one visible 4-star, one hidden 1-star) and one unreviewed.
+	if _, err := pool.Exec(ctx, `
+		INSERT INTO review_eligibilities (order_id, order_code, user_id, product_id, delivered_at) VALUES
+			('ord-1', 'ORD-1', 'u1', 'dt-1', now()),
+			('ord-2', 'ORD-2', 'u2', 'dt-1', now()),
+			('ord-3', 'ORD-3', 'u3', 'dt-1', now())
+	`); err != nil {
+		t.Fatalf("insert review_eligibilities: %v", err)
+	}
+	if _, err := pool.Exec(ctx, `
+		INSERT INTO product_reviews (id, product_id, user_id, order_id, author_name, rating, comment, hidden) VALUES
+			('11111111-1111-4111-8111-111111111111', 'dt-1', 'u1', 'ord-1', 'U1', 4, 'Good', false),
+			('22222222-2222-4222-8222-222222222222', 'dt-1', 'u2', 'ord-2', 'U2', 1, 'Spam', true)
+	`); err != nil {
+		t.Fatalf("insert product_reviews: %v", err)
+	}
+
+	// Running Migrate applies 000009..000011 and reconciles metrics + backfills review_consumed.
+	if err := Migrate(ctx, pool); err != nil {
+		t.Fatalf("Migrate(000009..000011): %v", err)
+	}
+
+	s := New(pool)
+	ld2, err := s.GetByID(ctx, "ld-2")
+	if err != nil {
+		t.Fatalf("GetByID(ld-2): %v", err)
+	}
+	if ld2.Rating != 0 || ld2.ReviewCount != 0 || ld2.SoldCount != 0 {
+		t.Fatalf("expected ld-2 metrics reconciled to 0/0/0, got rating=%v reviewCount=%d soldCount=%d",
+			ld2.Rating, ld2.ReviewCount, ld2.SoldCount)
+	}
+
+	dt1, err := s.GetByID(ctx, "dt-1")
+	if err != nil {
+		t.Fatalf("GetByID(dt-1): %v", err)
+	}
+	if math.Abs(dt1.Rating-4.0) > 0.001 || dt1.ReviewCount != 1 || dt1.SoldCount != 3 {
+		t.Fatalf("expected dt-1 metrics reconciled to 4.0/1/3, got rating=%v reviewCount=%d soldCount=%d",
+			dt1.Rating, dt1.ReviewCount, dt1.SoldCount)
+	}
+
+	// Verify 000011 backfilled review_consumed = true only for reviewed orders.
+	var ord1Consumed, ord2Consumed, ord3Consumed bool
+	if err := pool.QueryRow(ctx, `SELECT review_consumed FROM review_eligibilities WHERE order_id = 'ord-1' AND product_id = 'dt-1'`).Scan(&ord1Consumed); err != nil {
+		t.Fatalf("query ord-1 review_consumed: %v", err)
+	}
+	if err := pool.QueryRow(ctx, `SELECT review_consumed FROM review_eligibilities WHERE order_id = 'ord-2' AND product_id = 'dt-1'`).Scan(&ord2Consumed); err != nil {
+		t.Fatalf("query ord-2 review_consumed: %v", err)
+	}
+	if err := pool.QueryRow(ctx, `SELECT review_consumed FROM review_eligibilities WHERE order_id = 'ord-3' AND product_id = 'dt-1'`).Scan(&ord3Consumed); err != nil {
+		t.Fatalf("query ord-3 review_consumed: %v", err)
+	}
+	if !ord1Consumed || !ord2Consumed || ord3Consumed {
+		t.Fatalf("expected review_consumed backfill (ord1=true, ord2=true, ord3=false), got (%v, %v, %v)",
+			ord1Consumed, ord2Consumed, ord3Consumed)
 	}
 }

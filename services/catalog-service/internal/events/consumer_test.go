@@ -53,7 +53,8 @@ func TestDispatchMessageRecordsDeliveredOrder(t *testing.T) {
 			"recipientName": "Nguyen Van A",
 			"deliveredAt": "2026-11-26T04:00:05Z",
 			"items": [
-				{"productId": "dt-1", "skuId": "dt-1-v1", "variantLabel": "256GB", "quantity": 1}
+				{"productId": "dt-1", "skuId": "dt-1-v1", "variantLabel": "256GB", "quantity": 2},
+				{"productId": "dt-1", "skuId": "dt-1-v2", "variantLabel": "512GB", "quantity": 3}
 			]
 		}
 	}`)
@@ -67,7 +68,11 @@ func TestDispatchMessageRecordsDeliveredOrder(t *testing.T) {
 	if handler.last.orderID != "ord-123" || handler.last.userID != "user-1" || handler.last.customerName != "Nguyen Van A" {
 		t.Fatalf("unexpected decoded fields: %+v", handler.last)
 	}
-	if len(handler.last.items) != 1 || handler.last.items[0].ProductID != "dt-1" || handler.last.items[0].VariantLabel != "256GB" {
+	if len(handler.last.items) != 2 ||
+		handler.last.items[0].ProductID != "dt-1" ||
+		handler.last.items[0].VariantLabel != "256GB" ||
+		handler.last.items[0].Quantity != 2 ||
+		handler.last.items[1].Quantity != 3 {
 		t.Fatalf("unexpected items: %+v", handler.last.items)
 	}
 }

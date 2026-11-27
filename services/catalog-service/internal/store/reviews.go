@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"sort"
 	"strings"
 	"time"
 
@@ -15,7 +16,8 @@ import (
 
 const pgInvalidTextRepresentation = "22P02"
 
-// RecordDeliveredOrder idempotently records delivered order items as eligible for customer product reviews.
+// RecordDeliveredOrder idempotently records delivered order items as eligible for customer
+// product reviews and increments each product's sold_count by the delivered quantity.
 func (s *Store) RecordDeliveredOrder(
 	ctx context.Context,
 	eventID, orderID, orderCode, userID, customerName string,
@@ -46,12 +48,39 @@ func (s *Store) RecordDeliveredOrder(
 	cleanOrderCode := strings.TrimSpace(orderCode)
 	cleanCustomerName := strings.TrimSpace(customerName)
 
+	type deliveredProductAggregate struct {
+		skuID        string
+		variantLabel string
+		quantity     int64
+	}
+	aggByProduct := make(map[string]*deliveredProductAggregate, len(items))
 	for _, item := range items {
 		productID := strings.TrimSpace(item.ProductID)
 		if productID == "" {
 			continue
 		}
-		if _, err := tx.Exec(ctx, `
+		agg, exists := aggByProduct[productID]
+		if !exists {
+			agg = &deliveredProductAggregate{
+				skuID:        strings.TrimSpace(item.SkuID),
+				variantLabel: strings.TrimSpace(item.VariantLabel),
+			}
+			aggByProduct[productID] = agg
+		}
+		if item.Quantity > 0 {
+			agg.quantity += int64(item.Quantity)
+		}
+	}
+
+	productIDs := make([]string, 0, len(aggByProduct))
+	for productID := range aggByProduct {
+		productIDs = append(productIDs, productID)
+	}
+	sort.Strings(productIDs)
+
+	for _, productID := range productIDs {
+		agg := aggByProduct[productID]
+		eligTag, err := tx.Exec(ctx, `
 			INSERT INTO review_eligibilities (
 				order_id, order_code, user_id, product_id, sku_id, variant_label, customer_name, delivered_at
 			) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
@@ -61,12 +90,23 @@ func (s *Store) RecordDeliveredOrder(
 			cleanOrderCode,
 			userID,
 			productID,
-			strings.TrimSpace(item.SkuID),
-			strings.TrimSpace(item.VariantLabel),
+			agg.skuID,
+			agg.variantLabel,
 			cleanCustomerName,
 			deliveredAt.UTC(),
-		); err != nil {
+		)
+		if err != nil {
 			return fmt.Errorf("insert review eligibility order=%q product=%q: %w", orderID, productID, err)
+		}
+		if eligTag.RowsAffected() > 0 && agg.quantity > 0 {
+			if _, err := tx.Exec(ctx, `
+				UPDATE products
+				SET sold_count = sold_count + $2,
+				    updated_at = now()
+				WHERE id = $1
+			`, productID, agg.quantity); err != nil {
+				return fmt.Errorf("increment sold_count for product %q: %w", productID, err)
+			}
 		}
 	}
 

@@ -3,6 +3,7 @@ package domain
 import (
 	"math"
 	"testing"
+	"time"
 )
 
 func testProducts() []*Product {
@@ -21,7 +22,6 @@ func testProducts() []*Product {
 			IsNew:              false,
 			Badge:              "hot",
 			Featured:           true,
-			ImageHue:           []uint32{220, 260},
 		},
 		{
 			ID:                 "p-2",
@@ -36,7 +36,6 @@ func testProducts() []*Product {
 			SoldCount:          8920,
 			IsNew:              false,
 			Badge:              "sale",
-			ImageHue:           []uint32{150, 190},
 		},
 		{
 			ID:                 "p-3",
@@ -51,7 +50,6 @@ func testProducts() []*Product {
 			SoldCount:          1240,
 			IsNew:              true,
 			Featured:           true,
-			ImageHue:           []uint32{0, 30},
 		},
 		{
 			ID:                 "p-4",
@@ -66,7 +64,6 @@ func testProducts() []*Product {
 			SoldCount:          21300,
 			IsNew:              false,
 			Badge:              "sale",
-			ImageHue:           []uint32{200, 230},
 		},
 		{
 			ID:                 "p-5",
@@ -81,7 +78,6 @@ func testProducts() []*Product {
 			SoldCount:          450,
 			IsNew:              true,
 			Badge:              "new",
-			ImageHue:           []uint32{30, 60},
 		},
 	}
 }
@@ -260,6 +256,25 @@ func TestSearchProductsSortKeys(t *testing.T) {
 	}
 }
 
+func TestSearchProductsSortNewestUsesCreatedAtBeforeIsNew(t *testing.T) {
+	oldest := time.Date(2026, 10, 1, 10, 0, 0, 0, time.UTC)
+	sameTime := time.Date(2026, 10, 2, 10, 0, 0, 0, time.UTC)
+	newest := time.Date(2026, 10, 3, 10, 0, 0, 0, time.UTC)
+
+	products := []*Product{
+		{ID: "a-old-flagged", Name: "Old Flagged", CategoryID: "dien-thoai", PriceMinor: 1000, IsNew: true, CreatedAt: oldest},
+		{ID: "b-mid-unflagged", Name: "Mid Unflagged", CategoryID: "dien-thoai", PriceMinor: 1000, IsNew: false, CreatedAt: sameTime},
+		{ID: "c-mid-flagged", Name: "Mid Flagged", CategoryID: "dien-thoai", PriceMinor: 1000, IsNew: true, CreatedAt: sameTime},
+		{ID: "d-newest-unflagged", Name: "Newest Unflagged", CategoryID: "dien-thoai", PriceMinor: 1000, IsNew: false, CreatedAt: newest},
+	}
+
+	result := SearchProducts(products, SearchFilter{Sort: SortNewest})
+	want := []string{"d-newest-unflagged", "c-mid-flagged", "b-mid-unflagged", "a-old-flagged"}
+	if !equalStrings(ids(result.Items), want) {
+		t.Fatalf("sort moi-nhat: expected %v, got %v", want, ids(result.Items))
+	}
+}
+
 func TestSearchProductsPagination(t *testing.T) {
 	products := testProducts()
 
@@ -382,10 +397,9 @@ func TestProductSummaryProjection(t *testing.T) {
 		Badge:              "hot",
 		Featured:           true,
 		Emoji:              "📱",
-		ImageHue:           []uint32{220, 260},
 		Variants: []ProductVariant{
-			{SkuID: "p-1-v1", Label: "Đen", ColorHex: "#111827", PriceMinor: 18990000, OriginalPriceMinor: 21990000},
-			{SkuID: "p-1-v2", Label: "Bạc", ColorHex: "#cbd5e1", PriceMinor: 20990000, OriginalPriceMinor: 22990000},
+			{SkuID: "p-1-v1", Label: "Đen", PriceMinor: 18990000, OriginalPriceMinor: 21990000},
+			{SkuID: "p-1-v2", Label: "Bạc", PriceMinor: 20990000, OriginalPriceMinor: 22990000},
 		},
 		Details: []string{"detail"},
 	}
@@ -393,8 +407,8 @@ func TestProductSummaryProjection(t *testing.T) {
 	if s.ID != p.ID || s.PriceMinor != p.PriceMinor || s.MaxPriceMinor != 20990000 || s.Name != p.Name {
 		t.Fatalf("summary did not project core fields: %+v", s)
 	}
-	if len(s.Images) != 2 || len(s.ImageHue) != 2 || !equalStrings(s.SkuIDs, []string{"p-1-v1", "p-1-v2"}) {
-		t.Fatalf("summary must keep images, imageHue, and skuIDs: %+v", s)
+	if len(s.Images) != 2 || !equalStrings(s.SkuIDs, []string{"p-1-v1", "p-1-v2"}) {
+		t.Fatalf("summary must keep images and skuIDs: %+v", s)
 	}
 }
 

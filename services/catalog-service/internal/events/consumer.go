@@ -129,6 +129,7 @@ func DispatchMessage(ctx context.Context, handler DeliveredOrderHandler, routing
 			ProductID:    pid,
 			SkuID:        strings.TrimSpace(it.SkuID),
 			VariantLabel: strings.TrimSpace(it.VariantLabel),
+			Quantity:     it.Quantity,
 		})
 	}
 	return handler.RecordDeliveredOrder(

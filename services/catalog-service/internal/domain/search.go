@@ -166,6 +166,12 @@ func compare(a, b *Product, sortKey string) int {
 	case SortPriceDesc:
 		return int64Compare(b.PriceMinor, a.PriceMinor)
 	case SortNewest:
+		if !a.CreatedAt.Equal(b.CreatedAt) {
+			if a.CreatedAt.After(b.CreatedAt) {
+				return -1
+			}
+			return 1
+		}
 		return boolDescCompare(a.IsNew, b.IsNew)
 	case SortRating:
 		return floatDescCompare(a.Rating, b.Rating)
