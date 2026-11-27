@@ -14,6 +14,7 @@ const SAMPLE_CATEGORIES: StorefrontCategory[] = [
   { id: "laptop", name: "Laptop", emoji: "💻", description: "Laptop văn phòng", sortOrder: 20, activeProductCount: 2 },
   { id: "tai-nghe", name: "Tai nghe", emoji: "🎧", description: "Tai nghe không dây", sortOrder: 30, activeProductCount: 2 },
   { id: "dong-ho", name: "Đồng hồ", emoji: "⌚", description: "Đồng hồ thông minh", sortOrder: 40, activeProductCount: 2 },
+  { id: "sach", name: "Sách", emoji: "📚", description: "Sách hay mỗi ngày", sortOrder: 50, activeProductCount: 3 },
 ]
 
 const USER: CurrentUser = {
@@ -237,6 +238,7 @@ describe("SiteHeader", () => {
     )
 
     expect(screen.getByRole("searchbox", { name: "Tìm kiếm sản phẩm" })).toHaveValue("iPhone 15")
+    expect(screen.getByRole("link", { name: "Hàng mới về" })).not.toHaveAttribute("aria-current")
     const trigger = screen.getByTestId("header-categories-trigger")
     expect(trigger).toHaveAttribute("aria-current", "page")
     expect(trigger).toHaveTextContent("Danh mục: Điện thoại")
@@ -244,9 +246,32 @@ describe("SiteHeader", () => {
     await userEvent.click(trigger)
     const phoneItem = await screen.findByRole("menuitem", { name: /Điện thoại/ })
     const laptopItem = screen.getByRole("menuitem", { name: /Laptop/ })
+    const bookItem = screen.getByRole("menuitem", { name: /Sách/ })
     expect(phoneItem).toHaveAttribute("aria-current", "page")
     expect(laptopItem).not.toHaveAttribute("aria-current")
+    expect(bookItem).toHaveAttribute("href", "/tim-kiem?danh-muc=sach")
     expect(screen.getByRole("menuitem", { name: /Xem tất cả sản phẩm/ })).toHaveAttribute("href", "/tim-kiem")
+  })
+
+  it("marks top-level navigation links active and exposes all categories in the mobile drawer", async () => {
+    const { unmount } = renderHeader(
+      { isAuthenticated: false, user: null },
+      ["/tim-kiem?sap-xep=moi-nhat"],
+    )
+    expect(screen.getByRole("link", { name: "Hàng mới về" })).toHaveAttribute("aria-current", "page")
+    expect(screen.getByRole("link", { name: "Bán chạy" })).not.toHaveAttribute("aria-current")
+    expect(screen.getByRole("link", { name: "Khuyến mãi" })).not.toHaveAttribute("aria-current")
+    unmount()
+
+    renderHeader(
+      { isAuthenticated: false, user: null },
+      ["/tim-kiem?sap-xep=moi-nhat&giam-gia=1"],
+    )
+    expect(screen.getByRole("link", { name: "Khuyến mãi" })).toHaveAttribute("aria-current", "page")
+    expect(screen.getByRole("link", { name: "Hàng mới về" })).not.toHaveAttribute("aria-current")
+
+    await userEvent.click(screen.getByRole("button", { name: "Mở menu" }))
+    expect(screen.getByRole("link", { name: /Sách/ })).toHaveAttribute("href", "/tim-kiem?danh-muc=sach")
   })
 
   it("renders favorites icon badge and menu links for customers and hides them when forbidden", async () => {

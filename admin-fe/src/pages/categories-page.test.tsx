@@ -116,8 +116,9 @@ describe("CategoriesPage", () => {
       )
     )
 
-    // Create category
+    // Create category inside centered Dialog modal
     await userEvent.click(screen.getByRole("button", { name: /thêm danh mục/i }))
+    expect(screen.getByRole("dialog")).toHaveAttribute("data-slot", "dialog-content")
     await userEvent.type(await screen.findByLabelText(/tên danh mục/i), "Thiết bị âm thanh")
     await userEvent.type(screen.getByLabelText(/mô tả ngắn/i), "Loa Bluetooth")
     await userEvent.click(screen.getByRole("button", { name: /lưu danh mục/i }))

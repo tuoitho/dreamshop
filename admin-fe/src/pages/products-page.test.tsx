@@ -281,6 +281,7 @@ describe("ProductsPage & ProductDrawer", () => {
 
     await screen.findByText("MacBook Pro 14 M4")
     await userEvent.click(screen.getByRole("button", { name: /thêm sản phẩm/i }))
+    expect(screen.getByRole("dialog")).toHaveAttribute("data-slot", "dialog-content")
 
     await userEvent.type(await screen.findByLabelText(/tên sản phẩm/i), "Bàn phím cơ Keychron Q1")
     await userEvent.type(screen.getByLabelText(/thương hiệu/i), "Keychron")

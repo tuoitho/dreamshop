@@ -40,14 +40,10 @@ function isNavLinkActive(linkTo: string, pathname: string, search: string): bool
     return false
   }
   const currentParams = new URLSearchParams(search)
-  const targetParams = new URLSearchParams(targetSearch)
-  const targetCategory = targetParams.get("danh-muc")
-  if (targetCategory) {
-    return currentParams.get("danh-muc") === targetCategory
-  }
   if (currentParams.get("danh-muc")) {
     return false
   }
+  const targetParams = new URLSearchParams(targetSearch)
   if (targetParams.get("giam-gia") === "1") {
     return currentParams.get("giam-gia") === "1"
   }
@@ -381,7 +377,10 @@ export function SiteHeader() {
       </nav>
 
       {menuOpen && (
-        <div ref={menuRef} className="border-t bg-background lg:hidden">
+        <div
+          ref={menuRef}
+          className="max-h-[calc(100dvh-72px)] overflow-y-auto border-t bg-background lg:hidden"
+        >
           <div className="flex items-center justify-between px-4 py-2">
             <span className="text-sm font-semibold">Khám phá</span>
             <Button
