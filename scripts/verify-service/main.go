@@ -166,10 +166,6 @@ func runWithDeps(args []string, out io.Writer, goos string, runCmd execFunc) int
 
 	case fileExists(filepath.Join(serviceAbs, "go.mod")):
 		testScope := "./" + serviceRel + "/..."
-		if goos == "windows" && service == "cart-service" {
-			testScope = "./" + serviceRel + "/internal/..."
-			fmt.Fprintf(out, "NOTE: Windows runs %s only; cart-service cmd/server tests run on Linux/CI.\n", testScope)
-		}
 		if c := step("go build "+service, "go", "build", "./"+serviceRel+"/..."); c != 0 {
 			return c
 		}

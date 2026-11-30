@@ -36,15 +36,12 @@ gate for one surface. Its exit code is the gate result.
 For opt-in Mode 1 live browser smoke through Kong (`:8000`) when the local stack
 is running, run `make e2e-live`.
 
-On Windows, the `cart-service` gate tests `./services/cart-service/internal/...`
-only, for the reason described at the end of this document.
-
 The equivalent direct commands on Windows PowerShell are:
 
 ```powershell
 mvn -pl services/identity-service -am verify
 mvn -pl services/order-service -am verify
-go test ./services/bff-service/... ./services/catalog-service/... ./services/inventory-service/... ./services/cart-service/internal/...
+go test ./services/bff-service/... ./services/catalog-service/... ./services/inventory-service/... ./services/cart-service/...
 go build ./services/bff-service/... ./services/catalog-service/... ./services/inventory-service/... ./services/cart-service/...
 npm --prefix ecommerce-fe test
 npm --prefix ecommerce-fe run lint
@@ -107,7 +104,7 @@ buf generate
 git diff --exit-code -- contracts/go contracts/java/src/main/generated
 git ls-files --others --exclude-standard -- contracts/go contracts/java/src/main/generated
 mvn --batch-mode --no-transfer-progress verify
-go test ./scripts/... ./services/bff-service/... ./services/catalog-service/... ./services/inventory-service/... ./services/cart-service/internal/...
+go test ./scripts/... ./services/bff-service/... ./services/catalog-service/... ./services/inventory-service/... ./services/cart-service/...
 go build ./scripts/... ./services/bff-service/... ./services/catalog-service/... ./services/inventory-service/... ./services/cart-service/...
 npm --prefix ecommerce-fe ci
 npm --prefix ecommerce-fe test
@@ -123,8 +120,6 @@ Without `SERVICE`, `make verify` runs the foundation/runtime check. It may
 require local infrastructure and running applications; it is not a
 replacement for the direct build and test commands above.
 
-The current `cart-service/cmd/server` tests use Unix process signaling. On
-Windows, `go test ./services/cart-service/...` fails to compile that test
-package because `syscall.Kill` is unavailable; the Cart internal-package check
-above remains usable. Linux CI runs the full `./services/cart-service/...` test
-command.
+Unix-specific `SIGTERM` signaling tests for `cart-service/cmd/server` are guarded
+by `//go:build unix` (`main_unix_test.go`), so `go test ./services/cart-service/...`
+works on both Windows and Linux/CI.

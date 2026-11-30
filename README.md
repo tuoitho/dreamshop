@@ -88,10 +88,9 @@ Khởi động các phụ thuộc phân quyền theo thứ tự provider-first: 
 `Catalog`, `Inventory`, `Cart` → `BFF`. Identity authorization chạy gRPC riêng
 tư tại `127.0.0.1:50054` và không được expose qua Kong.
 
-- Chạy kiểm thử đơn vị Go (trên Windows PowerShell dùng `cart-service/internal/...`
-  do test `cmd/server` dùng tín hiệu Unix; trên Linux/CI chạy `./services/cart-service/...`):
+- Chạy kiểm thử đơn vị Go:
   ```powershell
-  go test ./scripts/... ./services/bff-service/... ./services/catalog-service/... ./services/inventory-service/... ./services/cart-service/internal/...
+  go test ./scripts/... ./services/bff-service/... ./services/catalog-service/... ./services/inventory-service/... ./services/cart-service/...
   ```
 - Chạy kiểm thử đơn vị Java (yêu cầu Docker Desktop đang bật cho Testcontainers):
   ```powershell

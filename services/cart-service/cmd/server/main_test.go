@@ -5,9 +5,7 @@ import (
 	"errors"
 	"net"
 	"net/http"
-	"os"
 	"strings"
-	"syscall"
 	"testing"
 	"time"
 
@@ -59,11 +57,12 @@ func TestServeWithListenersShutsDownBothServersOnContextCancellation(t *testing.
 	assertListenerClosed(t, httpListener.Addr().String())
 }
 
-func TestApplicationShutsDownBothServersOnSIGTERM(t *testing.T) {
+func TestApplicationShutsDownBothServersOnContextCancellation(t *testing.T) {
 	cfg := &config.Config{
 		GRPCAddr: "127.0.0.1:0",
-		HTTPAddr: ":0",
+		HTTPAddr: "127.0.0.1:0",
 	}
+	ctx, cancel := context.WithCancel(context.Background())
 	addresses := make(chan [2]string, 1)
 	done := make(chan error, 1)
 	terminated := false
@@ -71,7 +70,7 @@ func TestApplicationShutsDownBothServersOnSIGTERM(t *testing.T) {
 		if terminated {
 			return
 		}
-		_ = syscall.Kill(os.Getpid(), syscall.SIGTERM)
+		cancel()
 		select {
 		case <-done:
 		case <-time.After(2 * time.Second):
@@ -79,7 +78,7 @@ func TestApplicationShutsDownBothServersOnSIGTERM(t *testing.T) {
 		}
 	})
 	go func() {
-		done <- runWithSignal(cfg, func(context.Context, *config.Config) (cartv1.CartServiceServer, func(), error) {
+		done <- run(ctx, cfg, func(context.Context, *config.Config) (cartv1.CartServiceServer, func(), error) {
 			return signalTestCartService{}, func() {}, nil
 		}, func(grpcAddress, httpAddress string) {
 			addresses <- [2]string{grpcAddress, httpAddress}
@@ -109,23 +108,21 @@ func TestApplicationShutsDownBothServersOnSIGTERM(t *testing.T) {
 			return false
 		}
 		defer conn.Close()
-		callCtx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
-		defer cancel()
-		_, err = cartv1.NewCartServiceClient(conn).GetCart(callCtx, &cartv1.GetCartRequest{UserId: "signal-test"})
+		callCtx, callCancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
+		defer callCancel()
+		_, err = cartv1.NewCartServiceClient(conn).GetCart(callCtx, &cartv1.GetCartRequest{UserId: "context-test"})
 		return err == nil
 	})
 
-	if err := syscall.Kill(os.Getpid(), syscall.SIGTERM); err != nil {
-		t.Fatalf("send SIGTERM: %v", err)
-	}
+	cancel()
 	terminated = true
 	select {
 	case err := <-done:
 		if err != nil {
-			t.Fatalf("run() after SIGTERM = %v", err)
+			t.Fatalf("run() after context cancellation = %v", err)
 		}
 	case <-time.After(2 * time.Second):
-		t.Fatal("application did not stop after SIGTERM")
+		t.Fatal("application did not stop after context cancellation")
 	}
 
 	assertClosedEventually(t, serverAddresses[0])

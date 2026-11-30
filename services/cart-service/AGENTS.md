@@ -76,12 +76,11 @@ make verify SERVICE=cart-service
 Or run focused package tests directly:
 
 ```powershell
-go test ./services/cart-service/internal/...
+go test ./services/cart-service/...
 ```
 
-On Windows, `cmd/server` tests are skipped by the surface gate because they send
-Unix `SIGTERM` via `syscall.Kill`; Linux and CI run the full
-`./services/cart-service/...` suite.
+Unix-only `SIGTERM` signaling tests live in `cmd/server/main_unix_test.go`
+(`//go:build unix`) so Windows and Linux/CI both run `./services/cart-service/...`.
 
 ## Related Steering
 

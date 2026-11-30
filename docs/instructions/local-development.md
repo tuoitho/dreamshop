@@ -51,7 +51,7 @@ tests), then run only the checks needed for the first change:
 
 ```powershell
 buf lint
-go test ./scripts/... ./services/bff-service/... ./services/catalog-service/... ./services/inventory-service/... ./services/cart-service/internal/...
+go test ./scripts/... ./services/bff-service/... ./services/catalog-service/... ./services/inventory-service/... ./services/cart-service/...
 mvn --batch-mode --no-transfer-progress test
 npm --prefix ecommerce-fe test
 ```

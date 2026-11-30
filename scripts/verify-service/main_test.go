@@ -44,7 +44,7 @@ func TestVerifyServiceGoOnWindowsAndLinux(t *testing.T) {
 	}
 	wantWin := []string{
 		"go build ./services/cart-service/...",
-		"go test ./services/cart-service/internal/...",
+		"go test ./services/cart-service/...",
 	}
 	if !reflect.DeepEqual(recorded, wantWin) {
 		t.Fatalf("windows commands = %v, want %v", recorded, wantWin)

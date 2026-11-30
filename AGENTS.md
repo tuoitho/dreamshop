@@ -151,9 +151,7 @@ Developer procedures and contribution policy live in `docs/instructions/`:
 - `mvn test` builds and tests all Maven modules (Docker Desktop must be running
   for `identity-service` Testcontainers tests).
 - `go test ./scripts/... ./services/bff-service/... ./services/catalog-service/... ./services/inventory-service/... ./services/cart-service/...`
-  runs all Go script and service tests on Linux/CI; on Windows PowerShell, use
-  `./services/cart-service/internal/...` for Cart because `cart-service/cmd/server`
-  tests use Unix `syscall.Kill`.
+  runs all Go script and service tests.
 - `npm --prefix ecommerce-fe run dev` starts the storefront (`npm --prefix admin-fe run dev` starts the admin console). Replace `dev` with
   `test`, `lint`, or `build` for the corresponding check.
 - `buf lint` validates protobuf sources; `buf generate` regenerates Java and Go
