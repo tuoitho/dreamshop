@@ -20,10 +20,6 @@ public interface OrderRepository extends JpaRepository<OrderEntity, UUID> {
 
     Optional<OrderEntity> findByIdAndUserId(UUID id, UUID userId);
 
-    Page<OrderEntity> findByUserIdOrderByCreatedAtDesc(UUID userId, Pageable pageable);
-
-    Page<OrderEntity> findByUserIdAndStatusOrderByCreatedAtDesc(UUID userId, OrderStatus status, Pageable pageable);
-
     /**
      * Customer order search scoped to a single user. {@code pattern} must be lower-case with
      * {@code \}, {@code %} and {@code _} escaped by a backslash and wrapped in {@code %...%},

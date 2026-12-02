@@ -257,7 +257,8 @@ func (s *Store) Create(ctx context.Context, p *domain.Product, orphanGrace time.
 }
 
 // Update modifies an existing product, replaces child collections while preserving
-// retained variant SKU IDs, and reconciles attached vs. orphaned media assets atomically.
+// retained variant SKU IDs, and attaches new media assets atomically while retaining
+// previously attached product media for historical order snapshots (ADR-012).
 func (s *Store) Update(ctx context.Context, p *domain.Product, orphanGrace time.Duration) (*domain.Product, error) {
 	tx, err := s.pool.Begin(ctx)
 	if err != nil {

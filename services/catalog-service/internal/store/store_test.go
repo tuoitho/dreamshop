@@ -610,7 +610,7 @@ func TestAdminCatalogAndMediaLifecycle(t *testing.T) {
 		t.Fatalf("unexpected ListInventoryItems: err=%v items=%+v", err, invItems)
 	}
 
-	// SweepExpiredMedia removes abandonedAsset (expired) and leaves future-expiring assetImg2 untouched.
+	// SweepExpiredMedia removes abandonedAsset (expired PENDING) and leaves retained ATTACHED assetImg2 untouched.
 	var removedKeys []string
 	swept, err := repo.SweepExpiredMedia(ctx, 50, func(_ context.Context, key string) error {
 		removedKeys = append(removedKeys, key)
