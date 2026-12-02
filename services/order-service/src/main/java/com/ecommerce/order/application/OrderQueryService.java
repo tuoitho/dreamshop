@@ -46,13 +46,17 @@ public class OrderQueryService {
         return readOnlyTx.execute(status -> getOrderReadOnly(userId, orderId));
     }
 
-    public ListOrdersResponse listOrders(String rawUserId, String rawStatus, int page, int pageSize) {
+    public ListOrdersResponse listOrders(String rawUserId, String rawStatus, String rawQuery, int page, int pageSize) {
         UUID userId = parseUuid(rawUserId, "user_id");
         if (!authorizationAdapter.hasPermission(userId, "order.view")) {
             throw new DomainException(Status.Code.PERMISSION_DENIED, "ORDER_PERMISSION_DENIED", "Missing order.view permission");
         }
         int safePage = page <= 0 ? 1 : page;
         int safePageSize = pageSize <= 0 ? 20 : Math.min(pageSize, 100);
+        String trimmedQuery = rawQuery == null ? "" : rawQuery.trim();
+        if (trimmedQuery.length() > 120) {
+            throw new DomainException(Status.Code.INVALID_ARGUMENT, "INVALID_PARAMETER", "query must be at most 120 characters");
+        }
 
         final OrderStatus statusFilter;
         if (rawStatus != null && !rawStatus.isBlank()) {
@@ -64,7 +68,7 @@ public class OrderQueryService {
         } else {
             statusFilter = null;
         }
-        return readOnlyTx.execute(status -> listOrdersReadOnly(userId, statusFilter, safePage, safePageSize));
+        return readOnlyTx.execute(status -> listOrdersReadOnly(userId, statusFilter, trimmedQuery, safePage, safePageSize));
     }
 
     private OrderDetail getOrderReadOnly(UUID userId, UUID orderId) {
@@ -73,11 +77,16 @@ public class OrderQueryService {
         return OrderProtoMapper.toOrderDetail(order, statusHistoryRepository.findByOrderIdOrderByCreatedAtAsc(orderId));
     }
 
-    private ListOrdersResponse listOrdersReadOnly(UUID userId, OrderStatus statusFilter, int page, int pageSize) {
+    private ListOrdersResponse listOrdersReadOnly(UUID userId, OrderStatus statusFilter, String query, int page, int pageSize) {
         PageRequest pageable = PageRequest.of(page - 1, pageSize);
-        Page<OrderEntity> result = statusFilter == null
-                ? orderRepository.findByUserIdOrderByCreatedAtDesc(userId, pageable)
-                : orderRepository.findByUserIdAndStatusOrderByCreatedAtDesc(userId, statusFilter, pageable);
+        String likePattern = query.isEmpty()
+                ? ""
+                : "%" + query.toLowerCase(Locale.ROOT)
+                        .replace("\\", "\\\\")
+                        .replace("%", "\\%")
+                        .replace("_", "\\_") + "%";
+
+        Page<OrderEntity> result = orderRepository.searchByUserId(userId, statusFilter, likePattern, pageable);
 
         ListOrdersResponse.Builder builder = ListOrdersResponse.newBuilder()
                 .setPage(page)
@@ -87,6 +96,12 @@ public class OrderQueryService {
 
         for (OrderEntity entity : result.getContent()) {
             builder.addItems(OrderProtoMapper.toOrderDetail(entity));
+        }
+        for (OrderStatus status : OrderStatus.values()) {
+            builder.putStatusCounts(status.name(), 0L);
+        }
+        for (OrderRepository.StatusCount count : orderRepository.countByUserIdAndStatus(userId, likePattern)) {
+            builder.putStatusCounts(count.getStatus().name(), count.getTotal());
         }
         return builder.build();
     }

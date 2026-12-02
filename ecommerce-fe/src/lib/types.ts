@@ -275,7 +275,17 @@ export type PaymentStatus =
   | "REFUNDED"
   | "REFUND_FAILED"
 
+export interface OrderItemProductSnapshot {
+  shortDescription?: string
+  description?: string
+  details: string[]
+  images: string[]
+  videos?: string[]
+  originalPrice?: number
+}
+
 export interface OrderItemSnapshot {
+  itemId?: string
   cartItemId?: string
   productId: string
   skuId: string
@@ -289,6 +299,7 @@ export interface OrderItemSnapshot {
   imageUrl: string
   imageEmoji: string
   expectedProductVersion: number
+  productSnapshot?: OrderItemProductSnapshot
 }
 
 export interface OrderDetail {
@@ -352,6 +363,7 @@ export interface OrderListResult {
   pageSize: number
   totalItems: number
   totalPages: number
+  statusCounts?: Record<string, number>
 }
 
 export interface ProductReview {

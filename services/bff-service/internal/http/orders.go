@@ -25,20 +25,31 @@ type shippingAddressJSON struct {
 	Label         string `json:"label,omitempty"`
 }
 
+type orderItemProductSnapshotJSON struct {
+	ShortDescription string   `json:"shortDescription,omitempty"`
+	Description      string   `json:"description,omitempty"`
+	Details          []string `json:"details"`
+	Images           []string `json:"images"`
+	Videos           []string `json:"videos,omitempty"`
+	OriginalPrice    int64    `json:"originalPrice,omitempty"`
+}
+
 type orderItemJSON struct {
-	CartItemID             string   `json:"cartItemId,omitempty"`
-	ProductID              string   `json:"productId"`
-	SkuID                  string   `json:"skuId"`
-	Quantity               int32    `json:"quantity"`
-	UnitPrice              int64    `json:"unitPrice"`
-	LineTotal              int64    `json:"lineTotal"`
-	ExpectedName           string   `json:"expectedName"`
-	Brand                  string   `json:"brand"`
-	CategoryName           string   `json:"categoryName"`
-	VariantLabel           string   `json:"variantLabel"`
-	ImageURL               string   `json:"imageUrl"`
-	ImageEmoji             string   `json:"imageEmoji"`
-	ExpectedProductVersion int64    `json:"expectedProductVersion"`
+	ItemID                 string                        `json:"itemId,omitempty"`
+	CartItemID             string                        `json:"cartItemId,omitempty"`
+	ProductID              string                        `json:"productId"`
+	SkuID                  string                        `json:"skuId"`
+	Quantity               int32                         `json:"quantity"`
+	UnitPrice              int64                         `json:"unitPrice"`
+	LineTotal              int64                         `json:"lineTotal"`
+	ExpectedName           string                        `json:"expectedName"`
+	Brand                  string                        `json:"brand"`
+	CategoryName           string                        `json:"categoryName"`
+	VariantLabel           string                        `json:"variantLabel"`
+	ImageURL               string                        `json:"imageUrl"`
+	ImageEmoji             string                        `json:"imageEmoji"`
+	ExpectedProductVersion int64                         `json:"expectedProductVersion"`
+	ProductSnapshot        *orderItemProductSnapshotJSON `json:"productSnapshot,omitempty"`
 }
 
 type orderDetailJSON struct {
@@ -88,11 +99,12 @@ type createOrderDataJSON struct {
 }
 
 type orderListDataJSON struct {
-	Items      []orderDetailJSON `json:"items"`
-	Page       int32             `json:"page"`
-	PageSize   int32             `json:"pageSize"`
-	TotalItems int64             `json:"totalItems"`
-	TotalPages int32             `json:"totalPages"`
+	Items        []orderDetailJSON `json:"items"`
+	Page         int32             `json:"page"`
+	PageSize     int32             `json:"pageSize"`
+	TotalItems   int64             `json:"totalItems"`
+	TotalPages   int32             `json:"totalPages"`
+	StatusCounts map[string]int64  `json:"statusCounts"`
 }
 
 type createOrderItemInput struct {
@@ -231,8 +243,13 @@ func (h *OrdersHandler) list(w http.ResponseWriter, r *http.Request) {
 		pageSize = int32(parsed)
 	}
 	statusFilter := strings.TrimSpace(q.Get("status"))
+	searchQuery := strings.TrimSpace(q.Get("q"))
+	if len([]rune(searchQuery)) > 120 {
+		writeError(w, r, http.StatusBadRequest, "INVALID_PARAMETER", "Search query must be at most 120 characters.", nil)
+		return
+	}
 
-	resp, err := h.orders.ListOrders(r.Context(), callerID(r), statusFilter, page, pageSize)
+	resp, err := h.orders.ListOrders(r.Context(), callerID(r), statusFilter, searchQuery, page, pageSize)
 	if err != nil {
 		writeOrderServiceError(w, r, err)
 		return
@@ -242,12 +259,17 @@ func (h *OrdersHandler) list(w http.ResponseWriter, r *http.Request) {
 	for _, it := range resp.GetItems() {
 		items = append(items, newCustomerOrderDetailJSON(it))
 	}
+	counts := resp.GetStatusCounts()
+	if counts == nil {
+		counts = map[string]int64{}
+	}
 	writeEnvelope(w, http.StatusOK, orderListDataJSON{
-		Items:      items,
-		Page:       resp.GetPage(),
-		PageSize:   resp.GetPageSize(),
-		TotalItems: resp.GetTotalItems(),
-		TotalPages: resp.GetTotalPages(),
+		Items:        items,
+		Page:         resp.GetPage(),
+		PageSize:     resp.GetPageSize(),
+		TotalItems:   resp.GetTotalItems(),
+		TotalPages:   resp.GetTotalPages(),
+		StatusCounts: counts,
 	}, "Orders retrieved.")
 }
 
@@ -369,7 +391,27 @@ func newOrderDetailJSON(detail *orderv1.OrderDetail) orderDetailJSON {
 	}
 	items := make([]orderItemJSON, 0, len(detail.GetItems()))
 	for _, it := range detail.GetItems() {
+		var snapshot *orderItemProductSnapshotJSON
+		if raw := it.GetProductSnapshot(); raw != nil {
+			details := raw.GetDetails()
+			if details == nil {
+				details = []string{}
+			}
+			images := raw.GetImages()
+			if images == nil {
+				images = []string{}
+			}
+			snapshot = &orderItemProductSnapshotJSON{
+				ShortDescription: raw.GetShortDescription(),
+				Description:      raw.GetDescription(),
+				Details:          details,
+				Images:           images,
+				Videos:           raw.GetVideos(),
+				OriginalPrice:    amountMinor(raw.GetOriginalPrice()),
+			}
+		}
 		items = append(items, orderItemJSON{
+			ItemID:                 it.GetItemId(),
 			CartItemID:             it.GetCartItemId(),
 			ProductID:              it.GetProductId(),
 			SkuID:                  it.GetSkuId(),
@@ -383,6 +425,7 @@ func newOrderDetailJSON(detail *orderv1.OrderDetail) orderDetailJSON {
 			ImageURL:               it.GetImageUrl(),
 			ImageEmoji:             it.GetImageEmoji(),
 			ExpectedProductVersion: it.GetExpectedProductVersion(),
+			ProductSnapshot:        snapshot,
 		})
 	}
 	currency := detail.GetTotalAmount().GetCurrency()

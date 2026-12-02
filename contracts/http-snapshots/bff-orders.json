@@ -44,6 +44,7 @@
                 "expectedProductVersion": 3,
                 "imageEmoji": "📱",
                 "imageUrl": "https://cdn.example/dt-1.png",
+                "itemId": "item-1",
                 "lineTotal": 300000,
                 "productId": "dt-1",
                 "quantity": 2,
@@ -98,8 +99,25 @@
               "expectedProductVersion": 3,
               "imageEmoji": "📱",
               "imageUrl": "https://cdn.example/dt-1.png",
+              "itemId": "item-1",
               "lineTotal": 300000,
               "productId": "dt-1",
+              "productSnapshot": {
+                "description": "Mô tả chi tiết Nova X15 bản chụp tại thời điểm đặt hàng.",
+                "details": [
+                  "Màn hình 6.7 inch AMOLED 120Hz",
+                  "Pin 5000mAh sạc nhanh 67W"
+                ],
+                "images": [
+                  "https://cdn.example/dt-1.png",
+                  "https://cdn.example/dt-1-back.png"
+                ],
+                "originalPrice": 199000,
+                "shortDescription": "Flagship 5G màn hình AMOLED 120Hz",
+                "videos": [
+                  "https://cdn.example/dt-1-preview.mp4"
+                ]
+              },
               "quantity": 2,
               "skuId": "dt-1-v1",
               "unitPrice": 150000,
@@ -149,7 +167,7 @@
       "responseBody": {
         "code": "ORDER_NOT_FOUND",
         "message": "Không tìm thấy đơn hàng",
-        "traceId": "682b81b5243e2d2e"
+        "traceId": "2c5916852bc998c4"
       }
     },
     "orders_list_200": {
@@ -171,6 +189,7 @@
                   "expectedProductVersion": 3,
                   "imageEmoji": "📱",
                   "imageUrl": "https://cdn.example/dt-1.png",
+                  "itemId": "item-1",
                   "lineTotal": 300000,
                   "productId": "dt-1",
                   "quantity": 2,
@@ -208,6 +227,16 @@
           ],
           "page": 1,
           "pageSize": 10,
+          "statusCounts": {
+            "CANCELLED": 1,
+            "CONFIRMED": 0,
+            "DELIVERED": 0,
+            "DELIVERY_FAILED": 0,
+            "PENDING_CONFIRMATION": 0,
+            "PENDING_PAYMENT": 0,
+            "PREPARING": 0,
+            "SHIPPING": 0
+          },
           "totalItems": 1,
           "totalPages": 1
         },

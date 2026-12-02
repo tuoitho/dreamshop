@@ -17,6 +17,7 @@ import (
 	orderclient "ecommerce.local/bff-service/internal/order"
 	cartv1 "ecommerce.local/contracts/go/cart/v1"
 	catalogv1 "ecommerce.local/contracts/go/catalog/v1"
+	commonv1 "ecommerce.local/contracts/go/common/v1"
 	inventoryv1 "ecommerce.local/contracts/go/inventory/v1"
 	orderv1 "ecommerce.local/contracts/go/order/v1"
 	"google.golang.org/grpc/codes"
@@ -703,7 +704,7 @@ func TestContractSnapshotsBFFOrdersDomain(t *testing.T) {
 				PayUrl:      d.GetPayUrl(),
 			}, nil
 		},
-		listFn: func(_ context.Context, _, _ string, page, pageSize int32) (*orderv1.ListOrdersResponse, error) {
+		listFn: func(_ context.Context, _, _, _ string, page, pageSize int32) (*orderv1.ListOrdersResponse, error) {
 			d := customerDetailWithInternalRefund()
 			d.StatusHistory = nil
 			return &orderv1.ListOrdersResponse{
@@ -712,13 +713,32 @@ func TestContractSnapshotsBFFOrdersDomain(t *testing.T) {
 				PageSize:   pageSize,
 				TotalItems: 1,
 				TotalPages: 1,
+				StatusCounts: map[string]int64{
+					"PENDING_PAYMENT":      0,
+					"PENDING_CONFIRMATION": 0,
+					"CONFIRMED":            0,
+					"PREPARING":            0,
+					"SHIPPING":             0,
+					"DELIVERED":            0,
+					"DELIVERY_FAILED":      0,
+					"CANCELLED":            1,
+				},
 			}, nil
 		},
 		getFn: func(_ context.Context, _, orderID string) (*orderv1.GetOrderResponse, error) {
 			if orderID == "missing" {
 				return nil, &orderclient.ServiceError{GRPCStatus: codes.NotFound, Reason: "ORDER_NOT_FOUND", Message: "Không tìm thấy đơn hàng"}
 			}
-			return &orderv1.GetOrderResponse{Order: customerDetailWithInternalRefund()}, nil
+			d := customerDetailWithInternalRefund()
+			d.Items[0].ProductSnapshot = &orderv1.OrderItemProductSnapshot{
+				ShortDescription: "Flagship 5G màn hình AMOLED 120Hz",
+				Description:      "Mô tả chi tiết Nova X15 bản chụp tại thời điểm đặt hàng.",
+				Details:          []string{"Màn hình 6.7 inch AMOLED 120Hz", "Pin 5000mAh sạc nhanh 67W"},
+				Images:           []string{"https://cdn.example/dt-1.png", "https://cdn.example/dt-1-back.png"},
+				Videos:           []string{"https://cdn.example/dt-1-preview.mp4"},
+				OriginalPrice:    &commonv1.Money{Currency: "VND", AmountMinor: 199000},
+			}
+			return &orderv1.GetOrderResponse{Order: d}, nil
 		},
 	}).Register(mux)
 

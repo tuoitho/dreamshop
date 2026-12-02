@@ -158,7 +158,7 @@ func (fakeOrderClient) CreateOrder(context.Context, *orderv1.CreateOrderRequest)
 func (fakeOrderClient) GetOrder(context.Context, string, string) (*orderv1.GetOrderResponse, error) {
 	return &orderv1.GetOrderResponse{Order: &orderv1.OrderDetail{OrderId: "ord-1"}}, nil
 }
-func (fakeOrderClient) ListOrders(context.Context, string, string, int32, int32) (*orderv1.ListOrdersResponse, error) {
+func (fakeOrderClient) ListOrders(context.Context, string, string, string, int32, int32) (*orderv1.ListOrdersResponse, error) {
 	return &orderv1.ListOrdersResponse{}, nil
 }
 func (fakeOrderClient) CancelOrder(context.Context, string, string, string) (*orderv1.CancelOrderResponse, error) {

@@ -41,6 +41,7 @@ This design solves all three by persisting a rich product snapshot at checkout t
 - **Service boundaries (`docs/adr/001-service-boundaries.md`)**: `order-service` owns `order_items` and reads product details exclusively via `CatalogService.GetProduct` private gRPC during checkout; no cross-service DB access or HTTP calls.
 - **Public ingress (`docs/adr/008-hybrid-rest-bff-grpc-transcoding.md`)**: `ecommerce-fe` talks only to BFF via Kong (`/api/v1/orders` and `/api/v1/orders/{orderId}`).
 - **Backward compatibility (`docs/steering/api-contracts.md`)**: All proto additions must pass `buf lint` and `buf breaking`. JSON additions must be additive and reflected in `contracts/http-snapshots/bff-orders.json`.
+- **Media retention (`docs/adr/012-minio-presigned-product-media-uploads.md`)**: Amend ADR-012 so product media assets that have ever been `ATTACHED` to a product are retained on MinIO even when removed during `UpdateProduct` (matching `SoftDeleteProduct` retention), ensuring order snapshot URLs remain valid permanently. The `catalog-service` sweeper continues reclaiming abandoned `PENDING` uploads (and any `ORPHANED` review media). Frontend still provides graceful `onError` fallbacks for both images and videos.
 - **Visual alignment**: UI updates in `ecommerce-fe` must harmonize with TechShop's design tokens in `ecommerce-fe/src/index.css` (`Be Vietnam Pro` + `Lora`, `#388224` primary, `#f4f8f1` warm surface, `#d32f2f` commerce price accent, dark-mode compatible).
 
 ## 4. Approaches Considered
@@ -163,7 +164,12 @@ All additions are additive and backward-compatible:
      - Initializes `status_counts` with `0L` for every `OrderStatus.values()`, then overwrites with query counts (identical to `OrderAdminQueryService`).
    - `OrderGrpcService.listOrders`: forwards `request.getQuery()`.
 
-### 5.3 BFF Adaptation (`services/bff-service`)
+### 5.3 Product Media Retention (`services/catalog-service` & ADR-012)
+
+- **ADR amendment (`docs/adr/012-minio-presigned-product-media-uploads.md`)**: Document that product media assets previously `ATTACHED` to a product are retained permanently (not transitioned to `ORPHANED` on `UpdateProduct`) so historical order snapshots can always render product images/videos as purchased. Abandoned `PENDING` uploads (and review-side `ORPHANED` media) continue to be swept on schedule.
+- **Store update (`services/catalog-service/internal/store/admin.go`)**: In `reconcileMediaAssets`, remove the `isUpdate` branch that marks previously `ATTACHED` product media as `ORPHANED` when omitted from `UpdateProduct`. Because `status` remains `ATTACHED` with `product_id = $1` and `expires_at = NULL`, the object stays on MinIO, cannot be attached to a different product, and can still be re-referenced by the same product if edited back. No database schema migration is required in `catalog-service`.
+
+### 5.4 BFF Adaptation (`services/bff-service`)
 
 1. **gRPC client (`services/bff-service/internal/order/client.go`)**:
    - Update `ListOrders(ctx, userID, statusFilter, query string, page, pageSize int32)` to forward `Query: query`.
@@ -188,7 +194,7 @@ All additions are additive and backward-compatible:
 3. **Golden HTTP Snapshot (`contracts/http-snapshots/bff-orders.json`)**:
    - Update `services/bff-service/internal/http/contract_snapshot_test.go` so `orders_list_200` locks `statusCounts` and `itemId`, and `orders_detail_200` locks `itemId` + `productSnapshot` (and re-record `contracts/http-snapshots/bff-orders.json` using the snapshot generator test).
 
-### 5.4 Frontend (`ecommerce-fe`)
+### 5.5 Frontend (`ecommerce-fe`)
 
 1. **Types & API (`ecommerce-fe/src/lib/types.ts`, `ecommerce-fe/src/lib/api.ts`)**:
    - Add `OrderItemProductSnapshot` interface (`shortDescription?`, `description?`, `details: string[]`, `images: string[]`, `videos?: string[]`, `originalPrice?: number`).
@@ -246,24 +252,25 @@ All additions are additive and backward-compatible:
      - Invalid `orderId` or unauthorized order → error card with link back to `/don-hang`.
      - Valid order but `itemId` not found in `order.items` → friendly "Không tìm thấy sản phẩm trong đơn hàng này" card with link back to `/don-hang/:orderId`.
 
-### 5.5 What Is Left to the Builder
+### 5.6 What Is Left to the Builder
 - Exact spacing, responsive breakpoints, icon choices, and Tailwind utility classes within TechShop's token palette (`ecommerce-fe/src/index.css`).
 - Exact helper extraction (e.g., shared date formatter or `buildOrderItemSnapshotPath` helper under `ecommerce-fe/src/lib/`).
 - Exact Go/Java test fixture wording and pagination edge-case assertions.
 
 ## 6. Surface Map, Ownership & Dependency Order
 
-**Execution order:** `contracts` → `order-service` → `bff-service` → `ecommerce-fe` → `e2e`
+**Execution order:** `contracts` → `catalog-service` (independent media retention) + `order-service` → `bff-service` → `ecommerce-fe` → `e2e`
 
 | Order | Surface | Impact Class | Owned Paths | Gate Command |
 | --- | --- | --- | --- | --- |
 | 1 | `contracts` | `CONTRACT` | `contracts/proto/order/v1/order.proto`, generated Go/Java modules under `contracts/go/order/v1` and `contracts/java` | `make verify SERVICE=contracts` |
-| 2 | `order-service` | `DIRECT`, `INFRA`, `TEST` | `services/order-service/src/main/resources/db/migration/V5__add_order_item_product_snapshot.sql`, `services/order-service/src/main/java/com/ecommerce/order/**`, `services/order-service/src/test/java/com/ecommerce/order/**` | `make verify SERVICE=order-service` |
-| 3 | `bff-service` | `DEPENDENT`, `CONTRACT`, `TEST` | `services/bff-service/internal/order/client.go`, `services/bff-service/internal/order/client_test.go`, `services/bff-service/internal/http/orders.go`, `services/bff-service/internal/http/orders_test.go`, `services/bff-service/internal/http/contract_snapshot_test.go`, `contracts/http-snapshots/bff-orders.json` | `make verify SERVICE=bff-service` |
-| 4 | `ecommerce-fe` | `DIRECT`, `TEST` | `ecommerce-fe/src/lib/types.ts`, `ecommerce-fe/src/lib/api.ts`, `ecommerce-fe/src/App.tsx`, `ecommerce-fe/src/pages/orders-page.tsx`, `ecommerce-fe/src/pages/orders-page.test.tsx`, `ecommerce-fe/src/pages/order-detail-page.tsx`, `ecommerce-fe/src/pages/order-detail-page.test.tsx`, `ecommerce-fe/src/pages/order-product-snapshot-page.tsx`, `ecommerce-fe/src/pages/order-product-snapshot-page.test.tsx` | `make verify SERVICE=ecommerce-fe` |
-| 5 | `e2e` | `TEST` | `e2e/tests/mode2/storefront-orders-snapshot.spec.ts` | `make verify SERVICE=e2e` |
+| 2 | `catalog-service` | `DIRECT`, `TEST` | `docs/adr/012-minio-presigned-product-media-uploads.md`, `services/catalog-service/internal/store/admin.go`, `services/catalog-service/internal/store/*_test.go` | `make verify SERVICE=catalog-service` |
+| 3 | `order-service` | `DIRECT`, `INFRA`, `TEST` | `services/order-service/src/main/resources/db/migration/V5__add_order_item_product_snapshot.sql`, `services/order-service/src/main/java/com/ecommerce/order/**`, `services/order-service/src/test/java/com/ecommerce/order/**` | `make verify SERVICE=order-service` |
+| 4 | `bff-service` | `DEPENDENT`, `CONTRACT`, `TEST` | `services/bff-service/internal/order/client.go`, `services/bff-service/internal/order/client_test.go`, `services/bff-service/internal/http/orders.go`, `services/bff-service/internal/http/orders_test.go`, `services/bff-service/internal/http/contract_snapshot_test.go`, `contracts/http-snapshots/bff-orders.json` | `make verify SERVICE=bff-service` |
+| 5 | `ecommerce-fe` | `DIRECT`, `TEST` | `ecommerce-fe/src/lib/types.ts`, `ecommerce-fe/src/lib/api.ts`, `ecommerce-fe/src/App.tsx`, `ecommerce-fe/src/pages/orders-page.tsx`, `ecommerce-fe/src/pages/orders-page.test.tsx`, `ecommerce-fe/src/pages/order-detail-page.tsx`, `ecommerce-fe/src/pages/order-detail-page.test.tsx`, `ecommerce-fe/src/pages/order-product-snapshot-page.tsx`, `ecommerce-fe/src/pages/order-product-snapshot-page.test.tsx` | `make verify SERVICE=ecommerce-fe` |
+| 6 | `e2e` | `TEST` | `e2e/tests/mode2/storefront-orders-snapshot.spec.ts` | `make verify SERVICE=e2e` |
 
-**Dependents inspected and intentionally unchanged:** `admin-fe`, `catalog-service`, `inventory-service`, `cart-service`, `payment-service`, `notification-service`, `identity-service`, `deployments/kong/`.
+**Dependents inspected and intentionally unchanged:** `admin-fe`, `inventory-service`, `cart-service`, `payment-service`, `notification-service`, `identity-service`, `deployments/kong/`.
 
 ## 7. Acceptance Criteria & Verification Matrix
 
@@ -276,4 +283,5 @@ All additions are additive and backward-compatible:
 | AC-3 | `ListOrders` filters orders case-insensitively by `query` across order code, item product name, variant label, brand, and SKU ID without duplicate rows, and returns accurate `statusCounts` for the same user and query ignoring the status filter. | `unit/slice` (`order-service` + `bff-service`) |
 | AC-4 | BFF `GET /api/v1/orders` forwards `q`, rejects `q` > 120 characters with `400 INVALID_PARAMETER`, returns `statusCounts`, and `GET /api/v1/orders/{orderId}` maps `itemId` and `productSnapshot`; golden snapshot `contracts/http-snapshots/bff-orders.json` stays locked. | `unit/slice` (`bff-service` Go tests + snapshot lock) |
 | AC-5 | `/don-hang` displays count badges on every status tab (including "Tất cả"), searches orders by product name/order code with debounce and clear action, refreshes counts after cancellation, and renders upgraded cards and contextual empty states. | `unit/slice` (`ecommerce-fe` Vitest) + `mock-e2e` (`e2e` Mode 2) |
-| AC-6 | Clicking a product item on `/don-hang` or `/don-hang/:orderId` opens `/don-hang/:orderId/san-pham/:itemId`, rendering full snapshot gallery, pricing, variant/SKU, description, specs, snapshot banner, and a **"Xem trực tiếp"** link to `/san-pham/:productId` (with graceful legacy fallback when `productSnapshot` is absent). | `unit/slice` (`ecommerce-fe` Vitest) + `mock-e2e` (`e2e` Mode 2) |
+| AC-6 | Clicking a product item on `/don-hang` or `/don-hang/:orderId` opens `/don-hang/:orderId/san-pham/:itemId`, rendering full snapshot gallery, pricing, variant/SKU, description, specs, snapshot banner, and a **"Xem trực tiếp"** link to `/san-pham/:productId` (with graceful legacy fallback when `productSnapshot` is absent and `onError` fallback for media). | `unit/slice` (`ecommerce-fe` Vitest) + `mock-e2e` (`e2e` Mode 2) |
+| AC-7 | Updating a product in `catalog-service` to remove/replace images or videos keeps previously `ATTACHED` product media retained (not marked `ORPHANED` or swept), while unattached `PENDING` uploads continue to be swept after expiration; ADR-012 documents the retention policy. | `unit/slice` (`catalog-service` Go tests) |

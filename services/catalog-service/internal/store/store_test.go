@@ -508,7 +508,8 @@ func TestAdminCatalogAndMediaLifecycle(t *testing.T) {
 		t.Fatalf("expected ErrMediaAlreadyAttached, got %v", err)
 	}
 
-	// Update laptop-pro-m4 removing img2 and vid1 -> both become ORPHANED with non-null expires_at.
+	// Update laptop-pro-m4 removing img2 and vid1 -> previously ATTACHED product media
+	// stays ATTACHED (expires_at = NULL) so historical order snapshots retain valid media URLs.
 	updated, err := repo.Update(ctx, &domain.Product{
 		ID:                 "laptop-pro-m4",
 		Name:               "Laptop Pro M4 Max",
@@ -538,11 +539,28 @@ func TestAdminCatalogAndMediaLifecycle(t *testing.T) {
 	if err := pool.QueryRow(ctx, "SELECT status FROM product_media_assets WHERE id = $1", assetVid1.ID).Scan(&statusVid1); err != nil {
 		t.Fatalf("query assetVid1: %v", err)
 	}
-	if statusImg2 != domain.MediaStatusOrphaned || expiresImg2 == nil || statusVid1 != domain.MediaStatusOrphaned {
-		t.Fatalf("expected removed assets ORPHANED with expires_at, got img2=%s(%v) vid1=%s", statusImg2, expiresImg2, statusVid1)
+	if statusImg2 != domain.MediaStatusAttached || expiresImg2 != nil || statusVid1 != domain.MediaStatusAttached {
+		t.Fatalf("expected removed product assets to stay ATTACHED with nil expires_at, got img2=%s(%v) vid1=%s", statusImg2, expiresImg2, statusVid1)
 	}
 
-	// Re-attaching vid1 within grace window restores ATTACHED and clears expires_at.
+	// Another product still cannot attach retained media owned by laptop-pro-m4.
+	_, err = repo.Create(ctx, &domain.Product{
+		ID:                 "other-laptop-2",
+		Name:               "Other Laptop 2",
+		Brand:              "Apex",
+		CategoryID:         "laptop",
+		CategoryName:       "Laptop",
+		PriceMinor:         15000000,
+		OriginalPriceMinor: 15000000,
+		MaxPriceMinor:      15000000,
+		Images:             []string{assetImg2.PublicURL},
+		Variants:           []domain.ProductVariant{{SkuID: "other-laptop-2-v1", Label: "Default", PriceMinor: 15000000, OriginalPriceMinor: 15000000}},
+	}, 24*time.Hour)
+	if !errors.Is(err, domain.ErrMediaAlreadyAttached) {
+		t.Fatalf("expected ErrMediaAlreadyAttached for retained media, got %v", err)
+	}
+
+	// Re-attaching vid1 to the same product succeeds and keeps ATTACHED with nil expires_at.
 	reattached, err := repo.Update(ctx, &domain.Product{
 		ID:                 "laptop-pro-m4",
 		Name:               "Laptop Pro M4 Max",

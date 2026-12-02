@@ -19,8 +19,17 @@ import (
 type fakeOrderServer struct {
 	orderv1.UnimplementedOrderServiceServer
 	lastTraceID   string
+	lastList      *orderv1.ListOrdersRequest
 	lastAdminList *orderv1.AdminListOrdersRequest
 	createFn      func(context.Context, *orderv1.CreateOrderRequest) (*orderv1.CreateOrderResponse, error)
+}
+
+func (s *fakeOrderServer) ListOrders(_ context.Context, req *orderv1.ListOrdersRequest) (*orderv1.ListOrdersResponse, error) {
+	s.lastList = req
+	return &orderv1.ListOrdersResponse{
+		TotalItems:   3,
+		StatusCounts: map[string]int64{"CONFIRMED": 2, "DELIVERED": 1},
+	}, nil
 }
 
 func (s *fakeOrderServer) CreateOrder(ctx context.Context, req *orderv1.CreateOrderRequest) (*orderv1.CreateOrderResponse, error) {
@@ -68,6 +77,15 @@ func TestClientForwardsAdminOrderCalls(t *testing.T) {
 	if got := srv.lastAdminList; got.GetUserId() != "admin-1" || got.GetStatus() != "SHIPPING" || got.GetQuery() != "ORD" ||
 		got.GetPage() != 2 || got.GetPageSize() != 30 {
 		t.Fatalf("unexpected AdminListOrdersRequest: %+v", got)
+	}
+
+	customerList, err := c.ListOrders(context.Background(), "user-1", "CONFIRMED", "Nova X15", 1, 10)
+	if err != nil || customerList.GetTotalItems() != 3 || customerList.GetStatusCounts()["CONFIRMED"] != 2 {
+		t.Fatalf("ListOrders: resp=%v err=%v", customerList, err)
+	}
+	if got := srv.lastList; got.GetUserId() != "user-1" || got.GetStatus() != "CONFIRMED" || got.GetQuery() != "Nova X15" ||
+		got.GetPage() != 1 || got.GetPageSize() != 10 {
+		t.Fatalf("unexpected ListOrdersRequest: %+v", got)
 	}
 
 	updated, err := c.AdminUpdateOrderStatus(context.Background(), &orderv1.AdminUpdateOrderStatusRequest{

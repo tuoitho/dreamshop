@@ -32,6 +32,18 @@ private static final long serialVersionUID = 0L;
     return com.ecommerce.contracts.order.v1.Order.internal_static_ecommerce_order_v1_ListOrdersResponse_descriptor;
   }
 
+  @SuppressWarnings({"rawtypes"})
+  @java.lang.Override
+  protected com.google.protobuf.MapFieldReflectionAccessor internalGetMapFieldReflection(
+      int number) {
+    switch (number) {
+      case 6:
+        return internalGetStatusCounts();
+      default:
+        throw new RuntimeException(
+            "Invalid map field number: " + number);
+    }
+  }
   @java.lang.Override
   protected com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
       internalGetFieldAccessorTable() {
@@ -125,6 +137,99 @@ private static final long serialVersionUID = 0L;
     return totalPages_;
   }
 
+  public static final int STATUS_COUNTS_FIELD_NUMBER = 6;
+  private static final class StatusCountsDefaultEntryHolder {
+    static final com.google.protobuf.MapEntry<
+        java.lang.String, java.lang.Long> defaultEntry =
+            com.google.protobuf.MapEntry
+            .<java.lang.String, java.lang.Long>newDefaultInstance(
+                com.ecommerce.contracts.order.v1.Order.internal_static_ecommerce_order_v1_ListOrdersResponse_StatusCountsEntry_descriptor, 
+                com.google.protobuf.WireFormat.FieldType.STRING,
+                "",
+                com.google.protobuf.WireFormat.FieldType.INT64,
+                0L);
+  }
+  @SuppressWarnings("serial")
+  private com.google.protobuf.MapField<
+      java.lang.String, java.lang.Long> statusCounts_;
+  private com.google.protobuf.MapField<java.lang.String, java.lang.Long>
+  internalGetStatusCounts() {
+    if (statusCounts_ == null) {
+      return com.google.protobuf.MapField.emptyMapField(
+          StatusCountsDefaultEntryHolder.defaultEntry);
+    }
+    return statusCounts_;
+  }
+  public int getStatusCountsCount() {
+    return internalGetStatusCounts().getMap().size();
+  }
+  /**
+   * <pre>
+   * Order count per status for the same user and query, ignoring the status filter.
+   * </pre>
+   *
+   * <code>map&lt;string, int64&gt; status_counts = 6 [json_name = "statusCounts"];</code>
+   */
+  @java.lang.Override
+  public boolean containsStatusCounts(
+      java.lang.String key) {
+    if (key == null) { throw new NullPointerException("map key"); }
+    return internalGetStatusCounts().getMap().containsKey(key);
+  }
+  /**
+   * Use {@link #getStatusCountsMap()} instead.
+   */
+  @java.lang.Override
+  @java.lang.Deprecated
+  public java.util.Map<java.lang.String, java.lang.Long> getStatusCounts() {
+    return getStatusCountsMap();
+  }
+  /**
+   * <pre>
+   * Order count per status for the same user and query, ignoring the status filter.
+   * </pre>
+   *
+   * <code>map&lt;string, int64&gt; status_counts = 6 [json_name = "statusCounts"];</code>
+   */
+  @java.lang.Override
+  public java.util.Map<java.lang.String, java.lang.Long> getStatusCountsMap() {
+    return internalGetStatusCounts().getMap();
+  }
+  /**
+   * <pre>
+   * Order count per status for the same user and query, ignoring the status filter.
+   * </pre>
+   *
+   * <code>map&lt;string, int64&gt; status_counts = 6 [json_name = "statusCounts"];</code>
+   */
+  @java.lang.Override
+  public long getStatusCountsOrDefault(
+      java.lang.String key,
+      long defaultValue) {
+    if (key == null) { throw new NullPointerException("map key"); }
+    java.util.Map<java.lang.String, java.lang.Long> map =
+        internalGetStatusCounts().getMap();
+    return map.containsKey(key) ? map.get(key) : defaultValue;
+  }
+  /**
+   * <pre>
+   * Order count per status for the same user and query, ignoring the status filter.
+   * </pre>
+   *
+   * <code>map&lt;string, int64&gt; status_counts = 6 [json_name = "statusCounts"];</code>
+   */
+  @java.lang.Override
+  public long getStatusCountsOrThrow(
+      java.lang.String key) {
+    if (key == null) { throw new NullPointerException("map key"); }
+    java.util.Map<java.lang.String, java.lang.Long> map =
+        internalGetStatusCounts().getMap();
+    if (!map.containsKey(key)) {
+      throw new java.lang.IllegalArgumentException();
+    }
+    return map.get(key);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -154,6 +259,12 @@ private static final long serialVersionUID = 0L;
     if (totalPages_ != 0) {
       output.writeInt32(5, totalPages_);
     }
+    com.google.protobuf.GeneratedMessageV3
+      .serializeStringMapTo(
+        output,
+        internalGetStatusCounts(),
+        StatusCountsDefaultEntryHolder.defaultEntry,
+        6);
     getUnknownFields().writeTo(output);
   }
 
@@ -183,6 +294,16 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeInt32Size(5, totalPages_);
     }
+    for (java.util.Map.Entry<java.lang.String, java.lang.Long> entry
+         : internalGetStatusCounts().getMap().entrySet()) {
+      com.google.protobuf.MapEntry<java.lang.String, java.lang.Long>
+      statusCounts__ = StatusCountsDefaultEntryHolder.defaultEntry.newBuilderForType()
+          .setKey(entry.getKey())
+          .setValue(entry.getValue())
+          .build();
+      size += com.google.protobuf.CodedOutputStream
+          .computeMessageSize(6, statusCounts__);
+    }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
     return size;
@@ -208,6 +329,8 @@ private static final long serialVersionUID = 0L;
         != other.getTotalItems()) return false;
     if (getTotalPages()
         != other.getTotalPages()) return false;
+    if (!internalGetStatusCounts().equals(
+        other.internalGetStatusCounts())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -232,6 +355,10 @@ private static final long serialVersionUID = 0L;
         getTotalItems());
     hash = (37 * hash) + TOTAL_PAGES_FIELD_NUMBER;
     hash = (53 * hash) + getTotalPages();
+    if (!internalGetStatusCounts().getMap().isEmpty()) {
+      hash = (37 * hash) + STATUS_COUNTS_FIELD_NUMBER;
+      hash = (53 * hash) + internalGetStatusCounts().hashCode();
+    }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -341,6 +468,28 @@ private static final long serialVersionUID = 0L;
       return com.ecommerce.contracts.order.v1.Order.internal_static_ecommerce_order_v1_ListOrdersResponse_descriptor;
     }
 
+    @SuppressWarnings({"rawtypes"})
+    protected com.google.protobuf.MapFieldReflectionAccessor internalGetMapFieldReflection(
+        int number) {
+      switch (number) {
+        case 6:
+          return internalGetStatusCounts();
+        default:
+          throw new RuntimeException(
+              "Invalid map field number: " + number);
+      }
+    }
+    @SuppressWarnings({"rawtypes"})
+    protected com.google.protobuf.MapFieldReflectionAccessor internalGetMutableMapFieldReflection(
+        int number) {
+      switch (number) {
+        case 6:
+          return internalGetMutableStatusCounts();
+        default:
+          throw new RuntimeException(
+              "Invalid map field number: " + number);
+      }
+    }
     @java.lang.Override
     protected com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
         internalGetFieldAccessorTable() {
@@ -374,6 +523,7 @@ private static final long serialVersionUID = 0L;
       pageSize_ = 0;
       totalItems_ = 0L;
       totalPages_ = 0;
+      internalGetMutableStatusCounts().clear();
       return this;
     }
 
@@ -431,6 +581,10 @@ private static final long serialVersionUID = 0L;
       }
       if (((from_bitField0_ & 0x00000010) != 0)) {
         result.totalPages_ = totalPages_;
+      }
+      if (((from_bitField0_ & 0x00000020) != 0)) {
+        result.statusCounts_ = internalGetStatusCounts();
+        result.statusCounts_.makeImmutable();
       }
     }
 
@@ -516,6 +670,9 @@ private static final long serialVersionUID = 0L;
       if (other.getTotalPages() != 0) {
         setTotalPages(other.getTotalPages());
       }
+      internalGetMutableStatusCounts().mergeFrom(
+          other.internalGetStatusCounts());
+      bitField0_ |= 0x00000020;
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -575,6 +732,15 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000010;
               break;
             } // case 40
+            case 50: {
+              com.google.protobuf.MapEntry<java.lang.String, java.lang.Long>
+              statusCounts__ = input.readMessage(
+                  StatusCountsDefaultEntryHolder.defaultEntry.getParserForType(), extensionRegistry);
+              internalGetMutableStatusCounts().getMutableMap().put(
+                  statusCounts__.getKey(), statusCounts__.getValue());
+              bitField0_ |= 0x00000020;
+              break;
+            } // case 50
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -957,6 +1123,159 @@ private static final long serialVersionUID = 0L;
       bitField0_ = (bitField0_ & ~0x00000010);
       totalPages_ = 0;
       onChanged();
+      return this;
+    }
+
+    private com.google.protobuf.MapField<
+        java.lang.String, java.lang.Long> statusCounts_;
+    private com.google.protobuf.MapField<java.lang.String, java.lang.Long>
+        internalGetStatusCounts() {
+      if (statusCounts_ == null) {
+        return com.google.protobuf.MapField.emptyMapField(
+            StatusCountsDefaultEntryHolder.defaultEntry);
+      }
+      return statusCounts_;
+    }
+    private com.google.protobuf.MapField<java.lang.String, java.lang.Long>
+        internalGetMutableStatusCounts() {
+      if (statusCounts_ == null) {
+        statusCounts_ = com.google.protobuf.MapField.newMapField(
+            StatusCountsDefaultEntryHolder.defaultEntry);
+      }
+      if (!statusCounts_.isMutable()) {
+        statusCounts_ = statusCounts_.copy();
+      }
+      bitField0_ |= 0x00000020;
+      onChanged();
+      return statusCounts_;
+    }
+    public int getStatusCountsCount() {
+      return internalGetStatusCounts().getMap().size();
+    }
+    /**
+     * <pre>
+     * Order count per status for the same user and query, ignoring the status filter.
+     * </pre>
+     *
+     * <code>map&lt;string, int64&gt; status_counts = 6 [json_name = "statusCounts"];</code>
+     */
+    @java.lang.Override
+    public boolean containsStatusCounts(
+        java.lang.String key) {
+      if (key == null) { throw new NullPointerException("map key"); }
+      return internalGetStatusCounts().getMap().containsKey(key);
+    }
+    /**
+     * Use {@link #getStatusCountsMap()} instead.
+     */
+    @java.lang.Override
+    @java.lang.Deprecated
+    public java.util.Map<java.lang.String, java.lang.Long> getStatusCounts() {
+      return getStatusCountsMap();
+    }
+    /**
+     * <pre>
+     * Order count per status for the same user and query, ignoring the status filter.
+     * </pre>
+     *
+     * <code>map&lt;string, int64&gt; status_counts = 6 [json_name = "statusCounts"];</code>
+     */
+    @java.lang.Override
+    public java.util.Map<java.lang.String, java.lang.Long> getStatusCountsMap() {
+      return internalGetStatusCounts().getMap();
+    }
+    /**
+     * <pre>
+     * Order count per status for the same user and query, ignoring the status filter.
+     * </pre>
+     *
+     * <code>map&lt;string, int64&gt; status_counts = 6 [json_name = "statusCounts"];</code>
+     */
+    @java.lang.Override
+    public long getStatusCountsOrDefault(
+        java.lang.String key,
+        long defaultValue) {
+      if (key == null) { throw new NullPointerException("map key"); }
+      java.util.Map<java.lang.String, java.lang.Long> map =
+          internalGetStatusCounts().getMap();
+      return map.containsKey(key) ? map.get(key) : defaultValue;
+    }
+    /**
+     * <pre>
+     * Order count per status for the same user and query, ignoring the status filter.
+     * </pre>
+     *
+     * <code>map&lt;string, int64&gt; status_counts = 6 [json_name = "statusCounts"];</code>
+     */
+    @java.lang.Override
+    public long getStatusCountsOrThrow(
+        java.lang.String key) {
+      if (key == null) { throw new NullPointerException("map key"); }
+      java.util.Map<java.lang.String, java.lang.Long> map =
+          internalGetStatusCounts().getMap();
+      if (!map.containsKey(key)) {
+        throw new java.lang.IllegalArgumentException();
+      }
+      return map.get(key);
+    }
+    public Builder clearStatusCounts() {
+      bitField0_ = (bitField0_ & ~0x00000020);
+      internalGetMutableStatusCounts().getMutableMap()
+          .clear();
+      return this;
+    }
+    /**
+     * <pre>
+     * Order count per status for the same user and query, ignoring the status filter.
+     * </pre>
+     *
+     * <code>map&lt;string, int64&gt; status_counts = 6 [json_name = "statusCounts"];</code>
+     */
+    public Builder removeStatusCounts(
+        java.lang.String key) {
+      if (key == null) { throw new NullPointerException("map key"); }
+      internalGetMutableStatusCounts().getMutableMap()
+          .remove(key);
+      return this;
+    }
+    /**
+     * Use alternate mutation accessors instead.
+     */
+    @java.lang.Deprecated
+    public java.util.Map<java.lang.String, java.lang.Long>
+        getMutableStatusCounts() {
+      bitField0_ |= 0x00000020;
+      return internalGetMutableStatusCounts().getMutableMap();
+    }
+    /**
+     * <pre>
+     * Order count per status for the same user and query, ignoring the status filter.
+     * </pre>
+     *
+     * <code>map&lt;string, int64&gt; status_counts = 6 [json_name = "statusCounts"];</code>
+     */
+    public Builder putStatusCounts(
+        java.lang.String key,
+        long value) {
+      if (key == null) { throw new NullPointerException("map key"); }
+
+      internalGetMutableStatusCounts().getMutableMap()
+          .put(key, value);
+      bitField0_ |= 0x00000020;
+      return this;
+    }
+    /**
+     * <pre>
+     * Order count per status for the same user and query, ignoring the status filter.
+     * </pre>
+     *
+     * <code>map&lt;string, int64&gt; status_counts = 6 [json_name = "statusCounts"];</code>
+     */
+    public Builder putAllStatusCounts(
+        java.util.Map<java.lang.String, java.lang.Long> values) {
+      internalGetMutableStatusCounts().getMutableMap()
+          .putAll(values);
+      bitField0_ |= 0x00000020;
       return this;
     }
     @java.lang.Override

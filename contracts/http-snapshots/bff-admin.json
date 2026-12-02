@@ -88,7 +88,7 @@
           "productCount": "2"
         },
         "message": "Cannot delete a category while products are still assigned to it.",
-        "traceId": "70c8aa62fbc7a9e4"
+        "traceId": "93a9d04d9f76e922"
       }
     },
     "admin_category_update_200": {
@@ -181,6 +181,7 @@
                 "expectedProductVersion": 3,
                 "imageEmoji": "📱",
                 "imageUrl": "https://cdn.example/dt-1.png",
+                "itemId": "item-1",
                 "lineTotal": 300000,
                 "productId": "dt-1",
                 "quantity": 2,
@@ -251,6 +252,7 @@
                 "expectedProductVersion": 3,
                 "imageEmoji": "📱",
                 "imageUrl": "https://cdn.example/dt-1.png",
+                "itemId": "item-1",
                 "lineTotal": 300000,
                 "productId": "dt-1",
                 "quantity": 2,
@@ -317,6 +319,7 @@
                   "expectedProductVersion": 3,
                   "imageEmoji": "📱",
                   "imageUrl": "https://cdn.example/dt-1.png",
+                  "itemId": "item-1",
                   "lineTotal": 300000,
                   "productId": "dt-1",
                   "quantity": 2,

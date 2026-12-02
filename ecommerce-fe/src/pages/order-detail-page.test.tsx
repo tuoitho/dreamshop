@@ -161,4 +161,17 @@ describe("OrderDetailPage", () => {
       `/san-pham/${BASE_ORDER.items[0].productId}?reviewOrder=${encodeURIComponent(BASE_ORDER.orderId)}#reviews`
     )
   })
+
+  it("links product title to the snapshot page and provides a direct live product link", async () => {
+    renderDetail({
+      ...BASE_ORDER,
+      items: [{ ...BASE_ORDER.items[0], itemId: "item-detail-1" }],
+    })
+
+    const snapshotLink = await screen.findByRole("link", { name: "Nova X15" })
+    expect(snapshotLink).toHaveAttribute("href", "/don-hang/ord-cod-1/san-pham/item-detail-1")
+
+    const liveLink = screen.getByRole("link", { name: /Xem trực tiếp/i })
+    expect(liveLink).toHaveAttribute("href", "/san-pham/dt-1")
+  })
 })

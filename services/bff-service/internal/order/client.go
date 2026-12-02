@@ -31,7 +31,7 @@ func (e *ServiceError) Error() string {
 type Client interface {
 	CreateOrder(ctx context.Context, req *orderv1.CreateOrderRequest) (*orderv1.CreateOrderResponse, error)
 	GetOrder(ctx context.Context, userID, orderID string) (*orderv1.GetOrderResponse, error)
-	ListOrders(ctx context.Context, userID, statusFilter string, page, pageSize int32) (*orderv1.ListOrdersResponse, error)
+	ListOrders(ctx context.Context, userID, statusFilter, query string, page, pageSize int32) (*orderv1.ListOrdersResponse, error)
 	CancelOrder(ctx context.Context, userID, orderID, reason string) (*orderv1.CancelOrderResponse, error)
 	AdminListOrders(ctx context.Context, userID, statusFilter, query string, page, pageSize int32) (*orderv1.AdminListOrdersResponse, error)
 	AdminGetOrder(ctx context.Context, userID, orderID string) (*orderv1.AdminGetOrderResponse, error)
@@ -78,12 +78,13 @@ func (c *client) GetOrder(ctx context.Context, userID, orderID string) (*orderv1
 	return resp, mapError(err)
 }
 
-func (c *client) ListOrders(ctx context.Context, userID, statusFilter string, page, pageSize int32) (*orderv1.ListOrdersResponse, error) {
+func (c *client) ListOrders(ctx context.Context, userID, statusFilter, query string, page, pageSize int32) (*orderv1.ListOrdersResponse, error) {
 	ctx, cancel := c.withTimeout(ctx)
 	defer cancel()
 	resp, err := c.svc.ListOrders(ctx, &orderv1.ListOrdersRequest{
 		UserId:   userID,
 		Status:   statusFilter,
+		Query:    query,
 		Page:     page,
 		PageSize: pageSize,
 	})

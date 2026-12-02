@@ -74,6 +74,7 @@ public class OrderGrpcService extends OrderServiceImplBase {
             ListOrdersResponse response = queryService.listOrders(
                     request.getUserId(),
                     request.getStatus(),
+                    request.getQuery(),
                     request.getPage(),
                     request.getPageSize());
             responseObserver.onNext(response);

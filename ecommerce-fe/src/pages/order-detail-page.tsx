@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react"
 import { Link, useParams, useSearchParams } from "react-router-dom"
-import { AlertTriangle, ArrowLeft, CheckCircle2, Clock, ExternalLink, Loader2, MapPin, RefreshCw, Truck } from "lucide-react"
+import { AlertTriangle, ArrowLeft, ArrowUpRight, CheckCircle2, Clock, ExternalLink, History, Loader2, MapPin, RefreshCw, Truck } from "lucide-react"
 import { OrderTimeline } from "@/components/order/order-timeline"
 import { ProductImage } from "@/components/product-image"
 import { Badge } from "@/components/ui/badge"
@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { cancelOrder, getOrder } from "@/lib/api"
 import { resolveErrorMessage } from "@/lib/error-messages"
+import { buildOrderItemSnapshotPath } from "@/lib/order-snapshot"
 import { isCustomerCancellable, orderStatusLabel } from "@/lib/order-status"
 import type { OrderDetail, OrderItemSnapshot } from "@/lib/types"
 import { formatVND } from "@/lib/utils"
@@ -262,37 +263,60 @@ export default function OrderDetailPage() {
 
         <h2 className="mb-3 text-sm font-bold">Sản phẩm đã đặt</h2>
         <div className="divide-y">
-          {order.items.map((item, idx) => (
-            <div key={item.cartItemId || `${item.skuId}-${idx}`} className="flex items-center gap-3 py-3">
-              <div className="size-16 shrink-0 overflow-hidden rounded-lg border bg-muted">
-                <DetailItemThumb item={item} />
-              </div>
-              <div className="min-w-0 flex-1">
+          {order.items.map((item, idx) => {
+            const snapshotPath = buildOrderItemSnapshotPath(order.orderId, item)
+            return (
+              <div key={item.itemId || item.cartItemId || `${item.skuId}-${idx}`} className="flex items-center gap-3 py-3">
                 <Link
-                  to={`/san-pham/${item.productId}`}
-                  className="truncate text-sm font-semibold hover:text-primary"
+                  to={snapshotPath}
+                  aria-label={`Xem bản chụp ${item.expectedName}`}
+                  className="size-16 shrink-0 overflow-hidden rounded-lg border bg-muted transition-opacity hover:opacity-90"
                 >
-                  {item.expectedName}
+                  <DetailItemThumb item={item} />
                 </Link>
-                <p className="text-xs text-muted-foreground">
-                  {item.variantLabel ? `${item.variantLabel} • ` : ""}Đơn giá {formatVND(item.unitPrice)} × {item.quantity}
-                </p>
-              </div>
-              <div className="flex shrink-0 flex-col items-end gap-1.5 text-right">
-                <div className="text-sm font-bold">
-                  {formatVND(item.lineTotal || item.unitPrice * item.quantity)}
-                </div>
-                {order.status === "DELIVERED" && (
+                <div className="min-w-0 flex-1">
                   <Link
-                    to={`/san-pham/${item.productId}?reviewOrder=${encodeURIComponent(order.orderId)}#reviews`}
-                    className="text-xs font-semibold text-primary hover:underline"
+                    to={snapshotPath}
+                    className="block truncate text-sm font-semibold hover:text-primary"
                   >
-                    Đánh giá sản phẩm
+                    {item.expectedName}
                   </Link>
-                )}
+                  <p className="text-xs text-muted-foreground">
+                    {item.variantLabel ? `${item.variantLabel} • ` : ""}Đơn giá {formatVND(item.unitPrice)} × {item.quantity}
+                  </p>
+                  <div className="mt-1 flex flex-wrap items-center gap-3 text-xs">
+                    <Link
+                      to={snapshotPath}
+                      className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+                    >
+                      <History className="size-3" />
+                      Xem bản chụp
+                    </Link>
+                    <Link
+                      to={`/san-pham/${encodeURIComponent(item.productId)}`}
+                      className="inline-flex items-center gap-0.5 text-muted-foreground hover:text-foreground hover:underline"
+                    >
+                      Xem trực tiếp
+                      <ArrowUpRight className="size-3" />
+                    </Link>
+                  </div>
+                </div>
+                <div className="flex shrink-0 flex-col items-end gap-1.5 text-right">
+                  <div className="text-sm font-bold tabular-nums">
+                    {formatVND(item.lineTotal || item.unitPrice * item.quantity)}
+                  </div>
+                  {order.status === "DELIVERED" && (
+                    <Link
+                      to={`/san-pham/${item.productId}?reviewOrder=${encodeURIComponent(order.orderId)}#reviews`}
+                      className="text-xs font-semibold text-primary hover:underline"
+                    >
+                      Đánh giá sản phẩm
+                    </Link>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
 
         <Separator className="my-5" />

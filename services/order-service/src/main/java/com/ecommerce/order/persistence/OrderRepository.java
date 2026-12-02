@@ -24,6 +24,56 @@ public interface OrderRepository extends JpaRepository<OrderEntity, UUID> {
 
     Page<OrderEntity> findByUserIdAndStatusOrderByCreatedAtDesc(UUID userId, OrderStatus status, Pageable pageable);
 
+    /**
+     * Customer order search scoped to a single user. {@code pattern} must be lower-case with
+     * {@code \}, {@code %} and {@code _} escaped by a backslash and wrapped in {@code %...%},
+     * or empty when unfiltered. Uses {@code EXISTS} to avoid duplicate order rows when multiple
+     * line items match.
+     */
+    @Query("""
+            SELECT o FROM OrderEntity o
+            WHERE o.userId = :userId
+              AND (:status IS NULL OR o.status = :status)
+              AND (:pattern = '' OR LOWER(o.orderCode) LIKE :pattern ESCAPE '\\'
+                   OR EXISTS (
+                       SELECT 1 FROM OrderItemEntity i
+                       WHERE i.order = o
+                         AND (
+                             LOWER(i.productName) LIKE :pattern ESCAPE '\\'
+                             OR LOWER(i.variantLabel) LIKE :pattern ESCAPE '\\'
+                             OR LOWER(i.brand) LIKE :pattern ESCAPE '\\'
+                             OR LOWER(i.skuId) LIKE :pattern ESCAPE '\\'
+                         )
+                   ))
+            ORDER BY o.createdAt DESC
+            """)
+    Page<OrderEntity> searchByUserId(
+            @Param("userId") UUID userId,
+            @Param("status") OrderStatus status,
+            @Param("pattern") String lowerLikePattern,
+            Pageable pageable);
+
+    @Query("""
+            SELECT o.status AS status, COUNT(o) AS total
+            FROM OrderEntity o
+            WHERE o.userId = :userId
+              AND (:pattern = '' OR LOWER(o.orderCode) LIKE :pattern ESCAPE '\\'
+                   OR EXISTS (
+                       SELECT 1 FROM OrderItemEntity i
+                       WHERE i.order = o
+                         AND (
+                             LOWER(i.productName) LIKE :pattern ESCAPE '\\'
+                             OR LOWER(i.variantLabel) LIKE :pattern ESCAPE '\\'
+                             OR LOWER(i.brand) LIKE :pattern ESCAPE '\\'
+                             OR LOWER(i.skuId) LIKE :pattern ESCAPE '\\'
+                         )
+                   ))
+            GROUP BY o.status
+            """)
+    List<StatusCount> countByUserIdAndStatus(
+            @Param("userId") UUID userId,
+            @Param("pattern") String lowerLikePattern);
+
     Page<OrderEntity> findAllByOrderByCreatedAtDesc(Pageable pageable);
 
     Page<OrderEntity> findByStatusOrderByCreatedAtDesc(OrderStatus status, Pageable pageable);

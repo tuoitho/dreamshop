@@ -43,4 +43,24 @@ public interface ListOrdersRequestOrBuilder extends
    * @return The pageSize.
    */
   int getPageSize();
+
+  /**
+   * <pre>
+   * Case-insensitive substring match against order code, product name, variant label, brand, or SKU ID.
+   * </pre>
+   *
+   * <code>string query = 5 [json_name = "query"];</code>
+   * @return The query.
+   */
+  java.lang.String getQuery();
+  /**
+   * <pre>
+   * Case-insensitive substring match against order code, product name, variant label, brand, or SKU ID.
+   * </pre>
+   *
+   * <code>string query = 5 [json_name = "query"];</code>
+   * @return The bytes for query.
+   */
+  com.google.protobuf.ByteString
+      getQueryBytes();
 }

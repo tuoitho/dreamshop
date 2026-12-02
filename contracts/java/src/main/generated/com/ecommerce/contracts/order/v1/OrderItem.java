@@ -26,6 +26,7 @@ private static final long serialVersionUID = 0L;
     brand_ = "";
     categoryName_ = "";
     imageEmoji_ = "";
+    itemId_ = "";
   }
 
   @java.lang.Override
@@ -474,6 +475,83 @@ private static final long serialVersionUID = 0L;
     return lineTotal_ == null ? com.ecommerce.contracts.common.v1.Money.getDefaultInstance() : lineTotal_;
   }
 
+  public static final int ITEM_ID_FIELD_NUMBER = 16;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object itemId_ = "";
+  /**
+   * <code>string item_id = 16 [json_name = "itemId"];</code>
+   * @return The itemId.
+   */
+  @java.lang.Override
+  public java.lang.String getItemId() {
+    java.lang.Object ref = itemId_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      itemId_ = s;
+      return s;
+    }
+  }
+  /**
+   * <code>string item_id = 16 [json_name = "itemId"];</code>
+   * @return The bytes for itemId.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getItemIdBytes() {
+    java.lang.Object ref = itemId_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      itemId_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
+  public static final int PRODUCT_SNAPSHOT_FIELD_NUMBER = 17;
+  private com.ecommerce.contracts.order.v1.OrderItemProductSnapshot productSnapshot_;
+  /**
+   * <pre>
+   * Populated on single-order reads (GetOrder / AdminGetOrder); omitted on list and create responses.
+   * </pre>
+   *
+   * <code>.ecommerce.order.v1.OrderItemProductSnapshot product_snapshot = 17 [json_name = "productSnapshot"];</code>
+   * @return Whether the productSnapshot field is set.
+   */
+  @java.lang.Override
+  public boolean hasProductSnapshot() {
+    return ((bitField0_ & 0x00000004) != 0);
+  }
+  /**
+   * <pre>
+   * Populated on single-order reads (GetOrder / AdminGetOrder); omitted on list and create responses.
+   * </pre>
+   *
+   * <code>.ecommerce.order.v1.OrderItemProductSnapshot product_snapshot = 17 [json_name = "productSnapshot"];</code>
+   * @return The productSnapshot.
+   */
+  @java.lang.Override
+  public com.ecommerce.contracts.order.v1.OrderItemProductSnapshot getProductSnapshot() {
+    return productSnapshot_ == null ? com.ecommerce.contracts.order.v1.OrderItemProductSnapshot.getDefaultInstance() : productSnapshot_;
+  }
+  /**
+   * <pre>
+   * Populated on single-order reads (GetOrder / AdminGetOrder); omitted on list and create responses.
+   * </pre>
+   *
+   * <code>.ecommerce.order.v1.OrderItemProductSnapshot product_snapshot = 17 [json_name = "productSnapshot"];</code>
+   */
+  @java.lang.Override
+  public com.ecommerce.contracts.order.v1.OrderItemProductSnapshotOrBuilder getProductSnapshotOrBuilder() {
+    return productSnapshot_ == null ? com.ecommerce.contracts.order.v1.OrderItemProductSnapshot.getDefaultInstance() : productSnapshot_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -527,6 +605,12 @@ private static final long serialVersionUID = 0L;
     if (((bitField0_ & 0x00000002) != 0)) {
       output.writeMessage(15, getLineTotal());
     }
+    if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(itemId_)) {
+      com.google.protobuf.GeneratedMessageV3.writeString(output, 16, itemId_);
+    }
+    if (((bitField0_ & 0x00000004) != 0)) {
+      output.writeMessage(17, getProductSnapshot());
+    }
     getUnknownFields().writeTo(output);
   }
 
@@ -579,6 +663,13 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(15, getLineTotal());
     }
+    if (!com.google.protobuf.GeneratedMessageV3.isStringEmpty(itemId_)) {
+      size += com.google.protobuf.GeneratedMessageV3.computeStringSize(16, itemId_);
+    }
+    if (((bitField0_ & 0x00000004) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(17, getProductSnapshot());
+    }
     size += getUnknownFields().getSerializedSize();
     memoizedSize = size;
     return size;
@@ -626,6 +717,13 @@ private static final long serialVersionUID = 0L;
       if (!getLineTotal()
           .equals(other.getLineTotal())) return false;
     }
+    if (!getItemId()
+        .equals(other.getItemId())) return false;
+    if (hasProductSnapshot() != other.hasProductSnapshot()) return false;
+    if (hasProductSnapshot()) {
+      if (!getProductSnapshot()
+          .equals(other.getProductSnapshot())) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -667,6 +765,12 @@ private static final long serialVersionUID = 0L;
     if (hasLineTotal()) {
       hash = (37 * hash) + LINE_TOTAL_FIELD_NUMBER;
       hash = (53 * hash) + getLineTotal().hashCode();
+    }
+    hash = (37 * hash) + ITEM_ID_FIELD_NUMBER;
+    hash = (53 * hash) + getItemId().hashCode();
+    if (hasProductSnapshot()) {
+      hash = (37 * hash) + PRODUCT_SNAPSHOT_FIELD_NUMBER;
+      hash = (53 * hash) + getProductSnapshot().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -800,6 +904,7 @@ private static final long serialVersionUID = 0L;
               .alwaysUseFieldBuilders) {
         getUnitPriceFieldBuilder();
         getLineTotalFieldBuilder();
+        getProductSnapshotFieldBuilder();
       }
     }
     @java.lang.Override
@@ -826,6 +931,12 @@ private static final long serialVersionUID = 0L;
       if (lineTotalBuilder_ != null) {
         lineTotalBuilder_.dispose();
         lineTotalBuilder_ = null;
+      }
+      itemId_ = "";
+      productSnapshot_ = null;
+      if (productSnapshotBuilder_ != null) {
+        productSnapshotBuilder_.dispose();
+        productSnapshotBuilder_ = null;
       }
       return this;
     }
@@ -905,6 +1016,15 @@ private static final long serialVersionUID = 0L;
             ? lineTotal_
             : lineTotalBuilder_.build();
         to_bitField0_ |= 0x00000002;
+      }
+      if (((from_bitField0_ & 0x00002000) != 0)) {
+        result.itemId_ = itemId_;
+      }
+      if (((from_bitField0_ & 0x00004000) != 0)) {
+        result.productSnapshot_ = productSnapshotBuilder_ == null
+            ? productSnapshot_
+            : productSnapshotBuilder_.build();
+        to_bitField0_ |= 0x00000004;
       }
       result.bitField0_ |= to_bitField0_;
     }
@@ -1010,6 +1130,14 @@ private static final long serialVersionUID = 0L;
       if (other.hasLineTotal()) {
         mergeLineTotal(other.getLineTotal());
       }
+      if (!other.getItemId().isEmpty()) {
+        itemId_ = other.itemId_;
+        bitField0_ |= 0x00002000;
+        onChanged();
+      }
+      if (other.hasProductSnapshot()) {
+        mergeProductSnapshot(other.getProductSnapshot());
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -1105,6 +1233,18 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00001000;
               break;
             } // case 122
+            case 130: {
+              itemId_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00002000;
+              break;
+            } // case 130
+            case 138: {
+              input.readMessage(
+                  getProductSnapshotFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              bitField0_ |= 0x00004000;
+              break;
+            } // case 138
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2074,6 +2214,235 @@ private static final long serialVersionUID = 0L;
         lineTotal_ = null;
       }
       return lineTotalBuilder_;
+    }
+
+    private java.lang.Object itemId_ = "";
+    /**
+     * <code>string item_id = 16 [json_name = "itemId"];</code>
+     * @return The itemId.
+     */
+    public java.lang.String getItemId() {
+      java.lang.Object ref = itemId_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        itemId_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <code>string item_id = 16 [json_name = "itemId"];</code>
+     * @return The bytes for itemId.
+     */
+    public com.google.protobuf.ByteString
+        getItemIdBytes() {
+      java.lang.Object ref = itemId_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        itemId_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <code>string item_id = 16 [json_name = "itemId"];</code>
+     * @param value The itemId to set.
+     * @return This builder for chaining.
+     */
+    public Builder setItemId(
+        java.lang.String value) {
+      if (value == null) { throw new NullPointerException(); }
+      itemId_ = value;
+      bitField0_ |= 0x00002000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>string item_id = 16 [json_name = "itemId"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearItemId() {
+      itemId_ = getDefaultInstance().getItemId();
+      bitField0_ = (bitField0_ & ~0x00002000);
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>string item_id = 16 [json_name = "itemId"];</code>
+     * @param value The bytes for itemId to set.
+     * @return This builder for chaining.
+     */
+    public Builder setItemIdBytes(
+        com.google.protobuf.ByteString value) {
+      if (value == null) { throw new NullPointerException(); }
+      checkByteStringIsUtf8(value);
+      itemId_ = value;
+      bitField0_ |= 0x00002000;
+      onChanged();
+      return this;
+    }
+
+    private com.ecommerce.contracts.order.v1.OrderItemProductSnapshot productSnapshot_;
+    private com.google.protobuf.SingleFieldBuilderV3<
+        com.ecommerce.contracts.order.v1.OrderItemProductSnapshot, com.ecommerce.contracts.order.v1.OrderItemProductSnapshot.Builder, com.ecommerce.contracts.order.v1.OrderItemProductSnapshotOrBuilder> productSnapshotBuilder_;
+    /**
+     * <pre>
+     * Populated on single-order reads (GetOrder / AdminGetOrder); omitted on list and create responses.
+     * </pre>
+     *
+     * <code>.ecommerce.order.v1.OrderItemProductSnapshot product_snapshot = 17 [json_name = "productSnapshot"];</code>
+     * @return Whether the productSnapshot field is set.
+     */
+    public boolean hasProductSnapshot() {
+      return ((bitField0_ & 0x00004000) != 0);
+    }
+    /**
+     * <pre>
+     * Populated on single-order reads (GetOrder / AdminGetOrder); omitted on list and create responses.
+     * </pre>
+     *
+     * <code>.ecommerce.order.v1.OrderItemProductSnapshot product_snapshot = 17 [json_name = "productSnapshot"];</code>
+     * @return The productSnapshot.
+     */
+    public com.ecommerce.contracts.order.v1.OrderItemProductSnapshot getProductSnapshot() {
+      if (productSnapshotBuilder_ == null) {
+        return productSnapshot_ == null ? com.ecommerce.contracts.order.v1.OrderItemProductSnapshot.getDefaultInstance() : productSnapshot_;
+      } else {
+        return productSnapshotBuilder_.getMessage();
+      }
+    }
+    /**
+     * <pre>
+     * Populated on single-order reads (GetOrder / AdminGetOrder); omitted on list and create responses.
+     * </pre>
+     *
+     * <code>.ecommerce.order.v1.OrderItemProductSnapshot product_snapshot = 17 [json_name = "productSnapshot"];</code>
+     */
+    public Builder setProductSnapshot(com.ecommerce.contracts.order.v1.OrderItemProductSnapshot value) {
+      if (productSnapshotBuilder_ == null) {
+        if (value == null) {
+          throw new NullPointerException();
+        }
+        productSnapshot_ = value;
+      } else {
+        productSnapshotBuilder_.setMessage(value);
+      }
+      bitField0_ |= 0x00004000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Populated on single-order reads (GetOrder / AdminGetOrder); omitted on list and create responses.
+     * </pre>
+     *
+     * <code>.ecommerce.order.v1.OrderItemProductSnapshot product_snapshot = 17 [json_name = "productSnapshot"];</code>
+     */
+    public Builder setProductSnapshot(
+        com.ecommerce.contracts.order.v1.OrderItemProductSnapshot.Builder builderForValue) {
+      if (productSnapshotBuilder_ == null) {
+        productSnapshot_ = builderForValue.build();
+      } else {
+        productSnapshotBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x00004000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Populated on single-order reads (GetOrder / AdminGetOrder); omitted on list and create responses.
+     * </pre>
+     *
+     * <code>.ecommerce.order.v1.OrderItemProductSnapshot product_snapshot = 17 [json_name = "productSnapshot"];</code>
+     */
+    public Builder mergeProductSnapshot(com.ecommerce.contracts.order.v1.OrderItemProductSnapshot value) {
+      if (productSnapshotBuilder_ == null) {
+        if (((bitField0_ & 0x00004000) != 0) &&
+          productSnapshot_ != null &&
+          productSnapshot_ != com.ecommerce.contracts.order.v1.OrderItemProductSnapshot.getDefaultInstance()) {
+          getProductSnapshotBuilder().mergeFrom(value);
+        } else {
+          productSnapshot_ = value;
+        }
+      } else {
+        productSnapshotBuilder_.mergeFrom(value);
+      }
+      if (productSnapshot_ != null) {
+        bitField0_ |= 0x00004000;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * Populated on single-order reads (GetOrder / AdminGetOrder); omitted on list and create responses.
+     * </pre>
+     *
+     * <code>.ecommerce.order.v1.OrderItemProductSnapshot product_snapshot = 17 [json_name = "productSnapshot"];</code>
+     */
+    public Builder clearProductSnapshot() {
+      bitField0_ = (bitField0_ & ~0x00004000);
+      productSnapshot_ = null;
+      if (productSnapshotBuilder_ != null) {
+        productSnapshotBuilder_.dispose();
+        productSnapshotBuilder_ = null;
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Populated on single-order reads (GetOrder / AdminGetOrder); omitted on list and create responses.
+     * </pre>
+     *
+     * <code>.ecommerce.order.v1.OrderItemProductSnapshot product_snapshot = 17 [json_name = "productSnapshot"];</code>
+     */
+    public com.ecommerce.contracts.order.v1.OrderItemProductSnapshot.Builder getProductSnapshotBuilder() {
+      bitField0_ |= 0x00004000;
+      onChanged();
+      return getProductSnapshotFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * Populated on single-order reads (GetOrder / AdminGetOrder); omitted on list and create responses.
+     * </pre>
+     *
+     * <code>.ecommerce.order.v1.OrderItemProductSnapshot product_snapshot = 17 [json_name = "productSnapshot"];</code>
+     */
+    public com.ecommerce.contracts.order.v1.OrderItemProductSnapshotOrBuilder getProductSnapshotOrBuilder() {
+      if (productSnapshotBuilder_ != null) {
+        return productSnapshotBuilder_.getMessageOrBuilder();
+      } else {
+        return productSnapshot_ == null ?
+            com.ecommerce.contracts.order.v1.OrderItemProductSnapshot.getDefaultInstance() : productSnapshot_;
+      }
+    }
+    /**
+     * <pre>
+     * Populated on single-order reads (GetOrder / AdminGetOrder); omitted on list and create responses.
+     * </pre>
+     *
+     * <code>.ecommerce.order.v1.OrderItemProductSnapshot product_snapshot = 17 [json_name = "productSnapshot"];</code>
+     */
+    private com.google.protobuf.SingleFieldBuilderV3<
+        com.ecommerce.contracts.order.v1.OrderItemProductSnapshot, com.ecommerce.contracts.order.v1.OrderItemProductSnapshot.Builder, com.ecommerce.contracts.order.v1.OrderItemProductSnapshotOrBuilder> 
+        getProductSnapshotFieldBuilder() {
+      if (productSnapshotBuilder_ == null) {
+        productSnapshotBuilder_ = new com.google.protobuf.SingleFieldBuilderV3<
+            com.ecommerce.contracts.order.v1.OrderItemProductSnapshot, com.ecommerce.contracts.order.v1.OrderItemProductSnapshot.Builder, com.ecommerce.contracts.order.v1.OrderItemProductSnapshotOrBuilder>(
+                getProductSnapshot(),
+                getParentForChildren(),
+                isClean());
+        productSnapshot_ = null;
+      }
+      return productSnapshotBuilder_;
     }
     @java.lang.Override
     public final Builder setUnknownFields(

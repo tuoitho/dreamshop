@@ -30,6 +30,15 @@ message ShippingAddressSnapshot {
   string label = 8;
 }
 
+message OrderItemProductSnapshot {
+  string short_description = 1;
+  string description = 2;
+  repeated string details = 3;
+  repeated string images = 4;
+  repeated string videos = 5;
+  ecommerce.common.v1.Money original_price = 6;
+}
+
 message OrderItem {
   string product_id = 1;
   string sku_id = 2;
@@ -46,6 +55,9 @@ message OrderItem {
   string category_name = 12;
   string image_emoji = 13;
   ecommerce.common.v1.Money line_total = 15;
+  string item_id = 16;
+  // Populated on single-order reads (GetOrder / AdminGetOrder); omitted on list and create responses.
+  OrderItemProductSnapshot product_snapshot = 17;
 }
 
 message CreateOrderRequest {
@@ -122,6 +134,8 @@ message ListOrdersRequest {
   string status = 2;
   int32 page = 3;
   int32 page_size = 4;
+  // Case-insensitive substring match against order code, product name, variant label, brand, or SKU ID.
+  string query = 5;
 }
 
 message ListOrdersResponse {
@@ -130,6 +144,8 @@ message ListOrdersResponse {
   int32 page_size = 3;
   int64 total_items = 4;
   int32 total_pages = 5;
+  // Order count per status for the same user and query, ignoring the status filter.
+  map<string, int64> status_counts = 6;
 }
 
 message CancelOrderRequest {

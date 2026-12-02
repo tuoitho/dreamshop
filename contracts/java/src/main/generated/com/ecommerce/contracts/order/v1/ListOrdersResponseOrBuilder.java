@@ -55,4 +55,56 @@ public interface ListOrdersResponseOrBuilder extends
    * @return The totalPages.
    */
   int getTotalPages();
+
+  /**
+   * <pre>
+   * Order count per status for the same user and query, ignoring the status filter.
+   * </pre>
+   *
+   * <code>map&lt;string, int64&gt; status_counts = 6 [json_name = "statusCounts"];</code>
+   */
+  int getStatusCountsCount();
+  /**
+   * <pre>
+   * Order count per status for the same user and query, ignoring the status filter.
+   * </pre>
+   *
+   * <code>map&lt;string, int64&gt; status_counts = 6 [json_name = "statusCounts"];</code>
+   */
+  boolean containsStatusCounts(
+      java.lang.String key);
+  /**
+   * Use {@link #getStatusCountsMap()} instead.
+   */
+  @java.lang.Deprecated
+  java.util.Map<java.lang.String, java.lang.Long>
+  getStatusCounts();
+  /**
+   * <pre>
+   * Order count per status for the same user and query, ignoring the status filter.
+   * </pre>
+   *
+   * <code>map&lt;string, int64&gt; status_counts = 6 [json_name = "statusCounts"];</code>
+   */
+  java.util.Map<java.lang.String, java.lang.Long>
+  getStatusCountsMap();
+  /**
+   * <pre>
+   * Order count per status for the same user and query, ignoring the status filter.
+   * </pre>
+   *
+   * <code>map&lt;string, int64&gt; status_counts = 6 [json_name = "statusCounts"];</code>
+   */
+  long getStatusCountsOrDefault(
+      java.lang.String key,
+      long defaultValue);
+  /**
+   * <pre>
+   * Order count per status for the same user and query, ignoring the status filter.
+   * </pre>
+   *
+   * <code>map&lt;string, int64&gt; status_counts = 6 [json_name = "statusCounts"];</code>
+   */
+  long getStatusCountsOrThrow(
+      java.lang.String key);
 }

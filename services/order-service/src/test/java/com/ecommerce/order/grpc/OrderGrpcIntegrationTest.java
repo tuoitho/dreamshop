@@ -270,4 +270,202 @@ class OrderGrpcIntegrationTest extends PostgresRabbitIntegrationTestSupport {
         assertThat(resp.getOrder().getRefundActorType()).isEqualTo("ADMIN");
         assertThat(resp.getOrder().getRefundReason()).isEqualTo("Admin gRPC retry");
     }
+
+    @Test
+    void listOrdersFiltersByProductNameVariantOrderCodeWithoutDuplicatesAndReturnsStatusCounts() {
+        UUID userA = UUID.randomUUID();
+        UUID userB = UUID.randomUUID();
+
+        // Order 1 (CONFIRMED): 2 items both matching "Nova X15" -> must not duplicate order row.
+        com.ecommerce.order.persistence.OrderEntity multiItemOrder = com.ecommerce.order.persistence.OrderEntity.builder()
+                .id(UUID.randomUUID())
+                .orderCode("ORD-20261202-MULTI1")
+                .userId(userA)
+                .idempotencyKey("idem-multi-1")
+                .status(OrderStatus.CONFIRMED)
+                .paymentMethod(PaymentMethod.COD)
+                .paymentStatus(PaymentStatus.UNPAID)
+                .recipientName("Customer A")
+                .recipientPhone("0901111111")
+                .provinceCode("79")
+                .provinceName("HCM")
+                .wardCode("26734")
+                .wardName("Ben Nghe")
+                .addressLine("1 Le Loi")
+                .subtotalMinor(200_000L)
+                .shippingFeeMinor(0L)
+                .totalAmountMinor(200_000L)
+                .createdAt(Instant.parse("2026-12-02T03:00:00Z"))
+                .updatedAt(Instant.parse("2026-12-02T03:00:00Z"))
+                .build();
+        multiItemOrder.addItem(com.ecommerce.order.persistence.OrderItemEntity.builder()
+                .id(UUID.randomUUID())
+                .productId("p-nova")
+                .skuId("nova-black-256")
+                .productVersion(2L)
+                .productName("Nova X15 Pro")
+                .brand("Nova")
+                .categoryName("Dien thoai")
+                .variantLabel("Den 256GB")
+                .unitPriceMinor(100_000L)
+                .quantity(1)
+                .lineTotalMinor(100_000L)
+                .productSnapshotJson("{\"shortDescription\":\"Flagship\",\"description\":\"Chi tiet\",\"details\":[\"120Hz\"],\"images\":[\"https://cdn.example/1.png\"]}")
+                .build());
+        multiItemOrder.addItem(com.ecommerce.order.persistence.OrderItemEntity.builder()
+                .id(UUID.randomUUID())
+                .productId("p-nova-case")
+                .skuId("nova-case-clear")
+                .productVersion(1L)
+                .productName("Op lung Nova X15")
+                .brand("Nova")
+                .categoryName("Phu kien")
+                .variantLabel("Trong suot")
+                .unitPriceMinor(100_000L)
+                .quantity(1)
+                .lineTotalMinor(100_000L)
+                .build());
+        orderRepository.saveAndFlush(multiItemOrder);
+
+        // Order 2 (DELIVERED): different product for userA.
+        com.ecommerce.order.persistence.OrderEntity deliveredOrder = com.ecommerce.order.persistence.OrderEntity.builder()
+                .id(UUID.randomUUID())
+                .orderCode("ORD-20261202-DLVR02")
+                .userId(userA)
+                .idempotencyKey("idem-dlvr-2")
+                .status(OrderStatus.DELIVERED)
+                .paymentMethod(PaymentMethod.COD)
+                .paymentStatus(PaymentStatus.PAID)
+                .recipientName("Customer A")
+                .recipientPhone("0901111111")
+                .provinceCode("79")
+                .provinceName("HCM")
+                .wardCode("26734")
+                .wardName("Ben Nghe")
+                .addressLine("1 Le Loi")
+                .subtotalMinor(150_000L)
+                .shippingFeeMinor(0L)
+                .totalAmountMinor(150_000L)
+                .createdAt(Instant.parse("2026-12-02T02:00:00Z"))
+                .updatedAt(Instant.parse("2026-12-02T02:00:00Z"))
+                .build();
+        deliveredOrder.addItem(com.ecommerce.order.persistence.OrderItemEntity.builder()
+                .id(UUID.randomUUID())
+                .productId("p-audio")
+                .skuId("airpods-pro-2")
+                .productVersion(1L)
+                .productName("AirPods Pro")
+                .brand("Apple")
+                .categoryName("Am thanh")
+                .variantLabel("Trang USB-C")
+                .unitPriceMinor(150_000L)
+                .quantity(1)
+                .lineTotalMinor(150_000L)
+                .build());
+        orderRepository.saveAndFlush(deliveredOrder);
+
+        // Order 3 (CANCELLED): also has Nova X15 for userA.
+        com.ecommerce.order.persistence.OrderEntity cancelledOrder = com.ecommerce.order.persistence.OrderEntity.builder()
+                .id(UUID.randomUUID())
+                .orderCode("ORD-20261202-CNCL03")
+                .userId(userA)
+                .idempotencyKey("idem-cncl-3")
+                .status(OrderStatus.CANCELLED)
+                .paymentMethod(PaymentMethod.MOMO)
+                .paymentStatus(PaymentStatus.REFUNDED)
+                .recipientName("Customer A")
+                .recipientPhone("0901111111")
+                .provinceCode("79")
+                .provinceName("HCM")
+                .wardCode("26734")
+                .wardName("Ben Nghe")
+                .addressLine("1 Le Loi")
+                .subtotalMinor(100_000L)
+                .shippingFeeMinor(0L)
+                .totalAmountMinor(100_000L)
+                .createdAt(Instant.parse("2026-12-02T01:00:00Z"))
+                .updatedAt(Instant.parse("2026-12-02T01:00:00Z"))
+                .build();
+        cancelledOrder.addItem(com.ecommerce.order.persistence.OrderItemEntity.builder()
+                .id(UUID.randomUUID())
+                .productId("p-nova")
+                .skuId("nova-blue-128")
+                .productVersion(2L)
+                .productName("Nova X15")
+                .brand("Nova")
+                .categoryName("Dien thoai")
+                .variantLabel("Xanh 128GB")
+                .unitPriceMinor(100_000L)
+                .quantity(1)
+                .lineTotalMinor(100_000L)
+                .build());
+        orderRepository.saveAndFlush(cancelledOrder);
+
+        // Order 4 (CONFIRMED): belongs to userB, must never leak into userA results or counts.
+        OrderFixtures.seedOrder(orderRepository, userB, "ORD-20261202-OTHERB", OrderStatus.CONFIRMED, PaymentMethod.COD, PaymentStatus.UNPAID);
+
+        OrderServiceGrpc.OrderServiceBlockingStub stub = OrderServiceGrpc.newBlockingStub(channel);
+
+        ListOrdersResponse novaConfirmed = stub.listOrders(ListOrdersRequest.newBuilder()
+                .setUserId(userA.toString())
+                .setStatus("CONFIRMED")
+                .setQuery("nova x15")
+                .setPage(1)
+                .setPageSize(10)
+                .build());
+        assertThat(novaConfirmed.getItemsCount()).isEqualTo(1);
+        assertThat(novaConfirmed.getTotalItems()).isEqualTo(1L);
+        assertThat(novaConfirmed.getItems(0).getOrderCode()).isEqualTo("ORD-20261202-MULTI1");
+        assertThat(novaConfirmed.getItems(0).getItems(0).getItemId()).isNotBlank();
+        assertThat(novaConfirmed.getItems(0).getItems(0).hasProductSnapshot()).isFalse();
+        assertThat(novaConfirmed.getStatusCountsMap())
+                .containsEntry("CONFIRMED", 1L)
+                .containsEntry("CANCELLED", 1L)
+                .containsEntry("DELIVERED", 0L);
+
+        // Search by order code substring and variant label.
+        ListOrdersResponse byCode = stub.listOrders(ListOrdersRequest.newBuilder()
+                .setUserId(userA.toString())
+                .setQuery("dlvr02")
+                .setPage(1)
+                .setPageSize(10)
+                .build());
+        assertThat(byCode.getTotalItems()).isEqualTo(1L);
+        assertThat(byCode.getItems(0).getOrderCode()).isEqualTo("ORD-20261202-DLVR02");
+
+        ListOrdersResponse byVariant = stub.listOrders(ListOrdersRequest.newBuilder()
+                .setUserId(userA.toString())
+                .setQuery("usb-c")
+                .setPage(1)
+                .setPageSize(10)
+                .build());
+        assertThat(byVariant.getTotalItems()).isEqualTo(1L);
+        assertThat(byVariant.getItems(0).getOrderCode()).isEqualTo("ORD-20261202-DLVR02");
+
+        // Wildcard characters must be escaped and matched literally.
+        ListOrdersResponse wildcard = stub.listOrders(ListOrdersRequest.newBuilder()
+                .setUserId(userA.toString())
+                .setQuery("%")
+                .setPage(1)
+                .setPageSize(10)
+                .build());
+        assertThat(wildcard.getTotalItems()).isZero();
+        assertThat(wildcard.getStatusCountsMap().values()).allMatch(count -> count == 0L);
+
+        // Single-order GetOrder includes rich productSnapshot while legacy item without snapshot returns cleanly.
+        var single = stub.getOrder(GetOrderRequest.newBuilder()
+                .setUserId(userA.toString())
+                .setOrderId(multiItemOrder.getId().toString())
+                .build());
+        assertThat(single.getOrder().getItemsList())
+                .anySatisfy(item -> {
+                    assertThat(item.getSkuId()).isEqualTo("nova-black-256");
+                    assertThat(item.hasProductSnapshot()).isTrue();
+                    assertThat(item.getProductSnapshot().getShortDescription()).isEqualTo("Flagship");
+                })
+                .anySatisfy(item -> {
+                    assertThat(item.getSkuId()).isEqualTo("nova-case-clear");
+                    assertThat(item.hasProductSnapshot()).isFalse();
+                });
+    }
 }

@@ -21,6 +21,11 @@ public final class Order {
     com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
       internal_static_ecommerce_order_v1_ShippingAddressSnapshot_fieldAccessorTable;
   static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_ecommerce_order_v1_OrderItemProductSnapshot_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
+      internal_static_ecommerce_order_v1_OrderItemProductSnapshot_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
     internal_static_ecommerce_order_v1_OrderItem_descriptor;
   static final 
     com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
@@ -65,6 +70,11 @@ public final class Order {
   static final 
     com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
       internal_static_ecommerce_order_v1_ListOrdersResponse_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_ecommerce_order_v1_ListOrdersResponse_StatusCountsEntry_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
+      internal_static_ecommerce_order_v1_ListOrdersResponse_StatusCountsEntry_fieldAccessorTable;
   static final com.google.protobuf.Descriptors.Descriptor
     internal_static_ecommerce_order_v1_CancelOrderRequest_descriptor;
   static final 
@@ -137,141 +147,155 @@ public final class Order {
       "ince_name\030\004 \001(\tR\014provinceName\022\033\n\tward_co" +
       "de\030\005 \001(\tR\010wardCode\022\033\n\tward_name\030\006 \001(\tR\010w" +
       "ardName\022!\n\014address_line\030\007 \001(\tR\013addressLi" +
-      "ne\022\024\n\005label\030\010 \001(\tR\005label\"\234\004\n\tOrderItem\022\035" +
-      "\n\nproduct_id\030\001 \001(\tR\tproductId\022\025\n\006sku_id\030" +
-      "\002 \001(\tR\005skuId\022\032\n\010quantity\030\003 \001(\005R\010quantity" +
-      "\0229\n\nunit_price\030\004 \001(\0132\032.ecommerce.common." +
-      "v1.MoneyR\tunitPrice\022 \n\014cart_item_id\030\005 \001(" +
-      "\tR\ncartItemId\022#\n\rvariant_label\030\006 \001(\tR\014va" +
-      "riantLabel\022#\n\rexpected_name\030\007 \001(\tR\014expec" +
-      "tedName\0228\n\030expected_product_version\030\010 \001(" +
-      "\003R\026expectedProductVersion\022\033\n\timage_url\030\n" +
-      " \001(\tR\010imageUrl\022\024\n\005brand\030\013 \001(\tR\005brand\022#\n\r" +
-      "category_name\030\014 \001(\tR\014categoryName\022\037\n\013ima" +
-      "ge_emoji\030\r \001(\tR\nimageEmoji\0229\n\nline_total" +
-      "\030\017 \001(\0132\032.ecommerce.common.v1.MoneyR\tline" +
-      "TotalJ\004\010\t\020\nJ\004\010\016\020\017R\021variant_color_hexR\tim" +
-      "age_hue\"\236\002\n\022CreateOrderRequest\022\027\n\007user_i" +
-      "d\030\001 \001(\tR\006userId\0223\n\005items\030\002 \003(\0132\035.ecommer" +
-      "ce.order.v1.OrderItemR\005items\022\'\n\017idempote" +
-      "ncy_key\030\003 \001(\tR\016idempotencyKey\022V\n\020shippin" +
-      "g_address\030\004 \001(\0132+.ecommerce.order.v1.Shi" +
-      "ppingAddressSnapshotR\017shippingAddress\022%\n" +
-      "\016payment_method\030\005 \001(\tR\rpaymentMethod\022\022\n\004" +
-      "note\030\006 \001(\tR\004note\"\327\010\n\013OrderDetail\022\031\n\010orde" +
-      "r_id\030\001 \001(\tR\007orderId\022\035\n\norder_code\030\002 \001(\tR" +
-      "\torderCode\022\027\n\007user_id\030\003 \001(\tR\006userId\022\026\n\006s" +
-      "tatus\030\004 \001(\tR\006status\022%\n\016payment_method\030\005 " +
-      "\001(\tR\rpaymentMethod\022%\n\016payment_status\030\006 \001" +
-      "(\tR\rpaymentStatus\022V\n\020shipping_address\030\007 " +
-      "\001(\0132+.ecommerce.order.v1.ShippingAddress" +
-      "SnapshotR\017shippingAddress\0223\n\005items\030\010 \003(\013" +
-      "2\035.ecommerce.order.v1.OrderItemR\005items\0226" +
-      "\n\010subtotal\030\t \001(\0132\032.ecommerce.common.v1.M" +
-      "oneyR\010subtotal\022=\n\014shipping_fee\030\n \001(\0132\032.e" +
-      "commerce.common.v1.MoneyR\013shippingFee\022=\n" +
-      "\014total_amount\030\013 \001(\0132\032.ecommerce.common.v" +
-      "1.MoneyR\013totalAmount\022\022\n\004note\030\014 \001(\tR\004note" +
-      "\022\027\n\007pay_url\030\r \001(\tR\006payUrl\022#\n\rcancel_reas" +
-      "on\030\016 \001(\tR\014cancelReason\022,\n\022payment_expire" +
-      "s_at\030\017 \001(\tR\020paymentExpiresAt\022\035\n\ncreated_" +
-      "at\030\020 \001(\tR\tcreatedAt\022\035\n\nupdated_at\030\021 \001(\tR" +
-      "\tupdatedAt\022L\n\016status_history\030\022 \003(\0132%.eco" +
-      "mmerce.order.v1.OrderStatusChangeR\rstatu" +
-      "sHistory\022&\n\017auto_confirm_at\030\023 \001(\tR\rautoC" +
-      "onfirmAt\022)\n\020shipping_carrier\030\024 \001(\tR\017ship" +
-      "pingCarrier\022\'\n\017tracking_number\030\025 \001(\tR\016tr" +
-      "ackingNumber\022&\n\017refund_trans_id\030\026 \001(\tR\rr" +
-      "efundTransId\022*\n\021refund_last_error\030\027 \001(\tR" +
-      "\017refundLastError\022\037\n\013refunded_at\030\030 \001(\tR\nr" +
-      "efundedAt\022*\n\021refund_actor_type\030\031 \001(\tR\017re" +
-      "fundActorType\022#\n\rrefund_reason\030\032 \001(\tR\014re" +
-      "fundReason\"\373\001\n\021OrderStatusChange\022\037\n\013from" +
-      "_status\030\001 \001(\tR\nfromStatus\022\033\n\tto_status\030\002" +
-      " \001(\tR\010toStatus\022\035\n\nactor_type\030\003 \001(\tR\tacto" +
-      "rType\022\026\n\006reason\030\004 \001(\tR\006reason\022)\n\020shippin" +
-      "g_carrier\030\005 \001(\tR\017shippingCarrier\022\'\n\017trac" +
-      "king_number\030\006 \001(\tR\016trackingNumber\022\035\n\ncre" +
-      "ated_at\030\007 \001(\tR\tcreatedAt\"\327\001\n\023CreateOrder" +
-      "Response\022\031\n\010order_id\030\001 \001(\tR\007orderId\022\026\n\006s" +
-      "tatus\030\002 \001(\tR\006status\022=\n\014total_amount\030\003 \001(" +
-      "\0132\032.ecommerce.common.v1.MoneyR\013totalAmou" +
-      "nt\0225\n\005order\030\004 \001(\0132\037.ecommerce.order.v1.O" +
-      "rderDetailR\005order\022\027\n\007pay_url\030\005 \001(\tR\006payU" +
-      "rl\"E\n\017GetOrderRequest\022\027\n\007user_id\030\001 \001(\tR\006" +
-      "userId\022\031\n\010order_id\030\002 \001(\tR\007orderId\"I\n\020Get" +
-      "OrderResponse\0225\n\005order\030\001 \001(\0132\037.ecommerce" +
-      ".order.v1.OrderDetailR\005order\"u\n\021ListOrde" +
+      "ne\022\024\n\005label\030\010 \001(\tR\005label\"\366\001\n\030OrderItemPr" +
+      "oductSnapshot\022+\n\021short_description\030\001 \001(\t" +
+      "R\020shortDescription\022 \n\013description\030\002 \001(\tR" +
+      "\013description\022\030\n\007details\030\003 \003(\tR\007details\022\026" +
+      "\n\006images\030\004 \003(\tR\006images\022\026\n\006videos\030\005 \003(\tR\006" +
+      "videos\022A\n\016original_price\030\006 \001(\0132\032.ecommer" +
+      "ce.common.v1.MoneyR\roriginalPrice\"\216\005\n\tOr" +
+      "derItem\022\035\n\nproduct_id\030\001 \001(\tR\tproductId\022\025" +
+      "\n\006sku_id\030\002 \001(\tR\005skuId\022\032\n\010quantity\030\003 \001(\005R" +
+      "\010quantity\0229\n\nunit_price\030\004 \001(\0132\032.ecommerc" +
+      "e.common.v1.MoneyR\tunitPrice\022 \n\014cart_ite" +
+      "m_id\030\005 \001(\tR\ncartItemId\022#\n\rvariant_label\030" +
+      "\006 \001(\tR\014variantLabel\022#\n\rexpected_name\030\007 \001" +
+      "(\tR\014expectedName\0228\n\030expected_product_ver" +
+      "sion\030\010 \001(\003R\026expectedProductVersion\022\033\n\tim" +
+      "age_url\030\n \001(\tR\010imageUrl\022\024\n\005brand\030\013 \001(\tR\005" +
+      "brand\022#\n\rcategory_name\030\014 \001(\tR\014categoryNa" +
+      "me\022\037\n\013image_emoji\030\r \001(\tR\nimageEmoji\0229\n\nl" +
+      "ine_total\030\017 \001(\0132\032.ecommerce.common.v1.Mo" +
+      "neyR\tlineTotal\022\027\n\007item_id\030\020 \001(\tR\006itemId\022" +
+      "W\n\020product_snapshot\030\021 \001(\0132,.ecommerce.or" +
+      "der.v1.OrderItemProductSnapshotR\017product" +
+      "SnapshotJ\004\010\t\020\nJ\004\010\016\020\017R\021variant_color_hexR" +
+      "\timage_hue\"\236\002\n\022CreateOrderRequest\022\027\n\007use" +
+      "r_id\030\001 \001(\tR\006userId\0223\n\005items\030\002 \003(\0132\035.ecom" +
+      "merce.order.v1.OrderItemR\005items\022\'\n\017idemp" +
+      "otency_key\030\003 \001(\tR\016idempotencyKey\022V\n\020ship" +
+      "ping_address\030\004 \001(\0132+.ecommerce.order.v1." +
+      "ShippingAddressSnapshotR\017shippingAddress" +
+      "\022%\n\016payment_method\030\005 \001(\tR\rpaymentMethod\022" +
+      "\022\n\004note\030\006 \001(\tR\004note\"\327\010\n\013OrderDetail\022\031\n\010o" +
+      "rder_id\030\001 \001(\tR\007orderId\022\035\n\norder_code\030\002 \001" +
+      "(\tR\torderCode\022\027\n\007user_id\030\003 \001(\tR\006userId\022\026" +
+      "\n\006status\030\004 \001(\tR\006status\022%\n\016payment_method" +
+      "\030\005 \001(\tR\rpaymentMethod\022%\n\016payment_status\030" +
+      "\006 \001(\tR\rpaymentStatus\022V\n\020shipping_address" +
+      "\030\007 \001(\0132+.ecommerce.order.v1.ShippingAddr" +
+      "essSnapshotR\017shippingAddress\0223\n\005items\030\010 " +
+      "\003(\0132\035.ecommerce.order.v1.OrderItemR\005item" +
+      "s\0226\n\010subtotal\030\t \001(\0132\032.ecommerce.common.v" +
+      "1.MoneyR\010subtotal\022=\n\014shipping_fee\030\n \001(\0132" +
+      "\032.ecommerce.common.v1.MoneyR\013shippingFee" +
+      "\022=\n\014total_amount\030\013 \001(\0132\032.ecommerce.commo" +
+      "n.v1.MoneyR\013totalAmount\022\022\n\004note\030\014 \001(\tR\004n" +
+      "ote\022\027\n\007pay_url\030\r \001(\tR\006payUrl\022#\n\rcancel_r" +
+      "eason\030\016 \001(\tR\014cancelReason\022,\n\022payment_exp" +
+      "ires_at\030\017 \001(\tR\020paymentExpiresAt\022\035\n\ncreat" +
+      "ed_at\030\020 \001(\tR\tcreatedAt\022\035\n\nupdated_at\030\021 \001" +
+      "(\tR\tupdatedAt\022L\n\016status_history\030\022 \003(\0132%." +
+      "ecommerce.order.v1.OrderStatusChangeR\rst" +
+      "atusHistory\022&\n\017auto_confirm_at\030\023 \001(\tR\rau" +
+      "toConfirmAt\022)\n\020shipping_carrier\030\024 \001(\tR\017s" +
+      "hippingCarrier\022\'\n\017tracking_number\030\025 \001(\tR" +
+      "\016trackingNumber\022&\n\017refund_trans_id\030\026 \001(\t" +
+      "R\rrefundTransId\022*\n\021refund_last_error\030\027 \001" +
+      "(\tR\017refundLastError\022\037\n\013refunded_at\030\030 \001(\t" +
+      "R\nrefundedAt\022*\n\021refund_actor_type\030\031 \001(\tR" +
+      "\017refundActorType\022#\n\rrefund_reason\030\032 \001(\tR" +
+      "\014refundReason\"\373\001\n\021OrderStatusChange\022\037\n\013f" +
+      "rom_status\030\001 \001(\tR\nfromStatus\022\033\n\tto_statu" +
+      "s\030\002 \001(\tR\010toStatus\022\035\n\nactor_type\030\003 \001(\tR\ta" +
+      "ctorType\022\026\n\006reason\030\004 \001(\tR\006reason\022)\n\020ship" +
+      "ping_carrier\030\005 \001(\tR\017shippingCarrier\022\'\n\017t" +
+      "racking_number\030\006 \001(\tR\016trackingNumber\022\035\n\n" +
+      "created_at\030\007 \001(\tR\tcreatedAt\"\327\001\n\023CreateOr" +
+      "derResponse\022\031\n\010order_id\030\001 \001(\tR\007orderId\022\026" +
+      "\n\006status\030\002 \001(\tR\006status\022=\n\014total_amount\030\003" +
+      " \001(\0132\032.ecommerce.common.v1.MoneyR\013totalA" +
+      "mount\0225\n\005order\030\004 \001(\0132\037.ecommerce.order.v" +
+      "1.OrderDetailR\005order\022\027\n\007pay_url\030\005 \001(\tR\006p" +
+      "ayUrl\"E\n\017GetOrderRequest\022\027\n\007user_id\030\001 \001(" +
+      "\tR\006userId\022\031\n\010order_id\030\002 \001(\tR\007orderId\"I\n\020" +
+      "GetOrderResponse\0225\n\005order\030\001 \001(\0132\037.ecomme" +
+      "rce.order.v1.OrderDetailR\005order\"\213\001\n\021List" +
+      "OrdersRequest\022\027\n\007user_id\030\001 \001(\tR\006userId\022\026" +
+      "\n\006status\030\002 \001(\tR\006status\022\022\n\004page\030\003 \001(\005R\004pa" +
+      "ge\022\033\n\tpage_size\030\004 \001(\005R\010pageSize\022\024\n\005query" +
+      "\030\005 \001(\tR\005query\"\336\002\n\022ListOrdersResponse\0225\n\005" +
+      "items\030\001 \003(\0132\037.ecommerce.order.v1.OrderDe" +
+      "tailR\005items\022\022\n\004page\030\002 \001(\005R\004page\022\033\n\tpage_" +
+      "size\030\003 \001(\005R\010pageSize\022\037\n\013total_items\030\004 \001(" +
+      "\003R\ntotalItems\022\037\n\013total_pages\030\005 \001(\005R\ntota" +
+      "lPages\022]\n\rstatus_counts\030\006 \003(\01328.ecommerc" +
+      "e.order.v1.ListOrdersResponse.StatusCoun" +
+      "tsEntryR\014statusCounts\032?\n\021StatusCountsEnt" +
+      "ry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\003R\005val" +
+      "ue:\0028\001\"`\n\022CancelOrderRequest\022\027\n\007user_id\030" +
+      "\001 \001(\tR\006userId\022\031\n\010order_id\030\002 \001(\tR\007orderId" +
+      "\022\026\n\006reason\030\003 \001(\tR\006reason\"L\n\023CancelOrderR" +
+      "esponse\0225\n\005order\030\001 \001(\0132\037.ecommerce.order" +
+      ".v1.OrderDetailR\005order\"\220\001\n\026AdminListOrde" +
       "rsRequest\022\027\n\007user_id\030\001 \001(\tR\006userId\022\026\n\006st" +
-      "atus\030\002 \001(\tR\006status\022\022\n\004page\030\003 \001(\005R\004page\022\033" +
-      "\n\tpage_size\030\004 \001(\005R\010pageSize\"\276\001\n\022ListOrde" +
-      "rsResponse\0225\n\005items\030\001 \003(\0132\037.ecommerce.or" +
-      "der.v1.OrderDetailR\005items\022\022\n\004page\030\002 \001(\005R" +
-      "\004page\022\033\n\tpage_size\030\003 \001(\005R\010pageSize\022\037\n\013to" +
-      "tal_items\030\004 \001(\003R\ntotalItems\022\037\n\013total_pag" +
-      "es\030\005 \001(\005R\ntotalPages\"`\n\022CancelOrderReque" +
-      "st\022\027\n\007user_id\030\001 \001(\tR\006userId\022\031\n\010order_id\030" +
-      "\002 \001(\tR\007orderId\022\026\n\006reason\030\003 \001(\tR\006reason\"L" +
-      "\n\023CancelOrderResponse\0225\n\005order\030\001 \001(\0132\037.e" +
-      "commerce.order.v1.OrderDetailR\005order\"\220\001\n" +
-      "\026AdminListOrdersRequest\022\027\n\007user_id\030\001 \001(\t" +
-      "R\006userId\022\026\n\006status\030\002 \001(\tR\006status\022\024\n\005quer" +
-      "y\030\003 \001(\tR\005query\022\022\n\004page\030\004 \001(\005R\004page\022\033\n\tpa" +
-      "ge_size\030\005 \001(\005R\010pageSize\"\350\002\n\027AdminListOrd" +
-      "ersResponse\0225\n\005items\030\001 \003(\0132\037.ecommerce.o" +
-      "rder.v1.OrderDetailR\005items\022\022\n\004page\030\002 \001(\005" +
-      "R\004page\022\033\n\tpage_size\030\003 \001(\005R\010pageSize\022\037\n\013t" +
-      "otal_items\030\004 \001(\003R\ntotalItems\022\037\n\013total_pa" +
-      "ges\030\005 \001(\005R\ntotalPages\022b\n\rstatus_counts\030\006" +
-      " \003(\0132=.ecommerce.order.v1.AdminListOrder" +
-      "sResponse.StatusCountsEntryR\014statusCount" +
-      "s\032?\n\021StatusCountsEntry\022\020\n\003key\030\001 \001(\tR\003key" +
-      "\022\024\n\005value\030\002 \001(\003R\005value:\0028\001\"J\n\024AdminGetOr" +
-      "derRequest\022\027\n\007user_id\030\001 \001(\tR\006userId\022\031\n\010o" +
-      "rder_id\030\002 \001(\tR\007orderId\"\202\001\n\025AdminGetOrder" +
+      "atus\030\002 \001(\tR\006status\022\024\n\005query\030\003 \001(\tR\005query" +
+      "\022\022\n\004page\030\004 \001(\005R\004page\022\033\n\tpage_size\030\005 \001(\005R" +
+      "\010pageSize\"\350\002\n\027AdminListOrdersResponse\0225\n" +
+      "\005items\030\001 \003(\0132\037.ecommerce.order.v1.OrderD" +
+      "etailR\005items\022\022\n\004page\030\002 \001(\005R\004page\022\033\n\tpage" +
+      "_size\030\003 \001(\005R\010pageSize\022\037\n\013total_items\030\004 \001" +
+      "(\003R\ntotalItems\022\037\n\013total_pages\030\005 \001(\005R\ntot" +
+      "alPages\022b\n\rstatus_counts\030\006 \003(\0132=.ecommer" +
+      "ce.order.v1.AdminListOrdersResponse.Stat" +
+      "usCountsEntryR\014statusCounts\032?\n\021StatusCou" +
+      "ntsEntry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(" +
+      "\003R\005value:\0028\001\"J\n\024AdminGetOrderRequest\022\027\n\007" +
+      "user_id\030\001 \001(\tR\006userId\022\031\n\010order_id\030\002 \001(\tR" +
+      "\007orderId\"\202\001\n\025AdminGetOrderResponse\0225\n\005or" +
+      "der\030\001 \001(\0132\037.ecommerce.order.v1.OrderDeta" +
+      "ilR\005order\0222\n\025allowed_next_statuses\030\002 \003(\t" +
+      "R\023allowedNextStatuses\"\215\002\n\035AdminUpdateOrd" +
+      "erStatusRequest\022\027\n\007user_id\030\001 \001(\tR\006userId" +
+      "\022\031\n\010order_id\030\002 \001(\tR\007orderId\022\'\n\017expected_" +
+      "status\030\003 \001(\tR\016expectedStatus\022#\n\rtarget_s" +
+      "tatus\030\004 \001(\tR\014targetStatus\022\026\n\006reason\030\005 \001(" +
+      "\tR\006reason\022)\n\020shipping_carrier\030\006 \001(\tR\017shi" +
+      "ppingCarrier\022\'\n\017tracking_number\030\007 \001(\tR\016t" +
+      "rackingNumber\"\213\001\n\036AdminUpdateOrderStatus" +
       "Response\0225\n\005order\030\001 \001(\0132\037.ecommerce.orde" +
       "r.v1.OrderDetailR\005order\0222\n\025allowed_next_" +
-      "statuses\030\002 \003(\tR\023allowedNextStatuses\"\215\002\n\035" +
-      "AdminUpdateOrderStatusRequest\022\027\n\007user_id" +
-      "\030\001 \001(\tR\006userId\022\031\n\010order_id\030\002 \001(\tR\007orderI" +
-      "d\022\'\n\017expected_status\030\003 \001(\tR\016expectedStat" +
-      "us\022#\n\rtarget_status\030\004 \001(\tR\014targetStatus\022" +
-      "\026\n\006reason\030\005 \001(\tR\006reason\022)\n\020shipping_carr" +
-      "ier\030\006 \001(\tR\017shippingCarrier\022\'\n\017tracking_n" +
-      "umber\030\007 \001(\tR\016trackingNumber\"\213\001\n\036AdminUpd" +
-      "ateOrderStatusResponse\0225\n\005order\030\001 \001(\0132\037." +
-      "ecommerce.order.v1.OrderDetailR\005order\0222\n" +
-      "\025allowed_next_statuses\030\002 \003(\tR\023allowedNex" +
-      "tStatuses\"e\n\027AdminRetryRefundRequest\022\027\n\007" +
-      "user_id\030\001 \001(\tR\006userId\022\031\n\010order_id\030\002 \001(\tR" +
-      "\007orderId\022\026\n\006reason\030\003 \001(\tR\006reason\"\205\001\n\030Adm" +
-      "inRetryRefundResponse\0225\n\005order\030\001 \001(\0132\037.e" +
-      "commerce.order.v1.OrderDetailR\005order\0222\n\025" +
-      "allowed_next_statuses\030\002 \003(\tR\023allowedNext" +
-      "Statuses2\304\006\n\014OrderService\022^\n\013CreateOrder" +
-      "\022&.ecommerce.order.v1.CreateOrderRequest" +
-      "\032\'.ecommerce.order.v1.CreateOrderRespons" +
-      "e\022U\n\010GetOrder\022#.ecommerce.order.v1.GetOr" +
-      "derRequest\032$.ecommerce.order.v1.GetOrder" +
-      "Response\022[\n\nListOrders\022%.ecommerce.order" +
-      ".v1.ListOrdersRequest\032&.ecommerce.order." +
-      "v1.ListOrdersResponse\022^\n\013CancelOrder\022&.e" +
-      "commerce.order.v1.CancelOrderRequest\032\'.e" +
-      "commerce.order.v1.CancelOrderResponse\022j\n" +
-      "\017AdminListOrders\022*.ecommerce.order.v1.Ad" +
-      "minListOrdersRequest\032+.ecommerce.order.v" +
-      "1.AdminListOrdersResponse\022d\n\rAdminGetOrd" +
-      "er\022(.ecommerce.order.v1.AdminGetOrderReq" +
-      "uest\032).ecommerce.order.v1.AdminGetOrderR" +
-      "esponse\022\177\n\026AdminUpdateOrderStatus\0221.ecom" +
-      "merce.order.v1.AdminUpdateOrderStatusReq" +
-      "uest\0322.ecommerce.order.v1.AdminUpdateOrd" +
-      "erStatusResponse\022m\n\020AdminRetryRefund\022+.e" +
-      "commerce.order.v1.AdminRetryRefundReques" +
-      "t\032,.ecommerce.order.v1.AdminRetryRefundR" +
-      "esponseBS\n com.ecommerce.contracts.order" +
-      ".v1P\001Z-ecommerce.local/contracts/go/orde" +
-      "r/v1;orderv1b\006proto3"
+      "statuses\030\002 \003(\tR\023allowedNextStatuses\"e\n\027A" +
+      "dminRetryRefundRequest\022\027\n\007user_id\030\001 \001(\tR" +
+      "\006userId\022\031\n\010order_id\030\002 \001(\tR\007orderId\022\026\n\006re" +
+      "ason\030\003 \001(\tR\006reason\"\205\001\n\030AdminRetryRefundR" +
+      "esponse\0225\n\005order\030\001 \001(\0132\037.ecommerce.order" +
+      ".v1.OrderDetailR\005order\0222\n\025allowed_next_s" +
+      "tatuses\030\002 \003(\tR\023allowedNextStatuses2\304\006\n\014O" +
+      "rderService\022^\n\013CreateOrder\022&.ecommerce.o" +
+      "rder.v1.CreateOrderRequest\032\'.ecommerce.o" +
+      "rder.v1.CreateOrderResponse\022U\n\010GetOrder\022" +
+      "#.ecommerce.order.v1.GetOrderRequest\032$.e" +
+      "commerce.order.v1.GetOrderResponse\022[\n\nLi" +
+      "stOrders\022%.ecommerce.order.v1.ListOrders" +
+      "Request\032&.ecommerce.order.v1.ListOrdersR" +
+      "esponse\022^\n\013CancelOrder\022&.ecommerce.order" +
+      ".v1.CancelOrderRequest\032\'.ecommerce.order" +
+      ".v1.CancelOrderResponse\022j\n\017AdminListOrde" +
+      "rs\022*.ecommerce.order.v1.AdminListOrdersR" +
+      "equest\032+.ecommerce.order.v1.AdminListOrd" +
+      "ersResponse\022d\n\rAdminGetOrder\022(.ecommerce" +
+      ".order.v1.AdminGetOrderRequest\032).ecommer" +
+      "ce.order.v1.AdminGetOrderResponse\022\177\n\026Adm" +
+      "inUpdateOrderStatus\0221.ecommerce.order.v1" +
+      ".AdminUpdateOrderStatusRequest\0322.ecommer" +
+      "ce.order.v1.AdminUpdateOrderStatusRespon" +
+      "se\022m\n\020AdminRetryRefund\022+.ecommerce.order" +
+      ".v1.AdminRetryRefundRequest\032,.ecommerce." +
+      "order.v1.AdminRetryRefundResponseBS\n com" +
+      ".ecommerce.contracts.order.v1P\001Z-ecommer" +
+      "ce.local/contracts/go/order/v1;orderv1b\006" +
+      "proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -284,80 +308,92 @@ public final class Order {
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_ecommerce_order_v1_ShippingAddressSnapshot_descriptor,
         new java.lang.String[] { "RecipientName", "Phone", "ProvinceCode", "ProvinceName", "WardCode", "WardName", "AddressLine", "Label", });
-    internal_static_ecommerce_order_v1_OrderItem_descriptor =
+    internal_static_ecommerce_order_v1_OrderItemProductSnapshot_descriptor =
       getDescriptor().getMessageTypes().get(1);
+    internal_static_ecommerce_order_v1_OrderItemProductSnapshot_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
+        internal_static_ecommerce_order_v1_OrderItemProductSnapshot_descriptor,
+        new java.lang.String[] { "ShortDescription", "Description", "Details", "Images", "Videos", "OriginalPrice", });
+    internal_static_ecommerce_order_v1_OrderItem_descriptor =
+      getDescriptor().getMessageTypes().get(2);
     internal_static_ecommerce_order_v1_OrderItem_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_ecommerce_order_v1_OrderItem_descriptor,
-        new java.lang.String[] { "ProductId", "SkuId", "Quantity", "UnitPrice", "CartItemId", "VariantLabel", "ExpectedName", "ExpectedProductVersion", "ImageUrl", "Brand", "CategoryName", "ImageEmoji", "LineTotal", });
+        new java.lang.String[] { "ProductId", "SkuId", "Quantity", "UnitPrice", "CartItemId", "VariantLabel", "ExpectedName", "ExpectedProductVersion", "ImageUrl", "Brand", "CategoryName", "ImageEmoji", "LineTotal", "ItemId", "ProductSnapshot", });
     internal_static_ecommerce_order_v1_CreateOrderRequest_descriptor =
-      getDescriptor().getMessageTypes().get(2);
+      getDescriptor().getMessageTypes().get(3);
     internal_static_ecommerce_order_v1_CreateOrderRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_ecommerce_order_v1_CreateOrderRequest_descriptor,
         new java.lang.String[] { "UserId", "Items", "IdempotencyKey", "ShippingAddress", "PaymentMethod", "Note", });
     internal_static_ecommerce_order_v1_OrderDetail_descriptor =
-      getDescriptor().getMessageTypes().get(3);
+      getDescriptor().getMessageTypes().get(4);
     internal_static_ecommerce_order_v1_OrderDetail_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_ecommerce_order_v1_OrderDetail_descriptor,
         new java.lang.String[] { "OrderId", "OrderCode", "UserId", "Status", "PaymentMethod", "PaymentStatus", "ShippingAddress", "Items", "Subtotal", "ShippingFee", "TotalAmount", "Note", "PayUrl", "CancelReason", "PaymentExpiresAt", "CreatedAt", "UpdatedAt", "StatusHistory", "AutoConfirmAt", "ShippingCarrier", "TrackingNumber", "RefundTransId", "RefundLastError", "RefundedAt", "RefundActorType", "RefundReason", });
     internal_static_ecommerce_order_v1_OrderStatusChange_descriptor =
-      getDescriptor().getMessageTypes().get(4);
+      getDescriptor().getMessageTypes().get(5);
     internal_static_ecommerce_order_v1_OrderStatusChange_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_ecommerce_order_v1_OrderStatusChange_descriptor,
         new java.lang.String[] { "FromStatus", "ToStatus", "ActorType", "Reason", "ShippingCarrier", "TrackingNumber", "CreatedAt", });
     internal_static_ecommerce_order_v1_CreateOrderResponse_descriptor =
-      getDescriptor().getMessageTypes().get(5);
+      getDescriptor().getMessageTypes().get(6);
     internal_static_ecommerce_order_v1_CreateOrderResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_ecommerce_order_v1_CreateOrderResponse_descriptor,
         new java.lang.String[] { "OrderId", "Status", "TotalAmount", "Order", "PayUrl", });
     internal_static_ecommerce_order_v1_GetOrderRequest_descriptor =
-      getDescriptor().getMessageTypes().get(6);
+      getDescriptor().getMessageTypes().get(7);
     internal_static_ecommerce_order_v1_GetOrderRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_ecommerce_order_v1_GetOrderRequest_descriptor,
         new java.lang.String[] { "UserId", "OrderId", });
     internal_static_ecommerce_order_v1_GetOrderResponse_descriptor =
-      getDescriptor().getMessageTypes().get(7);
+      getDescriptor().getMessageTypes().get(8);
     internal_static_ecommerce_order_v1_GetOrderResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_ecommerce_order_v1_GetOrderResponse_descriptor,
         new java.lang.String[] { "Order", });
     internal_static_ecommerce_order_v1_ListOrdersRequest_descriptor =
-      getDescriptor().getMessageTypes().get(8);
+      getDescriptor().getMessageTypes().get(9);
     internal_static_ecommerce_order_v1_ListOrdersRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_ecommerce_order_v1_ListOrdersRequest_descriptor,
-        new java.lang.String[] { "UserId", "Status", "Page", "PageSize", });
+        new java.lang.String[] { "UserId", "Status", "Page", "PageSize", "Query", });
     internal_static_ecommerce_order_v1_ListOrdersResponse_descriptor =
-      getDescriptor().getMessageTypes().get(9);
+      getDescriptor().getMessageTypes().get(10);
     internal_static_ecommerce_order_v1_ListOrdersResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_ecommerce_order_v1_ListOrdersResponse_descriptor,
-        new java.lang.String[] { "Items", "Page", "PageSize", "TotalItems", "TotalPages", });
+        new java.lang.String[] { "Items", "Page", "PageSize", "TotalItems", "TotalPages", "StatusCounts", });
+    internal_static_ecommerce_order_v1_ListOrdersResponse_StatusCountsEntry_descriptor =
+      internal_static_ecommerce_order_v1_ListOrdersResponse_descriptor.getNestedTypes().get(0);
+    internal_static_ecommerce_order_v1_ListOrdersResponse_StatusCountsEntry_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
+        internal_static_ecommerce_order_v1_ListOrdersResponse_StatusCountsEntry_descriptor,
+        new java.lang.String[] { "Key", "Value", });
     internal_static_ecommerce_order_v1_CancelOrderRequest_descriptor =
-      getDescriptor().getMessageTypes().get(10);
+      getDescriptor().getMessageTypes().get(11);
     internal_static_ecommerce_order_v1_CancelOrderRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_ecommerce_order_v1_CancelOrderRequest_descriptor,
         new java.lang.String[] { "UserId", "OrderId", "Reason", });
     internal_static_ecommerce_order_v1_CancelOrderResponse_descriptor =
-      getDescriptor().getMessageTypes().get(11);
+      getDescriptor().getMessageTypes().get(12);
     internal_static_ecommerce_order_v1_CancelOrderResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_ecommerce_order_v1_CancelOrderResponse_descriptor,
         new java.lang.String[] { "Order", });
     internal_static_ecommerce_order_v1_AdminListOrdersRequest_descriptor =
-      getDescriptor().getMessageTypes().get(12);
+      getDescriptor().getMessageTypes().get(13);
     internal_static_ecommerce_order_v1_AdminListOrdersRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_ecommerce_order_v1_AdminListOrdersRequest_descriptor,
         new java.lang.String[] { "UserId", "Status", "Query", "Page", "PageSize", });
     internal_static_ecommerce_order_v1_AdminListOrdersResponse_descriptor =
-      getDescriptor().getMessageTypes().get(13);
+      getDescriptor().getMessageTypes().get(14);
     internal_static_ecommerce_order_v1_AdminListOrdersResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_ecommerce_order_v1_AdminListOrdersResponse_descriptor,
@@ -369,37 +405,37 @@ public final class Order {
         internal_static_ecommerce_order_v1_AdminListOrdersResponse_StatusCountsEntry_descriptor,
         new java.lang.String[] { "Key", "Value", });
     internal_static_ecommerce_order_v1_AdminGetOrderRequest_descriptor =
-      getDescriptor().getMessageTypes().get(14);
+      getDescriptor().getMessageTypes().get(15);
     internal_static_ecommerce_order_v1_AdminGetOrderRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_ecommerce_order_v1_AdminGetOrderRequest_descriptor,
         new java.lang.String[] { "UserId", "OrderId", });
     internal_static_ecommerce_order_v1_AdminGetOrderResponse_descriptor =
-      getDescriptor().getMessageTypes().get(15);
+      getDescriptor().getMessageTypes().get(16);
     internal_static_ecommerce_order_v1_AdminGetOrderResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_ecommerce_order_v1_AdminGetOrderResponse_descriptor,
         new java.lang.String[] { "Order", "AllowedNextStatuses", });
     internal_static_ecommerce_order_v1_AdminUpdateOrderStatusRequest_descriptor =
-      getDescriptor().getMessageTypes().get(16);
+      getDescriptor().getMessageTypes().get(17);
     internal_static_ecommerce_order_v1_AdminUpdateOrderStatusRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_ecommerce_order_v1_AdminUpdateOrderStatusRequest_descriptor,
         new java.lang.String[] { "UserId", "OrderId", "ExpectedStatus", "TargetStatus", "Reason", "ShippingCarrier", "TrackingNumber", });
     internal_static_ecommerce_order_v1_AdminUpdateOrderStatusResponse_descriptor =
-      getDescriptor().getMessageTypes().get(17);
+      getDescriptor().getMessageTypes().get(18);
     internal_static_ecommerce_order_v1_AdminUpdateOrderStatusResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_ecommerce_order_v1_AdminUpdateOrderStatusResponse_descriptor,
         new java.lang.String[] { "Order", "AllowedNextStatuses", });
     internal_static_ecommerce_order_v1_AdminRetryRefundRequest_descriptor =
-      getDescriptor().getMessageTypes().get(18);
+      getDescriptor().getMessageTypes().get(19);
     internal_static_ecommerce_order_v1_AdminRetryRefundRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_ecommerce_order_v1_AdminRetryRefundRequest_descriptor,
         new java.lang.String[] { "UserId", "OrderId", "Reason", });
     internal_static_ecommerce_order_v1_AdminRetryRefundResponse_descriptor =
-      getDescriptor().getMessageTypes().get(19);
+      getDescriptor().getMessageTypes().get(20);
     internal_static_ecommerce_order_v1_AdminRetryRefundResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_ecommerce_order_v1_AdminRetryRefundResponse_descriptor,

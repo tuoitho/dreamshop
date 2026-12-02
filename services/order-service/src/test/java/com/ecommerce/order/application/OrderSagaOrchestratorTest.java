@@ -339,6 +339,58 @@ class OrderSagaOrchestratorTest extends PostgresRabbitIntegrationTestSupport {
         assertThat(midCancelRoutingKeys).containsExactly("order.payment.cancel_requested");
     }
 
+    @Test
+    void createOrderCapturesRichProductSnapshotIntoOrderItem() {
+        UUID userId = UUID.randomUUID();
+        GetProductResponse liveProduct = GetProductResponse.newBuilder()
+                .setId("p-rich")
+                .setName("Nova X15 Pro")
+                .setShortDescription("Flagship 5G AMOLED")
+                .setDescription("Chi tiet san pham day du")
+                .addDetails("Man hinh 120Hz")
+                .addDetails("Pin 5000mAh")
+                .addImages("https://cdn.example/gallery-1.png")
+                .addImages("https://cdn.example/variant-black.png")
+                .addImages("https://cdn.example/gallery-2.png")
+                .addVideos("https://cdn.example/review.mp4")
+                .setBrand("Nova")
+                .setCategoryName("Dien thoai")
+                .setVersion(4L)
+                .setPrice(Money.newBuilder().setCurrency("VND").setAmountMinor(19_000_000L).build())
+                .setOriginalPrice(Money.newBuilder().setCurrency("VND").setAmountMinor(23_000_000L).build())
+                .addVariants(ProductVariant.newBuilder()
+                        .setSkuId("p-rich-v1")
+                        .setLabel("Den 256GB")
+                        .setImageUrl("https://cdn.example/variant-black.png")
+                        .setPrice(Money.newBuilder().setCurrency("VND").setAmountMinor(18_990_000L).build())
+                        .setOriginalPrice(Money.newBuilder().setCurrency("VND").setAmountMinor(21_990_000L).build())
+                        .build())
+                .build();
+        when(catalogAdapter.getProduct("p-rich")).thenReturn(Optional.of(liveProduct));
+
+        CreateOrderRequest req = buildRequest(userId, "idem-rich-1", "COD", "p-rich", "p-rich-v1", "Nova X15 Pro", "Den 256GB", 18_990_000L, 4L);
+        CreateOrderResponse resp = orchestrator.createOrder(req);
+
+        assertThat(resp.getOrder().getItemsCount()).isEqualTo(1);
+        assertThat(resp.getOrder().getItems(0).getItemId()).isNotBlank();
+        assertThat(resp.getOrder().getItems(0).hasProductSnapshot()).isFalse();
+
+        OrderEntity persisted = orderRepository.findById(UUID.fromString(resp.getOrderId())).orElseThrow();
+        String snapshotJson = persisted.getItems().getFirst().getProductSnapshotJson();
+        assertThat(snapshotJson).isNotBlank();
+        var mappedSingle = OrderProtoMapper.toOrderDetail(persisted, List.of());
+        var snap = mappedSingle.getItems(0).getProductSnapshot();
+        assertThat(snap.getShortDescription()).isEqualTo("Flagship 5G AMOLED");
+        assertThat(snap.getDescription()).isEqualTo("Chi tiet san pham day du");
+        assertThat(snap.getDetailsList()).containsExactly("Man hinh 120Hz", "Pin 5000mAh");
+        assertThat(snap.getImagesList()).containsExactly(
+                "https://cdn.example/variant-black.png",
+                "https://cdn.example/gallery-1.png",
+                "https://cdn.example/gallery-2.png");
+        assertThat(snap.getVideosList()).containsExactly("https://cdn.example/review.mp4");
+        assertThat(snap.getOriginalPrice().getAmountMinor()).isEqualTo(21_990_000L);
+    }
+
     private static GetProductResponse sampleCatalogProduct(
             String productId,
             String skuId,

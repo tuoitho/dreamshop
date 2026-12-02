@@ -157,4 +157,43 @@ public interface OrderItemOrBuilder extends
    * <code>.ecommerce.common.v1.Money line_total = 15 [json_name = "lineTotal"];</code>
    */
   com.ecommerce.contracts.common.v1.MoneyOrBuilder getLineTotalOrBuilder();
+
+  /**
+   * <code>string item_id = 16 [json_name = "itemId"];</code>
+   * @return The itemId.
+   */
+  java.lang.String getItemId();
+  /**
+   * <code>string item_id = 16 [json_name = "itemId"];</code>
+   * @return The bytes for itemId.
+   */
+  com.google.protobuf.ByteString
+      getItemIdBytes();
+
+  /**
+   * <pre>
+   * Populated on single-order reads (GetOrder / AdminGetOrder); omitted on list and create responses.
+   * </pre>
+   *
+   * <code>.ecommerce.order.v1.OrderItemProductSnapshot product_snapshot = 17 [json_name = "productSnapshot"];</code>
+   * @return Whether the productSnapshot field is set.
+   */
+  boolean hasProductSnapshot();
+  /**
+   * <pre>
+   * Populated on single-order reads (GetOrder / AdminGetOrder); omitted on list and create responses.
+   * </pre>
+   *
+   * <code>.ecommerce.order.v1.OrderItemProductSnapshot product_snapshot = 17 [json_name = "productSnapshot"];</code>
+   * @return The productSnapshot.
+   */
+  com.ecommerce.contracts.order.v1.OrderItemProductSnapshot getProductSnapshot();
+  /**
+   * <pre>
+   * Populated on single-order reads (GetOrder / AdminGetOrder); omitted on list and create responses.
+   * </pre>
+   *
+   * <code>.ecommerce.order.v1.OrderItemProductSnapshot product_snapshot = 17 [json_name = "productSnapshot"];</code>
+   */
+  com.ecommerce.contracts.order.v1.OrderItemProductSnapshotOrBuilder getProductSnapshotOrBuilder();
 }

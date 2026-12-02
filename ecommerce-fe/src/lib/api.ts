@@ -471,7 +471,7 @@ export async function createOrder(
 }
 
 export async function listOrders(
-  params?: { page?: number; pageSize?: number; status?: string },
+  params?: { page?: number; pageSize?: number; status?: string; q?: string },
   signal?: AbortSignal
 ): Promise<OrderListResult> {
   try {
@@ -479,6 +479,8 @@ export async function listOrders(
     if (params?.page !== undefined) query.page = params.page
     if (params?.pageSize !== undefined) query.pageSize = params.pageSize
     if (params?.status) query.status = params.status
+    const trimmedSearch = params?.q?.trim()
+    if (trimmedSearch) query.q = trimmedSearch
     const { data } = await http.get<ApiResponse<OrderListResult>>("/orders", {
       params: query,
       signal,

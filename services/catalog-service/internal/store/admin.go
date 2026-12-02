@@ -246,7 +246,7 @@ func (s *Store) Create(ctx context.Context, p *domain.Product, orphanGrace time.
 	if err := upsertProductVariants(ctx, tx, p); err != nil {
 		return nil, err
 	}
-	if err := reconcileMediaAssets(ctx, tx, p.ID, p.Images, p.Videos, orphanGrace, false); err != nil {
+	if err := reconcileMediaAssets(ctx, tx, p.ID, p.Images, p.Videos); err != nil {
 		return nil, err
 	}
 
@@ -312,7 +312,7 @@ func (s *Store) Update(ctx context.Context, p *domain.Product, orphanGrace time.
 	if err := upsertProductVariants(ctx, tx, p); err != nil {
 		return nil, err
 	}
-	if err := reconcileMediaAssets(ctx, tx, p.ID, p.Images, p.Videos, orphanGrace, true); err != nil {
+	if err := reconcileMediaAssets(ctx, tx, p.ID, p.Images, p.Videos); err != nil {
 		return nil, err
 	}
 
@@ -518,10 +518,7 @@ func upsertProductVariants(ctx context.Context, tx pgx.Tx, p *domain.Product) er
 	return nil
 }
 
-func reconcileMediaAssets(ctx context.Context, tx pgx.Tx, productID string, images, videos []string, orphanGrace time.Duration, isUpdate bool) error {
-	if orphanGrace <= 0 {
-		orphanGrace = 24 * time.Hour
-	}
+func reconcileMediaAssets(ctx context.Context, tx pgx.Tx, productID string, images, videos []string) error {
 	seen := make(map[string]struct{}, len(images)+len(videos))
 	urls := make([]string, 0, len(images)+len(videos))
 	for _, u := range append(append([]string(nil), images...), videos...) {
@@ -573,23 +570,8 @@ func reconcileMediaAssets(ctx context.Context, tx pgx.Tx, productID string, imag
 		rows.Close()
 	}
 
-	if isUpdate {
-		orphanExpiresAt := time.Now().UTC().Add(orphanGrace)
-		if _, err := tx.Exec(ctx, `
-			UPDATE product_media_assets
-			SET status = 'ORPHANED',
-			    product_id = NULL,
-			    attached_at = NULL,
-			    expires_at = $2,
-			    sweep_locked_until = NULL
-			WHERE product_id = $1
-			  AND status = 'ATTACHED'
-			  AND NOT (public_url = ANY($3))
-		`, productID, orphanExpiresAt, urls); err != nil {
-			return fmt.Errorf("mark removed media assets orphaned: %w", err)
-		}
-	}
-
+	// Previously ATTACHED product media stays ATTACHED (expires_at = NULL) across
+	// UpdateProduct edits so historical order snapshots retain valid media URLs (ADR-012).
 	if len(urls) > 0 {
 		if _, err := tx.Exec(ctx, `
 			UPDATE product_media_assets

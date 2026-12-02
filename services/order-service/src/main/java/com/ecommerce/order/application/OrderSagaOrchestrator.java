@@ -7,7 +7,10 @@ import com.ecommerce.contracts.order.v1.CreateOrderRequest;
 import com.ecommerce.contracts.order.v1.CreateOrderResponse;
 import com.ecommerce.contracts.order.v1.OrderDetail;
 import com.ecommerce.contracts.order.v1.OrderItem;
+import com.ecommerce.contracts.order.v1.OrderItemProductSnapshot;
 import com.ecommerce.contracts.order.v1.ShippingAddressSnapshot;
+import com.google.protobuf.InvalidProtocolBufferException;
+import com.google.protobuf.util.JsonFormat;
 import com.ecommerce.order.common.DomainException;
 import com.ecommerce.order.config.OrderProperties;
 import com.ecommerce.order.domain.PaymentMethod;
@@ -138,6 +141,7 @@ public class OrderSagaOrchestrator {
             String imageUrl = !variantImageUrl.isEmpty()
                     ? variantImageUrl
                     : (live.getImagesCount() > 0 ? live.getImages(0) : reqItem.getImageUrl());
+            String productSnapshotJson = serializeProductSnapshot(live, variant, imageUrl);
 
             verifiedItems.add(OrderItemEntity.builder()
                     .id(UUID.randomUUID())
@@ -154,6 +158,7 @@ public class OrderSagaOrchestrator {
                     .unitPriceMinor(livePriceMinor)
                     .quantity(reqItem.getQuantity())
                     .lineTotalMinor(lineTotalMinor)
+                    .productSnapshotJson(productSnapshotJson)
                     .build());
         }
 
@@ -348,6 +353,44 @@ public class OrderSagaOrchestrator {
             if (!item.hasUnitPrice() || item.getUnitPrice().getAmountMinor() < 0) {
                 throw new DomainException(Status.Code.INVALID_ARGUMENT, "INVALID_PARAMETER", "items.unit_price is required");
             }
+        }
+    }
+
+    private static String serializeProductSnapshot(
+            GetProductResponse live,
+            ProductVariant variant,
+            String fallbackImageUrl) {
+        OrderItemProductSnapshot.Builder builder = OrderItemProductSnapshot.newBuilder()
+                .setShortDescription(live.getShortDescription())
+                .setDescription(live.getDescription())
+                .addAllDetails(live.getDetailsList())
+                .addAllVideos(live.getVideosList());
+
+        Set<String> seenImages = new java.util.LinkedHashSet<>();
+        String variantImg = variant.getImageUrl() == null ? "" : variant.getImageUrl().trim();
+        if (!variantImg.isEmpty()) {
+            seenImages.add(variantImg);
+        }
+        for (String img : live.getImagesList()) {
+            if (img != null && !img.trim().isEmpty()) {
+                seenImages.add(img.trim());
+            }
+        }
+        if (seenImages.isEmpty() && fallbackImageUrl != null && !fallbackImageUrl.trim().isEmpty()) {
+            seenImages.add(fallbackImageUrl.trim());
+        }
+        builder.addAllImages(seenImages);
+
+        if (variant.hasOriginalPrice() && variant.getOriginalPrice().getAmountMinor() > 0) {
+            builder.setOriginalPrice(variant.getOriginalPrice());
+        } else if (live.hasOriginalPrice() && live.getOriginalPrice().getAmountMinor() > 0) {
+            builder.setOriginalPrice(live.getOriginalPrice());
+        }
+
+        try {
+            return JsonFormat.printer().omittingInsignificantWhitespace().print(builder.build());
+        } catch (InvalidProtocolBufferException ex) {
+            throw new IllegalStateException("Failed to serialize OrderItemProductSnapshot", ex);
         }
     }
 

@@ -13,6 +13,7 @@ import OrderPreviewPage from "@/pages/order-preview-page"
 import PaymentResultPage from "@/pages/payment-result-page"
 import OrdersPage from "@/pages/orders-page"
 import OrderDetailPage from "@/pages/order-detail-page"
+import OrderProductSnapshotPage from "@/pages/order-product-snapshot-page"
 import NotificationsPage from "@/pages/notifications-page"
 
 function App() {
@@ -29,6 +30,10 @@ function App() {
           <Route path="/thanh-toan/ket-qua" element={<RequireAuth><PaymentResultPage /></RequireAuth>} />
           <Route path="/don-hang" element={<RequireAuth><OrdersPage /></RequireAuth>} />
           <Route path="/don-hang/:orderId" element={<RequireAuth><OrderDetailPage /></RequireAuth>} />
+          <Route
+            path="/don-hang/:orderId/san-pham/:itemId"
+            element={<RequireAuth><OrderProductSnapshotPage /></RequireAuth>}
+          />
           <Route path="/thong-bao" element={<RequireAuth><NotificationsPage /></RequireAuth>} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />

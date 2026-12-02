@@ -17,7 +17,7 @@ import (
 type fakeOrderClient struct {
 	createFn      func(context.Context, *orderv1.CreateOrderRequest) (*orderv1.CreateOrderResponse, error)
 	getFn         func(context.Context, string, string) (*orderv1.GetOrderResponse, error)
-	listFn        func(context.Context, string, string, int32, int32) (*orderv1.ListOrdersResponse, error)
+	listFn        func(context.Context, string, string, string, int32, int32) (*orderv1.ListOrdersResponse, error)
 	cancelFn      func(context.Context, string, string, string) (*orderv1.CancelOrderResponse, error)
 	adminListFn   func(context.Context, string, string, string, int32, int32) (*orderv1.AdminListOrdersResponse, error)
 	adminGetFn         func(context.Context, string, string) (*orderv1.AdminGetOrderResponse, error)
@@ -44,8 +44,8 @@ func (f *fakeOrderClient) CreateOrder(ctx context.Context, req *orderv1.CreateOr
 func (f *fakeOrderClient) GetOrder(ctx context.Context, userID, orderID string) (*orderv1.GetOrderResponse, error) {
 	return f.getFn(ctx, userID, orderID)
 }
-func (f *fakeOrderClient) ListOrders(ctx context.Context, userID, statusFilter string, page, pageSize int32) (*orderv1.ListOrdersResponse, error) {
-	return f.listFn(ctx, userID, statusFilter, page, pageSize)
+func (f *fakeOrderClient) ListOrders(ctx context.Context, userID, statusFilter, query string, page, pageSize int32) (*orderv1.ListOrdersResponse, error) {
+	return f.listFn(ctx, userID, statusFilter, query, page, pageSize)
 }
 func (f *fakeOrderClient) CancelOrder(ctx context.Context, userID, orderID, reason string) (*orderv1.CancelOrderResponse, error) {
 	return f.cancelFn(ctx, userID, orderID, reason)
@@ -71,6 +71,7 @@ func orderDetailFixture() *orderv1.OrderDetail {
 		},
 		Items: []*orderv1.OrderItem{
 			{
+				ItemId:                 "item-1",
 				CartItemId:             "ci-1",
 				ProductId:              "dt-1",
 				SkuId:                  "dt-1-v1",
@@ -217,23 +218,33 @@ func TestCreateOrderMapsSnapshotMismatchAndConflictErrors(t *testing.T) {
 func TestListGetAndCancelOrdersEndpoints(t *testing.T) {
 	mux := http.NewServeMux()
 	NewOrdersHandler(&fakeOrderClient{
-		listFn: func(_ context.Context, userID, statusFilter string, page, pageSize int32) (*orderv1.ListOrdersResponse, error) {
-			if userID != "user-1" || statusFilter != "PENDING_PAYMENT" || page != 2 || pageSize != 10 {
-				t.Fatalf("unexpected list args: %q %q %d %d", userID, statusFilter, page, pageSize)
+		listFn: func(_ context.Context, userID, statusFilter, query string, page, pageSize int32) (*orderv1.ListOrdersResponse, error) {
+			if userID != "user-1" || statusFilter != "PENDING_PAYMENT" || query != "Nova X15" || page != 2 || pageSize != 10 {
+				t.Fatalf("unexpected list args: %q %q %q %d %d", userID, statusFilter, query, page, pageSize)
 			}
 			return &orderv1.ListOrdersResponse{
-				Items:      []*orderv1.OrderDetail{orderDetailFixture()},
-				Page:       2,
-				PageSize:   10,
-				TotalItems: 11,
-				TotalPages: 2,
+				Items:        []*orderv1.OrderDetail{orderDetailFixture()},
+				Page:         2,
+				PageSize:     10,
+				TotalItems:   11,
+				TotalPages:   2,
+				StatusCounts: map[string]int64{"PENDING_PAYMENT": 11, "DELIVERED": 4},
 			}, nil
 		},
 		getFn: func(_ context.Context, userID, orderID string) (*orderv1.GetOrderResponse, error) {
 			if userID != "user-1" || orderID != "ord-123" {
 				t.Fatalf("unexpected get args: %q %q", userID, orderID)
 			}
-			return &orderv1.GetOrderResponse{Order: orderDetailFixture()}, nil
+			detail := orderDetailFixture()
+			detail.Items[0].ProductSnapshot = &orderv1.OrderItemProductSnapshot{
+				ShortDescription: "Flagship 5G",
+				Description:      "Mô tả chi tiết sản phẩm",
+				Details:          []string{"AMOLED 120Hz", "Pin 5000mAh"},
+				Images:           []string{"https://cdn.example/dt-1.png", "https://cdn.example/dt-1-side.png"},
+				Videos:           []string{"https://cdn.example/dt-1.mp4"},
+				OriginalPrice:    &commonv1.Money{Currency: "VND", AmountMinor: 199000},
+			}
+			return &orderv1.GetOrderResponse{Order: detail}, nil
 		},
 		cancelFn: func(_ context.Context, userID, orderID, reason string) (*orderv1.CancelOrderResponse, error) {
 			if userID != "user-1" || orderID != "ord-123" {
@@ -246,12 +257,26 @@ func TestListGetAndCancelOrdersEndpoints(t *testing.T) {
 		},
 	}).Register(mux)
 
-	listReq := httptest.NewRequest(http.MethodGet, "/api/v1/orders?page=2&pageSize=10&status=PENDING_PAYMENT", nil)
+	listReq := httptest.NewRequest(http.MethodGet, "/api/v1/orders?page=2&pageSize=10&status=PENDING_PAYMENT&q=Nova+X15", nil)
 	listReq.Header.Set("X-User-Id", "user-1")
 	listRec := httptest.NewRecorder()
 	mux.ServeHTTP(listRec, listReq)
 	if listRec.Code != http.StatusOK {
 		t.Fatalf("expected 200 on list, got %d: %s", listRec.Code, listRec.Body.String())
+	}
+	if !strings.Contains(listRec.Body.String(), `"statusCounts":{"DELIVERED":4,"PENDING_PAYMENT":11}`) {
+		t.Fatalf("expected statusCounts in list response, got: %s", listRec.Body.String())
+	}
+	if strings.Contains(listRec.Body.String(), `"productSnapshot"`) {
+		t.Fatalf("list response must omit productSnapshot, got: %s", listRec.Body.String())
+	}
+
+	tooLongReq := httptest.NewRequest(http.MethodGet, "/api/v1/orders?q="+strings.Repeat("a", 121), nil)
+	tooLongReq.Header.Set("X-User-Id", "user-1")
+	tooLongRec := httptest.NewRecorder()
+	mux.ServeHTTP(tooLongRec, tooLongReq)
+	if tooLongRec.Code != http.StatusBadRequest || !strings.Contains(tooLongRec.Body.String(), `"INVALID_PARAMETER"`) {
+		t.Fatalf("expected 400 INVALID_PARAMETER for long q, got %d: %s", tooLongRec.Code, tooLongRec.Body.String())
 	}
 
 	getReq := httptest.NewRequest(http.MethodGet, "/api/v1/orders/ord-123", nil)
@@ -260,6 +285,11 @@ func TestListGetAndCancelOrdersEndpoints(t *testing.T) {
 	mux.ServeHTTP(getRec, getReq)
 	if getRec.Code != http.StatusOK {
 		t.Fatalf("expected 200 on get, got %d: %s", getRec.Code, getRec.Body.String())
+	}
+	for _, want := range []string{`"itemId":"item-1"`, `"productSnapshot"`, `"shortDescription":"Flagship 5G"`, `"originalPrice":199000`} {
+		if !strings.Contains(getRec.Body.String(), want) {
+			t.Fatalf("expected %s in get response, got: %s", want, getRec.Body.String())
+		}
 	}
 
 	cancelReq := httptest.NewRequest(http.MethodPost, "/api/v1/orders/ord-123/cancel", nil)
@@ -323,7 +353,7 @@ func TestCustomerOrderEndpointsOmitInternalRefundFields(t *testing.T) {
 			d := detailWithInternalRefund()
 			return &orderv1.CreateOrderResponse{OrderId: d.OrderId, Status: d.Status, TotalAmount: d.TotalAmount, Order: d}, nil
 		},
-		listFn: func(context.Context, string, string, int32, int32) (*orderv1.ListOrdersResponse, error) {
+		listFn: func(context.Context, string, string, string, int32, int32) (*orderv1.ListOrdersResponse, error) {
 			return &orderv1.ListOrdersResponse{Items: []*orderv1.OrderDetail{detailWithInternalRefund()}, Page: 1, PageSize: 10, TotalItems: 1, TotalPages: 1}, nil
 		},
 		getFn: func(context.Context, string, string) (*orderv1.GetOrderResponse, error) {
